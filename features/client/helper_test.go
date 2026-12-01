@@ -23,6 +23,7 @@ type featureFunctions struct {
 	featureType model.FeatureTypeType
 	functions   []model.FunctionType
 	partial     bool
+	readOnly    bool
 }
 
 func commandFromMessage(t *testing.T, message []byte) model.CmdType {
@@ -202,6 +203,10 @@ func setupFeatures(
 				write = &model.PossibleOperationsWriteType{
 					Partial: &model.ElementTagType{},
 				}
+			}
+
+			if item.readOnly {
+				write = nil
 			}
 
 			supportedFct := model.FunctionPropertyType{

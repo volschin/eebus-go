@@ -8,6 +8,7 @@ import (
 	shipmocks "github.com/enbility/ship-go/mocks"
 	spineapi "github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/model"
+	"github.com/enbility/spine-go/spine"
 	"github.com/enbility/spine-go/util"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -85,7 +86,12 @@ func (s *DeviceDiagnosisSuite) Test_GetState() {
 
 func (s *DeviceDiagnosisSuite) Test_IsHeartbeatWithinDuration() {
 	result := s.localSut.IsHeartbeatWithinDuration(time.Second * 10)
-	assert.Equal(s.T(), true, result) // local server automatically generates a first hearbeat!
+	assert.Equal(s.T(), true, result) // the local server generates its first heartbeat automatically
+	s.localEntity.HeartbeatManager().StopHeartbeat()
+
+	// Inject test data into a feature that is not fed by the heartbeat goroutine.
+	localFeature := spine.NewFeatureLocal(1, s.localEntity, model.FeatureTypeTypeDeviceDiagnosis, model.RoleTypeServer)
+	localDiagnosis := internal.NewLocalDeviceDiagnosis(localFeature)
 	result = s.remoteSut.IsHeartbeatWithinDuration(time.Second * 10)
 	assert.Equal(s.T(), false, result)
 
@@ -96,19 +102,19 @@ func (s *DeviceDiagnosisSuite) Test_IsHeartbeatWithinDuration() {
 		HeartbeatTimeout: model.NewDurationType(time.Second * 4),
 	}
 
-	_ = s.localFeature.UpdateData(model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
+	_ = localFeature.UpdateData(model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
 	_, _ = s.remoteFeature.UpdateData(true, model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
 
-	result = s.localSut.IsHeartbeatWithinDuration(time.Second * 10)
+	result = localDiagnosis.IsHeartbeatWithinDuration(time.Second * 10)
 	assert.Equal(s.T(), false, result)
 	result = s.remoteSut.IsHeartbeatWithinDuration(time.Second * 10)
 	assert.Equal(s.T(), false, result)
 
 	data.Timestamp = model.NewAbsoluteOrRelativeTimeTypeFromTime(now)
-	_ = s.localFeature.UpdateData(model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
+	_ = localFeature.UpdateData(model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
 	_, _ = s.remoteFeature.UpdateData(true, model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
 
-	result = s.localSut.IsHeartbeatWithinDuration(time.Second * 10)
+	result = localDiagnosis.IsHeartbeatWithinDuration(time.Second * 10)
 	assert.Equal(s.T(), true, result)
 	result = s.remoteSut.IsHeartbeatWithinDuration(time.Second * 10)
 	assert.Equal(s.T(), true, result)
@@ -117,7 +123,7 @@ func (s *DeviceDiagnosisSuite) Test_IsHeartbeatWithinDuration() {
 	/*
 		time.Sleep(time.Second * 2)
 
-		result = s.localSut.IsHeartbeatWithinDuration(time.Millisecond * 500)
+		result = localDiagnosis.IsHeartbeatWithinDuration(time.Millisecond * 500)
 		assert.Equal(s.T(), false, result)
 		result = s.remoteSut.IsHeartbeatWithinDuration(time.Millisecond * 500)
 		assert.Equal(s.T(), false, result)
