@@ -200,6 +200,13 @@ type IdentificationServerInterface interface {
 }
 
 type IncentiveTableServerInterface interface {
+	IncentiveTableCommonInterface
+
+	// set the incentive table descriptions
+	SetDescriptions(data []model.IncentiveTableDescriptionType)
+
+	// set the incentive table constraints
+	SetConstraints(data []model.IncentiveTableConstraintsType)
 }
 
 type SmartEnergyManagementPsServerInterface interface {

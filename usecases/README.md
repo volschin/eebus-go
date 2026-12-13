@@ -19,6 +19,7 @@ Actors:
   - `oscev`: Optimization of Self-Consumption During EV Charging
   - `poen`: Power Envelope
   - `podf`: Power Demand Forecast
+  - `tout`: Time of Use Tariff
 
 - `cs`: Controllable System
 
