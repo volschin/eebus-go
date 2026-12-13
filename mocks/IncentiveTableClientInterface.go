@@ -263,6 +263,130 @@ func (_c *IncentiveTableClientInterface_WriteDescriptions_Call) RunAndReturn(run
 	return _c
 }
 
+// WriteTariffDescription provides a mock function for the type IncentiveTableClientInterface
+func (_mock *IncentiveTableClientInterface) WriteTariffDescription(data model.IncentiveTableDescriptionType) (*model.MsgCounterType, error) {
+	ret := _mock.Called(data)
+
+	if len(ret) == 0 {
+		panic("no return value specified for WriteTariffDescription")
+	}
+
+	var r0 *model.MsgCounterType
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(model.IncentiveTableDescriptionType) (*model.MsgCounterType, error)); ok {
+		return returnFunc(data)
+	}
+	if returnFunc, ok := ret.Get(0).(func(model.IncentiveTableDescriptionType) *model.MsgCounterType); ok {
+		r0 = returnFunc(data)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*model.MsgCounterType)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(model.IncentiveTableDescriptionType) error); ok {
+		r1 = returnFunc(data)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// IncentiveTableClientInterface_WriteTariffDescription_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'WriteTariffDescription'
+type IncentiveTableClientInterface_WriteTariffDescription_Call struct {
+	*mock.Call
+}
+
+// WriteTariffDescription is a helper method to define mock.On call
+//   - data model.IncentiveTableDescriptionType
+func (_e *IncentiveTableClientInterface_Expecter) WriteTariffDescription(data interface{}) *IncentiveTableClientInterface_WriteTariffDescription_Call {
+	return &IncentiveTableClientInterface_WriteTariffDescription_Call{Call: _e.mock.On("WriteTariffDescription", data)}
+}
+
+func (_c *IncentiveTableClientInterface_WriteTariffDescription_Call) Run(run func(data model.IncentiveTableDescriptionType)) *IncentiveTableClientInterface_WriteTariffDescription_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 model.IncentiveTableDescriptionType
+		if args[0] != nil {
+			arg0 = args[0].(model.IncentiveTableDescriptionType)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *IncentiveTableClientInterface_WriteTariffDescription_Call) Return(msgCounterType *model.MsgCounterType, err error) *IncentiveTableClientInterface_WriteTariffDescription_Call {
+	_c.Call.Return(msgCounterType, err)
+	return _c
+}
+
+func (_c *IncentiveTableClientInterface_WriteTariffDescription_Call) RunAndReturn(run func(data model.IncentiveTableDescriptionType) (*model.MsgCounterType, error)) *IncentiveTableClientInterface_WriteTariffDescription_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// WriteTariffValues provides a mock function for the type IncentiveTableClientInterface
+func (_mock *IncentiveTableClientInterface) WriteTariffValues(data model.IncentiveTableType) (*model.MsgCounterType, error) {
+	ret := _mock.Called(data)
+
+	if len(ret) == 0 {
+		panic("no return value specified for WriteTariffValues")
+	}
+
+	var r0 *model.MsgCounterType
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(model.IncentiveTableType) (*model.MsgCounterType, error)); ok {
+		return returnFunc(data)
+	}
+	if returnFunc, ok := ret.Get(0).(func(model.IncentiveTableType) *model.MsgCounterType); ok {
+		r0 = returnFunc(data)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*model.MsgCounterType)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(model.IncentiveTableType) error); ok {
+		r1 = returnFunc(data)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// IncentiveTableClientInterface_WriteTariffValues_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'WriteTariffValues'
+type IncentiveTableClientInterface_WriteTariffValues_Call struct {
+	*mock.Call
+}
+
+// WriteTariffValues is a helper method to define mock.On call
+//   - data model.IncentiveTableType
+func (_e *IncentiveTableClientInterface_Expecter) WriteTariffValues(data interface{}) *IncentiveTableClientInterface_WriteTariffValues_Call {
+	return &IncentiveTableClientInterface_WriteTariffValues_Call{Call: _e.mock.On("WriteTariffValues", data)}
+}
+
+func (_c *IncentiveTableClientInterface_WriteTariffValues_Call) Run(run func(data model.IncentiveTableType)) *IncentiveTableClientInterface_WriteTariffValues_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 model.IncentiveTableType
+		if args[0] != nil {
+			arg0 = args[0].(model.IncentiveTableType)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *IncentiveTableClientInterface_WriteTariffValues_Call) Return(msgCounterType *model.MsgCounterType, err error) *IncentiveTableClientInterface_WriteTariffValues_Call {
+	_c.Call.Return(msgCounterType, err)
+	return _c
+}
+
+func (_c *IncentiveTableClientInterface_WriteTariffValues_Call) RunAndReturn(run func(data model.IncentiveTableType) (*model.MsgCounterType, error)) *IncentiveTableClientInterface_WriteTariffValues_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // WriteValues provides a mock function for the type IncentiveTableClientInterface
 func (_mock *IncentiveTableClientInterface) WriteValues(data []model.IncentiveTableType) (*model.MsgCounterType, error) {
 	ret := _mock.Called(data)

@@ -14,6 +14,7 @@ Actors:
   - `evcs`: EV Charging Summary
   - `evsecc`: EVSE Commissioning and Configuration
   - `evsoc`: EV State Of Charge
+  - `itpcm`: Incentive Table based Power Consumption Management
   - `opev`: Overload Protection by EV Charging Current Curtailment
   - `oscev`: Optimization of Self-Consumption During EV Charging
   - `podf`: Power Demand Forecast

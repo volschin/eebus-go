@@ -180,6 +180,9 @@ type IncentiveTableDescriptionTier struct {
 	// the tiers type
 	Type model.TierTypeType
 
+	// optional human readable description of the tier, e.g. "Photovoltaic power"
+	Label string
+
 	// each tear has 1 to 3 boundaries
 	// used for different power limits, e.g. 0-1kW x€, 1-3kW y€, ...
 	Boundaries []TierBoundaryDescription
@@ -195,6 +198,34 @@ type IncentiveTableDescriptionTier struct {
 type IncentiveTariffDescription struct {
 	// each tariff can have 1 to 3 tiers
 	Tiers []IncentiveTableDescriptionTier
+}
+
+// Details about the incentive table constraints, 0 means unlimited
+type IncentiveTableConstraints struct {
+	MaxTiers             uint // the maximum number of tiers
+	MaxBoundariesPerTier uint // the maximum number of boundaries per tier
+	MaxIncentivesPerTier uint // the maximum number of incentives per tier
+	MaxSlots             uint // the maximum number of slots
+}
+
+// Contains the tiers of an incentive table slot, a slot ends where the next one starts
+type IncentiveTableSlot struct {
+	Start time.Time // The start time of the slot
+	End   time.Time // The end time of the slot, required for the last slot only
+	Tiers []IncentiveTableTier
+}
+
+// Contains the power boundary and incentives of a tier within a slot
+type IncentiveTableTier struct {
+	Id            uint             // the id of the tier description
+	LowerBoundary float64          // the power in W from which the tier applies
+	Incentives    []IncentiveValue // one value per incentive description of the tier
+}
+
+// Contains the value of an incentive
+type IncentiveValue struct {
+	Id    uint    // the id of the incentive description
+	Value float64 // e.g. price per Wh, renewable energy percentage or CO2 emission in kg/Wh
 }
 
 // Contains a measured value and its evaluation period

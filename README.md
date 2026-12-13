@@ -73,6 +73,12 @@ Inverter use case for the monitoring appliance, e.g. a CEM, which reads data of 
 
 `features/client` adds the `StateInformation` client feature and measurement series requests used by this use case.
 
+Energy management use cases for the CEM:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| Incentive Table based Power Consumption Management (ITPCM) | `usecases/cem/itpcm` | Energy Consumer (heat pump) | read the negotiation options, write the committed and preliminary incentive tables when requested or writeable, read the committed and preliminary power plans |
+
 ## Introduction
 
 This library provides a foundation for implementing [EEBUS](https://eebus.org) use cases in [go](https://golang.org). It uses the SHIP implementation [ship-go](https://github.com/evcc-io/ship-go) and the SPINE implementation [spine-go](https://github.com/evcc-io/spine-go).

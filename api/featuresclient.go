@@ -161,6 +161,12 @@ type IncentiveTableClientInterface interface {
 	// returns an error if this failed
 	WriteDescriptions(data []model.IncentiveTableDescriptionType) (*model.MsgCounterType, error)
 
+	// write the description of a single tariff, replacing its previous tiers with a delete-add partial write
+	WriteTariffDescription(data model.IncentiveTableDescriptionType) (*model.MsgCounterType, error)
+
+	// write the slots of a single tariff, replacing its previous slots with a delete-add partial write
+	WriteTariffValues(data model.IncentiveTableType) (*model.MsgCounterType, error)
+
 	// write incentivetable descriptions
 	// returns an error if this failed
 	WriteValues(data []model.IncentiveTableType) (*model.MsgCounterType, error)
