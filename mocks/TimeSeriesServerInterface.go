@@ -5,6 +5,7 @@
 package mocks
 
 import (
+	"github.com/evcc-io/spine-go/model"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -33,4 +34,108 @@ type TimeSeriesServerInterface_Expecter struct {
 
 func (_m *TimeSeriesServerInterface) EXPECT() *TimeSeriesServerInterface_Expecter {
 	return &TimeSeriesServerInterface_Expecter{mock: &_m.Mock}
+}
+
+// AddDescription provides a mock function for the type TimeSeriesServerInterface
+func (_mock *TimeSeriesServerInterface) AddDescription(description model.TimeSeriesDescriptionDataType) *model.TimeSeriesIdType {
+	ret := _mock.Called(description)
+
+	if len(ret) == 0 {
+		panic("no return value specified for AddDescription")
+	}
+
+	var r0 *model.TimeSeriesIdType
+	if returnFunc, ok := ret.Get(0).(func(model.TimeSeriesDescriptionDataType) *model.TimeSeriesIdType); ok {
+		r0 = returnFunc(description)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*model.TimeSeriesIdType)
+		}
+	}
+	return r0
+}
+
+// TimeSeriesServerInterface_AddDescription_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'AddDescription'
+type TimeSeriesServerInterface_AddDescription_Call struct {
+	*mock.Call
+}
+
+// AddDescription is a helper method to define mock.On call
+//   - description model.TimeSeriesDescriptionDataType
+func (_e *TimeSeriesServerInterface_Expecter) AddDescription(description any) *TimeSeriesServerInterface_AddDescription_Call {
+	return &TimeSeriesServerInterface_AddDescription_Call{Call: _e.mock.On("AddDescription", description)}
+}
+
+func (_c *TimeSeriesServerInterface_AddDescription_Call) Run(run func(description model.TimeSeriesDescriptionDataType)) *TimeSeriesServerInterface_AddDescription_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 model.TimeSeriesDescriptionDataType
+		if args[0] != nil {
+			arg0 = args[0].(model.TimeSeriesDescriptionDataType)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *TimeSeriesServerInterface_AddDescription_Call) Return(timeSeriesIdType *model.TimeSeriesIdType) *TimeSeriesServerInterface_AddDescription_Call {
+	_c.Call.Return(timeSeriesIdType)
+	return _c
+}
+
+func (_c *TimeSeriesServerInterface_AddDescription_Call) RunAndReturn(run func(description model.TimeSeriesDescriptionDataType) *model.TimeSeriesIdType) *TimeSeriesServerInterface_AddDescription_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// UpdateDataForId provides a mock function for the type TimeSeriesServerInterface
+func (_mock *TimeSeriesServerInterface) UpdateDataForId(data model.TimeSeriesDataType) error {
+	ret := _mock.Called(data)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateDataForId")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(model.TimeSeriesDataType) error); ok {
+		r0 = returnFunc(data)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// TimeSeriesServerInterface_UpdateDataForId_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateDataForId'
+type TimeSeriesServerInterface_UpdateDataForId_Call struct {
+	*mock.Call
+}
+
+// UpdateDataForId is a helper method to define mock.On call
+//   - data model.TimeSeriesDataType
+func (_e *TimeSeriesServerInterface_Expecter) UpdateDataForId(data any) *TimeSeriesServerInterface_UpdateDataForId_Call {
+	return &TimeSeriesServerInterface_UpdateDataForId_Call{Call: _e.mock.On("UpdateDataForId", data)}
+}
+
+func (_c *TimeSeriesServerInterface_UpdateDataForId_Call) Run(run func(data model.TimeSeriesDataType)) *TimeSeriesServerInterface_UpdateDataForId_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 model.TimeSeriesDataType
+		if args[0] != nil {
+			arg0 = args[0].(model.TimeSeriesDataType)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *TimeSeriesServerInterface_UpdateDataForId_Call) Return(err error) *TimeSeriesServerInterface_UpdateDataForId_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *TimeSeriesServerInterface_UpdateDataForId_Call) RunAndReturn(run func(data model.TimeSeriesDataType) error) *TimeSeriesServerInterface_UpdateDataForId_Call {
+	_c.Call.Return(run)
+	return _c
 }

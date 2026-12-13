@@ -44,6 +44,14 @@ E-Mobility use cases for the Energy Broker, e.g. a CEM:
 
 `features/client` adds the `Bill` client feature used by this use case.
 
+Grid use case for the CEM, which informs an Energy Broker or Transmission Broker:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| Power Demand Forecast (PODF) | `usecases/cem/podf` | Energy Broker, Transmission Broker | provide the building's active power forecast and its contractual consumption and production nominal max |
+
+`features/server` adds the `TimeSeries` server feature used by this use case.
+
 ## Introduction
 
 This library provides a foundation for implementing [EEBUS](https://eebus.org) use cases in [go](https://golang.org). It uses the SHIP implementation [ship-go](https://github.com/evcc-io/ship-go) and the SPINE implementation [spine-go](https://github.com/evcc-io/spine-go).

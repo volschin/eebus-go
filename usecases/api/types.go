@@ -107,6 +107,15 @@ type ChargePlanSlotValue struct {
 	MaxValue float64   // maximum power value
 }
 
+// Contains details about a power forecast slot, positive values are consumption, negative production
+type PowerForecastSlot struct {
+	Start    time.Time     // the start time of the slot
+	Duration time.Duration // the duration of the slot
+	Value    float64       // expected power in W
+	MinValue *float64      // minimum power in W, optional
+	MaxValue *float64      // maximum power in W, optional
+}
+
 // Details about the time slot constraints
 type TimeSlotConstraints struct {
 	MinSlots             uint          // the minimum number of slots, no minimum if 0

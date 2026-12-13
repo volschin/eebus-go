@@ -121,6 +121,7 @@ Actor-based implementations of specific EEBUS use cases following the EEBUS spec
 - `evsoc`: EV State Of Charge
 - `opev`: Overload Protection by EV Charging Current Curtailment
 - `oscev`: Optimization of Self-Consumption During EV Charging
+- `podf`: Power Demand Forecast
 - `vabd`: Visualization of Aggregated Battery Data
 - `vapd`: Visualization of Aggregated Photovoltaic Data
 

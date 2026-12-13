@@ -206,4 +206,12 @@ type SmartEnergyManagementPsServerInterface interface {
 }
 
 type TimeSeriesServerInterface interface {
+	// Add a new description data set without timeSeriesId and return the new timeSeriesId,
+	// or nil if the data set could not be added
+	AddDescription(
+		description model.TimeSeriesDescriptionDataType,
+	) *model.TimeSeriesIdType
+
+	// Replace the data set of data.TimeSeriesId, including all of its slots
+	UpdateDataForId(data model.TimeSeriesDataType) error
 }
