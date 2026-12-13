@@ -344,14 +344,14 @@ func (s *RoomTemperatureSuite) addSetpointDescriptions(unit model.UnitOfMeasurem
 				MeasurementId: util.Ptr(model.MeasurementIdType(1)),
 				SetpointType:  util.Ptr(model.SetpointTypeTypeValueAbsolute),
 				Unit:          util.Ptr(unit),
-				ScopeType:     util.Ptr(model.ScopeTypeTypeRoomAirTemperature),
+				ScopeType:     util.Ptr(s.scopeType),
 			},
 			{
 				SetpointId:    util.Ptr(model.SetpointIdType(2)),
 				MeasurementId: util.Ptr(model.MeasurementIdType(1)),
 				SetpointType:  util.Ptr(model.SetpointTypeTypeValueAbsolute),
 				Unit:          util.Ptr(unit),
-				ScopeType:     util.Ptr(model.ScopeTypeTypeRoomAirTemperature),
+				ScopeType:     util.Ptr(s.scopeType),
 			},
 		},
 	}

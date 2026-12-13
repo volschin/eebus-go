@@ -22,10 +22,25 @@ import (
 
 func TestRoomTemperatureSuite(t *testing.T) {
 	t.Run("cooling", func(t *testing.T) {
-		suite.Run(t, &RoomTemperatureSuite{systemFunction: model.HvacSystemFunctionTypeTypeCooling})
+		suite.Run(t, &RoomTemperatureSuite{
+			systemFunction: model.HvacSystemFunctionTypeTypeCooling,
+			entityType:     model.EntityTypeTypeHvacRoom,
+			scopeType:      model.ScopeTypeTypeRoomAirTemperature,
+		})
 	})
 	t.Run("heating", func(t *testing.T) {
-		suite.Run(t, &RoomTemperatureSuite{systemFunction: model.HvacSystemFunctionTypeTypeHeating})
+		suite.Run(t, &RoomTemperatureSuite{
+			systemFunction: model.HvacSystemFunctionTypeTypeHeating,
+			entityType:     model.EntityTypeTypeHvacRoom,
+			scopeType:      model.ScopeTypeTypeRoomAirTemperature,
+		})
+	})
+	t.Run("dhw", func(t *testing.T) {
+		suite.Run(t, &RoomTemperatureSuite{
+			systemFunction: model.HvacSystemFunctionTypeTypeDhw,
+			entityType:     model.EntityTypeTypeDHWCircuit,
+			scopeType:      model.ScopeTypeTypeDhwTemperature,
+		})
 	})
 }
 
@@ -33,6 +48,8 @@ type RoomTemperatureSuite struct {
 	suite.Suite
 
 	systemFunction model.HvacSystemFunctionTypeType
+	entityType     model.EntityTypeType
+	scopeType      model.ScopeTypeType
 	sut            *RoomTemperature
 
 	service api.ServiceInterface
@@ -80,17 +97,20 @@ func (s *RoomTemperatureSuite) BeforeTest(suiteName, testName string) {
 	mockRemoteFeature.EXPECT().Operations().Return(nil).Maybe()
 
 	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeCEM)
-	s.sut = New(localEntity, s.Event, model.UseCaseNameTypeConfigurationOfRoomCoolingTemperature, s.systemFunction, "support", "setpoints", "constraints")
+	// the actor and entity type names are identical for HVACRoom and DHWCircuit
+	actor := model.UseCaseActorType(s.entityType)
+	s.sut = New(localEntity, s.Event, model.UseCaseNameTypeConfigurationOfRoomCoolingTemperature,
+		actor, s.entityType, s.systemFunction, s.scopeType, "support", "setpoints", "constraints")
 	_ = s.sut.AddFeatures()
 	s.sut.AddUseCase()
 
-	s.remoteDevice, s.hvacRoomEntity = setupDevices(s.service, s.T(), &s.sentMessages)
+	s.remoteDevice, s.hvacRoomEntity = setupDevices(s.service, s.T(), &s.sentMessages, s.entityType)
 }
 
 const remoteSki string = "testremoteski"
 
 func setupDevices(
-	eebusService api.ServiceInterface, t *testing.T, sentMessages *[][]byte) (
+	eebusService api.ServiceInterface, t *testing.T, sentMessages *[][]byte, entityType model.EntityTypeType) (
 	spineapi.DeviceRemoteInterface,
 	spineapi.EntityRemoteInterface) {
 	localDevice := eebusService.LocalDevice()
@@ -167,7 +187,7 @@ func setupDevices(
 						Device: util.Ptr(model.AddressDeviceType(remoteDeviceName)),
 						Entity: []model.AddressEntityType{1},
 					},
-					EntityType: util.Ptr(model.EntityTypeTypeHvacRoom),
+					EntityType: util.Ptr(entityType),
 				},
 			},
 		},

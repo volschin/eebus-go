@@ -16,6 +16,7 @@ HVAC use cases for the configuration or monitoring appliance, e.g. a CEM, which 
 | Use case | Package | Remote actor | Functionality |
 |---|---|---|---|
 | Configuration of DHW System Function (CDSF) | `usecases/ca/cdsf` | DHW Circuit | read the operation modes and the current mode, write the operation mode, start and stop a one-time DHW charge |
+| Configuration of DHW Temperature (CDT) | `usecases/ca/cdt` | DHW Circuit | read the DHW temperature setpoints and their constraints, write a setpoint |
 | Configuration of Room Heating System Function (CRHSF) | `usecases/ca/crhsf` | HVAC Room | read the operation modes and the current mode, write the operation mode |
 | Configuration of Room Cooling System Function (CRCSF) | `usecases/ca/crcsf` | HVAC Room | read the operation modes and the current mode, write the operation mode |
 | Configuration of Room Heating Temperature (CRHT) | `usecases/ca/crht` | HVAC Room | read the temperature setpoints and their constraints, write a setpoint |

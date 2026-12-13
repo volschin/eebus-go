@@ -9,12 +9,13 @@ import (
 	"github.com/evcc-io/spine-go/model"
 )
 
-// RoomTemperature implements the Configuration Appliance actor shared by the
-// CRCT and CRHT use cases, which differ only in the HVAC system function
+// RoomTemperature implements the Configuration Appliance actor shared by CRCT, CRHT
+// and CDT, which differ in remote actor, HVAC system function and setpoint scope
 type RoomTemperature struct {
 	*usecase.UseCaseBase
 
 	systemFunction   model.HvacSystemFunctionTypeType
+	scopeType        model.ScopeTypeType
 	setpointsEvent   api.EventType
 	constraintsEvent api.EventType
 }
@@ -23,11 +24,14 @@ func New(
 	localEntity spineapi.EntityLocalInterface,
 	eventCB api.EntityEventCallback,
 	useCaseName model.UseCaseNameType,
+	actor model.UseCaseActorType,
+	entityType model.EntityTypeType,
 	systemFunction model.HvacSystemFunctionTypeType,
+	scopeType model.ScopeTypeType,
 	useCaseSupportEvent, setpointsEvent, constraintsEvent api.EventType,
 ) *RoomTemperature {
-	validActorTypes := []model.UseCaseActorType{model.UseCaseActorTypeHVACRoom}
-	validEntityTypes := []model.EntityTypeType{model.EntityTypeTypeHvacRoom}
+	validActorTypes := []model.UseCaseActorType{actor}
+	validEntityTypes := []model.EntityTypeType{entityType}
 	useCaseScenarios := []api.UseCaseScenario{
 		{
 			Scenario:  model.UseCaseScenarioSupportType(1),
@@ -55,6 +59,7 @@ func New(
 	uc := &RoomTemperature{
 		UseCaseBase:      usecase,
 		systemFunction:   systemFunction,
+		scopeType:        scopeType,
 		setpointsEvent:   setpointsEvent,
 		constraintsEvent: constraintsEvent,
 	}
