@@ -89,6 +89,236 @@ func (_c *TimeSeriesServerInterface_AddDescription_Call) RunAndReturn(run func(d
 	return _c
 }
 
+// GetConstraints provides a mock function for the type TimeSeriesServerInterface
+func (_mock *TimeSeriesServerInterface) GetConstraints() ([]model.TimeSeriesConstraintsDataType, error) {
+	ret := _mock.Called()
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetConstraints")
+	}
+
+	var r0 []model.TimeSeriesConstraintsDataType
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func() ([]model.TimeSeriesConstraintsDataType, error)); ok {
+		return returnFunc()
+	}
+	if returnFunc, ok := ret.Get(0).(func() []model.TimeSeriesConstraintsDataType); ok {
+		r0 = returnFunc()
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]model.TimeSeriesConstraintsDataType)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func() error); ok {
+		r1 = returnFunc()
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// TimeSeriesServerInterface_GetConstraints_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetConstraints'
+type TimeSeriesServerInterface_GetConstraints_Call struct {
+	*mock.Call
+}
+
+// GetConstraints is a helper method to define mock.On call
+func (_e *TimeSeriesServerInterface_Expecter) GetConstraints() *TimeSeriesServerInterface_GetConstraints_Call {
+	return &TimeSeriesServerInterface_GetConstraints_Call{Call: _e.mock.On("GetConstraints")}
+}
+
+func (_c *TimeSeriesServerInterface_GetConstraints_Call) Run(run func()) *TimeSeriesServerInterface_GetConstraints_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run()
+	})
+	return _c
+}
+
+func (_c *TimeSeriesServerInterface_GetConstraints_Call) Return(timeSeriesConstraintsDataTypes []model.TimeSeriesConstraintsDataType, err error) *TimeSeriesServerInterface_GetConstraints_Call {
+	_c.Call.Return(timeSeriesConstraintsDataTypes, err)
+	return _c
+}
+
+func (_c *TimeSeriesServerInterface_GetConstraints_Call) RunAndReturn(run func() ([]model.TimeSeriesConstraintsDataType, error)) *TimeSeriesServerInterface_GetConstraints_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetDataForFilter provides a mock function for the type TimeSeriesServerInterface
+func (_mock *TimeSeriesServerInterface) GetDataForFilter(filter model.TimeSeriesDescriptionDataType) ([]model.TimeSeriesDataType, error) {
+	ret := _mock.Called(filter)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetDataForFilter")
+	}
+
+	var r0 []model.TimeSeriesDataType
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(model.TimeSeriesDescriptionDataType) ([]model.TimeSeriesDataType, error)); ok {
+		return returnFunc(filter)
+	}
+	if returnFunc, ok := ret.Get(0).(func(model.TimeSeriesDescriptionDataType) []model.TimeSeriesDataType); ok {
+		r0 = returnFunc(filter)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]model.TimeSeriesDataType)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(model.TimeSeriesDescriptionDataType) error); ok {
+		r1 = returnFunc(filter)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// TimeSeriesServerInterface_GetDataForFilter_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetDataForFilter'
+type TimeSeriesServerInterface_GetDataForFilter_Call struct {
+	*mock.Call
+}
+
+// GetDataForFilter is a helper method to define mock.On call
+//   - filter model.TimeSeriesDescriptionDataType
+func (_e *TimeSeriesServerInterface_Expecter) GetDataForFilter(filter any) *TimeSeriesServerInterface_GetDataForFilter_Call {
+	return &TimeSeriesServerInterface_GetDataForFilter_Call{Call: _e.mock.On("GetDataForFilter", filter)}
+}
+
+func (_c *TimeSeriesServerInterface_GetDataForFilter_Call) Run(run func(filter model.TimeSeriesDescriptionDataType)) *TimeSeriesServerInterface_GetDataForFilter_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 model.TimeSeriesDescriptionDataType
+		if args[0] != nil {
+			arg0 = args[0].(model.TimeSeriesDescriptionDataType)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *TimeSeriesServerInterface_GetDataForFilter_Call) Return(timeSeriesDataTypes []model.TimeSeriesDataType, err error) *TimeSeriesServerInterface_GetDataForFilter_Call {
+	_c.Call.Return(timeSeriesDataTypes, err)
+	return _c
+}
+
+func (_c *TimeSeriesServerInterface_GetDataForFilter_Call) RunAndReturn(run func(filter model.TimeSeriesDescriptionDataType) ([]model.TimeSeriesDataType, error)) *TimeSeriesServerInterface_GetDataForFilter_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetDescriptionsForFilter provides a mock function for the type TimeSeriesServerInterface
+func (_mock *TimeSeriesServerInterface) GetDescriptionsForFilter(filter model.TimeSeriesDescriptionDataType) ([]model.TimeSeriesDescriptionDataType, error) {
+	ret := _mock.Called(filter)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetDescriptionsForFilter")
+	}
+
+	var r0 []model.TimeSeriesDescriptionDataType
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(model.TimeSeriesDescriptionDataType) ([]model.TimeSeriesDescriptionDataType, error)); ok {
+		return returnFunc(filter)
+	}
+	if returnFunc, ok := ret.Get(0).(func(model.TimeSeriesDescriptionDataType) []model.TimeSeriesDescriptionDataType); ok {
+		r0 = returnFunc(filter)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]model.TimeSeriesDescriptionDataType)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(model.TimeSeriesDescriptionDataType) error); ok {
+		r1 = returnFunc(filter)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// TimeSeriesServerInterface_GetDescriptionsForFilter_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetDescriptionsForFilter'
+type TimeSeriesServerInterface_GetDescriptionsForFilter_Call struct {
+	*mock.Call
+}
+
+// GetDescriptionsForFilter is a helper method to define mock.On call
+//   - filter model.TimeSeriesDescriptionDataType
+func (_e *TimeSeriesServerInterface_Expecter) GetDescriptionsForFilter(filter any) *TimeSeriesServerInterface_GetDescriptionsForFilter_Call {
+	return &TimeSeriesServerInterface_GetDescriptionsForFilter_Call{Call: _e.mock.On("GetDescriptionsForFilter", filter)}
+}
+
+func (_c *TimeSeriesServerInterface_GetDescriptionsForFilter_Call) Run(run func(filter model.TimeSeriesDescriptionDataType)) *TimeSeriesServerInterface_GetDescriptionsForFilter_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 model.TimeSeriesDescriptionDataType
+		if args[0] != nil {
+			arg0 = args[0].(model.TimeSeriesDescriptionDataType)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *TimeSeriesServerInterface_GetDescriptionsForFilter_Call) Return(timeSeriesDescriptionDataTypes []model.TimeSeriesDescriptionDataType, err error) *TimeSeriesServerInterface_GetDescriptionsForFilter_Call {
+	_c.Call.Return(timeSeriesDescriptionDataTypes, err)
+	return _c
+}
+
+func (_c *TimeSeriesServerInterface_GetDescriptionsForFilter_Call) RunAndReturn(run func(filter model.TimeSeriesDescriptionDataType) ([]model.TimeSeriesDescriptionDataType, error)) *TimeSeriesServerInterface_GetDescriptionsForFilter_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// UpdateConstraints provides a mock function for the type TimeSeriesServerInterface
+func (_mock *TimeSeriesServerInterface) UpdateConstraints(data model.TimeSeriesConstraintsDataType) error {
+	ret := _mock.Called(data)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateConstraints")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(model.TimeSeriesConstraintsDataType) error); ok {
+		r0 = returnFunc(data)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// TimeSeriesServerInterface_UpdateConstraints_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateConstraints'
+type TimeSeriesServerInterface_UpdateConstraints_Call struct {
+	*mock.Call
+}
+
+// UpdateConstraints is a helper method to define mock.On call
+//   - data model.TimeSeriesConstraintsDataType
+func (_e *TimeSeriesServerInterface_Expecter) UpdateConstraints(data any) *TimeSeriesServerInterface_UpdateConstraints_Call {
+	return &TimeSeriesServerInterface_UpdateConstraints_Call{Call: _e.mock.On("UpdateConstraints", data)}
+}
+
+func (_c *TimeSeriesServerInterface_UpdateConstraints_Call) Run(run func(data model.TimeSeriesConstraintsDataType)) *TimeSeriesServerInterface_UpdateConstraints_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 model.TimeSeriesConstraintsDataType
+		if args[0] != nil {
+			arg0 = args[0].(model.TimeSeriesConstraintsDataType)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *TimeSeriesServerInterface_UpdateConstraints_Call) Return(err error) *TimeSeriesServerInterface_UpdateConstraints_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *TimeSeriesServerInterface_UpdateConstraints_Call) RunAndReturn(run func(data model.TimeSeriesConstraintsDataType) error) *TimeSeriesServerInterface_UpdateConstraints_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // UpdateDataForId provides a mock function for the type TimeSeriesServerInterface
 func (_mock *TimeSeriesServerInterface) UpdateDataForId(data model.TimeSeriesDataType) error {
 	ret := _mock.Called(data)

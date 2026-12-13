@@ -79,6 +79,14 @@ Energy management use cases for the CEM:
 |---|---|---|---|
 | Incentive Table based Power Consumption Management (ITPCM) | `usecases/cem/itpcm` | Energy Consumer (heat pump) | read the negotiation options, write the committed and preliminary incentive tables when requested or writeable, read the committed and preliminary power plans |
 
+Grid use cases for the CEM, which receives limits from the grid operator:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| Power Envelope (POEN) | `usecases/cem/poen` | Transmission Broker | receive and validate consumption, production and fallback limit curves, provide the curve constraints and the default fallback curves |
+
+`features/server` adds the `TimeSeries` server feature used by this use case.
+
 ## Introduction
 
 This library provides a foundation for implementing [EEBUS](https://eebus.org) use cases in [go](https://golang.org). It uses the SHIP implementation [ship-go](https://github.com/evcc-io/ship-go) and the SPINE implementation [spine-go](https://github.com/evcc-io/spine-go).

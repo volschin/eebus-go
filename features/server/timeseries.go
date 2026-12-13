@@ -69,6 +69,24 @@ func (t *TimeSeries) AddDescription(
 	return timeSeriesId
 }
 
+// Set or update the constraints data set of a timeSeriesId
+func (t *TimeSeries) UpdateConstraints(data model.TimeSeriesConstraintsDataType) error {
+	if data.TimeSeriesId == nil {
+		return api.ErrMissingData
+	}
+
+	partial := model.NewFilterTypePartial()
+	datalist := &model.TimeSeriesConstraintsListDataType{
+		TimeSeriesConstraintsData: []model.TimeSeriesConstraintsDataType{data},
+	}
+
+	if err := t.featureLocal.UpdateData(model.FunctionTypeTimeSeriesConstraintsListData, datalist, partial, nil); err != nil {
+		return errors.New(err.String())
+	}
+
+	return nil
+}
+
 // Replace the data set of data.TimeSeriesId, including all of its slots
 func (t *TimeSeries) UpdateDataForId(data model.TimeSeriesDataType) error {
 	if data.TimeSeriesId == nil {

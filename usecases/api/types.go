@@ -242,6 +242,14 @@ type DurationSlotValue struct {
 	Value    float64       // Energy Cost or Power Limit
 }
 
+// Contains a slot of a Power Envelope limit curve, values in W with the passive sign convention
+type PowerLimitCurveSlot struct {
+	Start    time.Time     // UTC start of the slot, fallback curves only use the time of day
+	Duration time.Duration // duration of the slot
+	MinValue float64       // logical minimum, not used by fallback curves
+	MaxValue float64       // logical maximum
+}
+
 type CompressorPowerConsumptionStateType string
 
 const (

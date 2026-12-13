@@ -49,10 +49,56 @@ func (s *TimeSeriesSuite) BeforeTest(suiteName, testName string) {
 
 	f := localEntity.GetOrAddFeature(model.FeatureTypeTypeTimeSeries, model.RoleTypeServer)
 	f.AddFunctionType(model.FunctionTypeTimeSeriesDescriptionListData, true, false)
+	f.AddFunctionType(model.FunctionTypeTimeSeriesConstraintsListData, true, false)
 	f.AddFunctionType(model.FunctionTypeTimeSeriesListData, true, false)
 
 	s.sut, err = server.NewTimeSeries(localEntity)
 	assert.Nil(s.T(), err)
+}
+
+func (s *TimeSeriesSuite) Test_UpdateConstraints() {
+	err := s.sut.UpdateConstraints(model.TimeSeriesConstraintsDataType{})
+	assert.NotNil(s.T(), err)
+
+	id := s.sut.AddDescription(model.TimeSeriesDescriptionDataType{TimeSeriesType: util.Ptr(model.TimeSeriesTypeTypeConsumptionLimitCurve)})
+
+	err = s.sut.UpdateConstraints(model.TimeSeriesConstraintsDataType{
+		TimeSeriesId: id,
+		SlotCountMax: util.Ptr(model.TimeSeriesSlotCountType(192)),
+	})
+	assert.Nil(s.T(), err)
+
+	// a partial update keeps the other fields
+	err = s.sut.UpdateConstraints(model.TimeSeriesConstraintsDataType{
+		TimeSeriesId: id,
+		SlotValueMin: model.NewScaledNumberType(0),
+	})
+	assert.Nil(s.T(), err)
+
+	constraints, err := s.sut.GetConstraints()
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 1, len(constraints))
+	assert.Equal(s.T(), util.Ptr(model.TimeSeriesSlotCountType(192)), constraints[0].SlotCountMax)
+	assert.Equal(s.T(), 0.0, constraints[0].SlotValueMin.GetValue())
+}
+
+func (s *TimeSeriesSuite) Test_UpdateDataForId_Empty() {
+	id := s.sut.AddDescription(model.TimeSeriesDescriptionDataType{TimeSeriesType: util.Ptr(model.TimeSeriesTypeTypeConsumptionLimitCurve)})
+
+	slot := model.TimeSeriesSlotType{TimeSeriesSlotId: util.Ptr(model.TimeSeriesSlotIdType(0)), MaxValue: model.NewScaledNumberType(1000)}
+	err := s.sut.UpdateDataForId(model.TimeSeriesDataType{TimeSeriesId: id, TimeSeriesSlot: []model.TimeSeriesSlotType{slot}})
+	assert.Nil(s.T(), err)
+
+	// an empty slot list removes the slots
+	err = s.sut.UpdateDataForId(model.TimeSeriesDataType{TimeSeriesId: id, TimeSeriesSlot: []model.TimeSeriesSlotType{}})
+	assert.Nil(s.T(), err)
+
+	data, err := s.sut.GetDataForFilter(model.TimeSeriesDescriptionDataType{TimeSeriesId: id})
+	if err == nil {
+		for _, item := range data {
+			assert.Empty(s.T(), item.TimeSeriesSlot)
+		}
+	}
 }
 
 func (s *TimeSeriesSuite) Test_AddDescription() {
