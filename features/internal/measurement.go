@@ -40,13 +40,13 @@ func (m *MeasurementCommon) CheckEventPayloadDataForFilter(payloadData any, filt
 	switch data := payloadData.(type) {
 	case *model.MeasurementListDataType:
 		for _, item := range data.MeasurementData {
-			if item.MeasurementId != nil && item.Value != nil {
+			if item.MeasurementId != nil && (item.Value != nil || item.ValueState != nil) {
 				ids = append(ids, *item.MeasurementId)
 			}
 		}
 	case *model.MeasurementSeriesListDataType:
 		for _, item := range data.MeasurementSeriesData {
-			if item.MeasurementId != nil && item.Value != nil {
+			if item.MeasurementId != nil && (item.Value != nil || item.ValueState != nil) {
 				ids = append(ids, *item.MeasurementId)
 			}
 		}
