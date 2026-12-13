@@ -36,6 +36,14 @@ Inverter use cases for the monitoring appliance:
 |---|---|---|---|
 | Monitoring of PV String (MPS) | `usecases/ma/mps` | PV String | read the DC power, current, voltage and energy, the insulation resistance, tilt, azimuth and internal temperature |
 
+E-Mobility use cases for the Energy Broker, e.g. a CEM:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| EV Charging Summary (EVCS) | `usecases/cem/evcs` | EVSE | report a charging summary request, write the charged energy, its cost and the grid and self-produced shares |
+
+`features/client` adds the `Bill` client feature used by this use case.
+
 ## Introduction
 
 This library provides a foundation for implementing [EEBUS](https://eebus.org) use cases in [go](https://golang.org). It uses the SHIP implementation [ship-go](https://github.com/evcc-io/ship-go) and the SPINE implementation [spine-go](https://github.com/evcc-io/spine-go).

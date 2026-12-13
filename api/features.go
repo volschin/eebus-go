@@ -32,6 +32,15 @@ type FeatureClientInterface interface {
 type FeatureServerInterface interface {
 }
 
+// Common interface for BillClientInterface and a future BillServerInterface
+type BillCommonInterface interface {
+	// return the list of bill descriptions
+	GetBillDescriptions() ([]model.BillDescriptionDataType, error)
+
+	// return the list of bill constraints
+	GetBillConstraints() ([]model.BillConstraintsDataType, error)
+}
+
 // Common interface for DeviceClassificationClientInterface and DeviceClassificationServerInterface
 type DeviceClassificationCommonInterface interface {
 	// get the current manufacturer details for a remote device entity

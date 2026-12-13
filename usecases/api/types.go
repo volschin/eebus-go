@@ -122,6 +122,23 @@ type IncentiveSlotConstraints struct {
 	MaxSlots uint // the maximum number of slots, unlimited if 0
 }
 
+// Contains the charging summary of a charging session
+type ChargingSummary struct {
+	Start     time.Time                 // start of the charging session, the time period is omitted if zero
+	End       time.Time                 // end of the charging session, now if zero
+	Energy    float64                   // charged energy in Wh
+	Cost      float64                   // total cost of the charged energy
+	Currency  model.CurrencyType        // currency of the cost, e.g. EUR
+	Positions []ChargingSummaryPosition // optional shares of grid and self-produced energy
+}
+
+// Contains the share of an energy source in a charging summary
+type ChargingSummaryPosition struct {
+	Type             model.BillPositionTypeType // gridElectricEnergy or selfProducedElectricEnergy
+	EnergyPercentage float64                    // share of the charged energy in percent
+	CostPercentage   float64                    // share of the total cost in percent
+}
+
 // details about the boundary
 type TierBoundaryDescription struct {
 	// the id of the boundary

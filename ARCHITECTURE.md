@@ -116,6 +116,7 @@ Actor-based implementations of specific EEBUS use cases following the EEBUS spec
 - `cevc`: Coordinated EV Charging
 - `evcc`: EV Commissioning and Configuration
 - `evcem`: EV Charging Electricity Measurement
+- `evcs`: EV Charging Summary
 - `evsecc`: EVSE Commissioning and Configuration
 - `evsoc`: EV State Of Charge
 - `opev`: Overload Protection by EV Charging Current Curtailment
