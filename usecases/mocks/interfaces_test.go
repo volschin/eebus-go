@@ -14,6 +14,7 @@ var (
 	_ api.CaCRHSFInterface        = (*mocks.CaCRHSFInterface)(nil)
 	_ api.CaCRHTInterface         = (*mocks.CaCRHTInterface)(nil)
 	_ api.CemCEVCInterface        = (*mocks.CemCEVCInterface)(nil)
+	_ api.CemCOBInterface         = (*mocks.CemCOBInterface)(nil)
 	_ api.CemEVCCInterface        = (*mocks.CemEVCCInterface)(nil)
 	_ api.CemEVCEMInterface       = (*mocks.CemEVCEMInterface)(nil)
 	_ api.CemEVSECCInterface      = (*mocks.CemEVSECCInterface)(nil)

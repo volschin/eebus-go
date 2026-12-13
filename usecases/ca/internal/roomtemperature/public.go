@@ -214,7 +214,7 @@ func (e *RoomTemperature) writeSetpoint(
 		},
 	}
 
-	msgCounter, err := sp.WriteSetpointListData(data)
+	msgCounter, err := sp.WriteSetpointListData(data, nil, nil)
 	registerResultCallback(sp, msgCounter, resultCB)
 
 	return msgCounter, err

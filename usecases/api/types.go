@@ -255,17 +255,26 @@ type Setpoint struct {
 	OperationModes []HvacOperationModeType
 }
 
-// constraints for an HVAC temperature setpoint
+// constraints for a setpoint, e.g. an HVAC temperature or a battery power setpoint
 type SetpointConstraints struct {
 	// the setpoint identifier
 	Id uint
 
-	// the minimum allowed temperature value
+	// the minimum allowed setpoint value
 	MinValue float64
 
-	// the maximum allowed temperature value
+	// the maximum allowed setpoint value
 	MaxValue float64
 
-	// the step size for temperature value changes
+	// the step size for setpoint value changes
 	StepSize float64
 }
+
+// active control mode of a battery inverter
+type BatteryControlModeType string
+
+const (
+	BatteryControlModeTypePower BatteryControlModeType = "power"
+	BatteryControlModeTypePcc   BatteryControlModeType = "pcc"
+	BatteryControlModeTypeAuto  BatteryControlModeType = "auto"
+)

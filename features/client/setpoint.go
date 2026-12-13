@@ -61,10 +61,12 @@ func (s *Setpoint) RequestSetpoints(
 	return s.requestData(model.FunctionTypeSetpointListData, selector, elements)
 }
 
-// write the given setpoint data to the remote device,
+// write the given setpoint data to the remote device, optionally deleting elements first,
 // returns the message counter of the sent message
 func (s *Setpoint) WriteSetpointListData(
 	data []model.SetpointDataType,
+	deleteSelectors *model.SetpointListDataSelectorsType,
+	deleteElements *model.SetpointDataElementsType,
 ) (*model.MsgCounterType, error) {
 	if len(data) == 0 {
 		return nil, api.ErrMissingData
@@ -76,16 +78,27 @@ func (s *Setpoint) WriteSetpointListData(
 		return nil, api.ErrOperationOnFunctionNotSupported
 	}
 
+	var filters []model.FilterType
+	var delFilter *model.FilterType
+	if deleteSelectors != nil && deleteElements != nil {
+		delFilter = &model.FilterType{
+			CmdControl:                &model.CmdControlType{Delete: &model.ElementTagType{}},
+			SetpointListDataSelectors: deleteSelectors,
+			SetpointDataElements:      deleteElements,
+		}
+		filters = append(filters, *delFilter)
+	}
+	filters = append(filters, *model.NewFilterTypePartial())
+
 	// use a partial write when the server supports it, otherwise merge the
 	// modified entries into the cached list and write the complete list, so
 	// unrelated setpoints are not dropped by a full replacement
-	filters := []model.FilterType{*model.NewFilterTypePartial()}
 	if !operation.WritePartial() {
 		filters = nil
 		updateData := &model.SetpointListDataType{
 			SetpointData: data,
 		}
-		if mergedData, err := s.featureRemote.UpdateData(false, model.FunctionTypeSetpointListData, updateData, nil, nil); err == nil {
+		if mergedData, err := s.featureRemote.UpdateData(false, model.FunctionTypeSetpointListData, updateData, nil, delFilter); err == nil {
 			data = mergedData.([]model.SetpointDataType)
 		}
 	}

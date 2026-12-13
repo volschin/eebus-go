@@ -8,6 +8,7 @@ Actors:
 
   Use Cases:
   - `cevc`: Coordinated EV Charging
+  - `cob`: Control of Battery
   - `evcc`: EV Commissioning and Configuration
   - `evcem`: EV Charging Electricity Measurement
   - `evcs`: EV Charging Summary

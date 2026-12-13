@@ -233,9 +233,13 @@ type SetpointClientInterface interface {
 		elements *model.SetpointDataElementsType,
 	) (*model.MsgCounterType, error)
 
-	// write setpoint data
+	// write setpoint data, optionally deleting the given elements first
 	// returns an error if this failed
-	WriteSetpointListData(data []model.SetpointDataType) (*model.MsgCounterType, error)
+	WriteSetpointListData(
+		data []model.SetpointDataType,
+		deleteSelectors *model.SetpointListDataSelectorsType,
+		deleteElements *model.SetpointDataElementsType,
+	) (*model.MsgCounterType, error)
 }
 
 type SmartEnergyManagementPsClientInterface interface {

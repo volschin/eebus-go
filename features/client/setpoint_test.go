@@ -76,12 +76,12 @@ func (s *SetpointSuite) Test_RequestSetpoints() {
 }
 
 func (s *SetpointSuite) Test_WriteSetpointListData() {
-	counter, err := s.setpoint.WriteSetpointListData(nil)
+	counter, err := s.setpoint.WriteSetpointListData(nil, nil, nil)
 	assert.NotNil(s.T(), err)
 	assert.Nil(s.T(), counter)
 
 	data := []model.SetpointDataType{}
-	counter, err = s.setpoint.WriteSetpointListData(data)
+	counter, err = s.setpoint.WriteSetpointListData(data, nil, nil)
 	assert.NotNil(s.T(), err)
 	assert.Nil(s.T(), counter)
 
@@ -91,7 +91,39 @@ func (s *SetpointSuite) Test_WriteSetpointListData() {
 			Value:      model.NewScaledNumberType(21),
 		},
 	}
-	counter, err = s.setpoint.WriteSetpointListData(data)
+	counter, err = s.setpoint.WriteSetpointListData(data, nil, nil)
 	assert.Nil(s.T(), err)
 	assert.NotNil(s.T(), counter)
+}
+
+func (s *SetpointSuite) Test_WriteSetpointListData_PartialDelete() {
+	localEntity, remoteEntity := setupFeatures(
+		s.T(),
+		s,
+		[]featureFunctions{
+			{
+				featureType: model.FeatureTypeTypeSetpoint,
+				functions:   []model.FunctionType{model.FunctionTypeSetpointListData},
+				partial:     true,
+			},
+		},
+	)
+	setpoint, err := NewSetpoint(localEntity, remoteEntity)
+	assert.Nil(s.T(), err)
+
+	data := []model.SetpointDataType{
+		{
+			SetpointId: util.Ptr(model.SetpointIdType(1)),
+			Value:      model.NewScaledNumberType(21),
+		},
+	}
+	counter, err := setpoint.WriteSetpointListData(
+		data,
+		&model.SetpointListDataSelectorsType{SetpointId: util.Ptr(model.SetpointIdType(1))},
+		&model.SetpointDataElementsType{TimePeriod: &model.TimePeriodElementsType{}},
+	)
+	assert.Nil(s.T(), err)
+	assert.NotNil(s.T(), counter)
+	assert.Contains(s.T(), string(s.sentMessage), `"delete"`)
+	assert.Contains(s.T(), string(s.sentMessage), `"partial"`)
 }

@@ -114,6 +114,7 @@ Actor-based implementations of specific EEBUS use cases following the EEBUS spec
 **Customer Energy Management (CEM) — `usecases/cem/`:**
 
 - `cevc`: Coordinated EV Charging
+- `cob`: Control of Battery
 - `evcc`: EV Commissioning and Configuration
 - `evcem`: EV Charging Electricity Measurement
 - `evcs`: EV Charging Summary
