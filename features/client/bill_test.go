@@ -100,6 +100,21 @@ func (s *BillSuite) Test_WriteBillData() {
 	assert.NotNil(s.T(), counter)
 	assert.Contains(s.T(), string(s.sentMessage), `"filter":[{"cmdControl":{"partial":{}}}]`)
 
+	// remote advertises write without partial: the write stays partial
+	localWO, remoteWO := setupFeatures(s.T(), s, []featureFunctions{
+		{
+			featureType: model.FeatureTypeTypeBill,
+			functions:   billFunctions,
+		},
+	})
+	woBill, err := NewBill(localWO, remoteWO)
+	assert.Nil(s.T(), err)
+	s.sentMessage = nil
+	counter, err = woBill.WriteBillData(data)
+	assert.Nil(s.T(), err)
+	assert.NotNil(s.T(), counter)
+	assert.Contains(s.T(), string(s.sentMessage), `"filter":[{"cmdControl":{"partial":{}}}]`)
+
 	// remote does not advertise write support
 	localRO, remoteRO := setupFeatures(s.T(), s, []featureFunctions{
 		{

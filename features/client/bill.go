@@ -71,6 +71,8 @@ func (b *Bill) WriteBillData(data []model.BillDataType) (*model.MsgCounterType, 
 		return nil, api.ErrOperationOnFunctionNotSupported
 	}
 
+	// always partial, with no full write fallback: EVCS TS 3.2.1.2.1 and 3.4.1.3 require partial
+	// write on billListData, and a full write would replace the other bills of the server
 	cmd := model.CmdType{
 		Function: util.Ptr(model.FunctionTypeBillListData),
 		Filter:   []model.FilterType{*model.NewFilterTypePartial()},
