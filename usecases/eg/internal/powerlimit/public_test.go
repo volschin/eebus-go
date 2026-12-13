@@ -6,6 +6,7 @@ import (
 	"github.com/evcc-io/eebus-go/api"
 	"github.com/evcc-io/eebus-go/features/client"
 	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	spineapi "github.com/evcc-io/spine-go/api"
 	"github.com/evcc-io/spine-go/model"
 	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
@@ -240,10 +241,10 @@ func (s *PowerLimitSuite) Test_FailsafeActivePowerLimit() {
 }
 
 func (s *PowerLimitSuite) Test_WriteFailsafeActivePowerLimit() {
-	_, err := s.sut.WriteFailsafeActivePowerLimit(s.mockRemoteEntity, 6000)
+	_, err := s.sut.WriteFailsafeActivePowerLimit(s.mockRemoteEntity, 6000, nil)
 	assert.NotNil(s.T(), err)
 
-	_, err = s.sut.WriteFailsafeActivePowerLimit(s.monitoredEntity, 6000)
+	_, err = s.sut.WriteFailsafeActivePowerLimit(s.monitoredEntity, 6000, nil)
 	assert.NotNil(s.T(), err)
 
 	descData := &model.DeviceConfigurationKeyValueDescriptionListDataType{
@@ -259,7 +260,7 @@ func (s *PowerLimitSuite) Test_WriteFailsafeActivePowerLimit() {
 	_, fErr := rFeature.UpdateData(true, model.FunctionTypeDeviceConfigurationKeyValueDescriptionListData, descData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	_, err = s.sut.WriteFailsafeActivePowerLimit(s.monitoredEntity, 6000)
+	_, err = s.sut.WriteFailsafeActivePowerLimit(s.monitoredEntity, 6000, nil)
 	// the key values are unknown and the remote has no partial writes
 	assert.ErrorIs(s.T(), err, api.ErrDataNotAvailable)
 
@@ -275,11 +276,39 @@ func (s *PowerLimitSuite) Test_WriteFailsafeActivePowerLimit() {
 	_, fErr = rFeature.UpdateData(true, model.FunctionTypeDeviceConfigurationKeyValueListData, keyData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	_, err = s.sut.WriteFailsafeActivePowerLimit(s.monitoredEntity, 6000)
+	_, err = s.sut.WriteFailsafeActivePowerLimit(s.monitoredEntity, 6000, nil)
 	assert.Nil(s.T(), err)
 
-	_, err = s.sut.WriteFailsafeActivePowerLimit(s.monitoredEntity, -1)
+	_, err = s.sut.WriteFailsafeActivePowerLimit(s.monitoredEntity, -1, nil)
 	assert.NotNil(s.T(), err)
+
+	results := make(chan model.ResultDataType, 1)
+	msgCounter, err := s.sut.WriteFailsafeActivePowerLimit(s.monitoredEntity, 6000, func(result model.ResultDataType, _ model.MsgCounterType) {
+		results <- result
+	})
+	assert.Nil(s.T(), err)
+
+	lf := s.sut.LocalEntity.FeatureOfTypeAndRole(model.FeatureTypeTypeGeneric, model.RoleTypeClient)
+	_ = lf.HandleMessage(&spineapi.Message{
+		RequestHeader: &model.HeaderType{
+			MsgCounter:          util.Ptr(model.MsgCounterType(100)),
+			MsgCounterReference: msgCounter,
+		},
+		CmdClassifier: model.CmdClassifierTypeResult,
+		Cmd: model.CmdType{
+			ResultData: &model.ResultDataType{ErrorNumber: util.Ptr(model.ErrorNumberTypeCommandRejected)},
+		},
+		FeatureRemote: rFeature,
+		EntityRemote:  s.monitoredEntity,
+		DeviceRemote:  s.remoteDevice,
+	})
+
+	select {
+	case result := <-results:
+		assert.Equal(s.T(), model.ErrorNumberTypeCommandRejected, *result.ErrorNumber)
+	case <-time.After(time.Second):
+		s.T().Fatal("result callback not invoked")
+	}
 }
 
 func (s *PowerLimitSuite) Test_FailsafeDurationMinimum() {
@@ -345,10 +374,10 @@ func (s *PowerLimitSuite) Test_FailsafeDurationMinimum() {
 }
 
 func (s *PowerLimitSuite) Test_WriteFailsafeDurationMinimum() {
-	_, err := s.sut.WriteFailsafeDurationMinimum(s.mockRemoteEntity, time.Duration(time.Hour*2))
+	_, err := s.sut.WriteFailsafeDurationMinimum(s.mockRemoteEntity, time.Duration(time.Hour*2), nil)
 	assert.NotNil(s.T(), err)
 
-	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2))
+	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2), nil)
 	assert.NotNil(s.T(), err)
 
 	descData := &model.DeviceConfigurationKeyValueDescriptionListDataType{
@@ -364,7 +393,7 @@ func (s *PowerLimitSuite) Test_WriteFailsafeDurationMinimum() {
 	_, fErr := rFeature.UpdateData(true, model.FunctionTypeDeviceConfigurationKeyValueDescriptionListData, descData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2))
+	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2), nil)
 	assert.NotNil(s.T(), err)
 
 	keyData := &model.DeviceConfigurationKeyValueListDataType{
@@ -379,10 +408,10 @@ func (s *PowerLimitSuite) Test_WriteFailsafeDurationMinimum() {
 	_, fErr = rFeature.UpdateData(true, model.FunctionTypeDeviceConfigurationKeyValueListData, keyData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2))
+	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2), nil)
 	assert.Nil(s.T(), err)
 
-	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*1))
+	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*1), nil)
 	assert.NotNil(s.T(), err)
 }
 

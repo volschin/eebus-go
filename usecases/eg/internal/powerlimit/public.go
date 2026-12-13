@@ -147,7 +147,8 @@ func (e *PowerLimit) FailsafeActivePowerLimit(entity spineapi.EntityRemoteInterf
 // parameters:
 //   - entity: the entity of the e.g. EVSE
 //   - value: the new limit in W
-func (e *PowerLimit) WriteFailsafeActivePowerLimit(entity spineapi.EntityRemoteInterface, value float64) (*model.MsgCounterType, error) {
+//   - resultCB: callback function for handling the result response
+func (e *PowerLimit) WriteFailsafeActivePowerLimit(entity spineapi.EntityRemoteInterface, value float64, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error) {
 	if !e.IsCompatibleEntityType(entity) {
 		return nil, api.ErrNoCompatibleEntity
 	}
@@ -181,6 +182,7 @@ func (e *PowerLimit) WriteFailsafeActivePowerLimit(entity spineapi.EntityRemoteI
 	}
 
 	msgCounter, err := deviceConfiguration.WriteKeyValues(keyData)
+	internal.AddResultCallback(deviceConfiguration, msgCounter, resultCB)
 
 	return msgCounter, err
 }
@@ -216,7 +218,8 @@ func (e *PowerLimit) FailsafeDurationMinimum(entity spineapi.EntityRemoteInterfa
 // parameters:
 //   - entity: the entity of the e.g. EVSE
 //   - duration: the duration, between 2h and 24h
-func (e *PowerLimit) WriteFailsafeDurationMinimum(entity spineapi.EntityRemoteInterface, duration time.Duration) (*model.MsgCounterType, error) {
+//   - resultCB: callback function for handling the result response
+func (e *PowerLimit) WriteFailsafeDurationMinimum(entity spineapi.EntityRemoteInterface, duration time.Duration, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error) {
 	if !e.IsCompatibleEntityType(entity) {
 		return nil, api.ErrNoCompatibleEntity
 	}
@@ -250,6 +253,7 @@ func (e *PowerLimit) WriteFailsafeDurationMinimum(entity spineapi.EntityRemoteIn
 	}
 
 	msgCounter, err := deviceConfiguration.WriteKeyValues(keyData)
+	internal.AddResultCallback(deviceConfiguration, msgCounter, resultCB)
 
 	return msgCounter, err
 }

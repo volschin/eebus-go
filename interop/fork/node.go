@@ -368,11 +368,11 @@ func (n *Node) WriteFailsafe(uc string, power float64, duration time.Duration) e
 
 	var err1, err2 error
 	if uc == "lpc" {
-		_, err1 = n.egLPC.WriteFailsafeConsumptionActivePowerLimit(entity, power)
-		_, err2 = n.egLPC.WriteFailsafeDurationMinimum(entity, duration)
+		_, err1 = n.egLPC.WriteFailsafeConsumptionActivePowerLimit(entity, power, nil)
+		_, err2 = n.egLPC.WriteFailsafeDurationMinimum(entity, duration, nil)
 	} else {
-		_, err1 = n.egLPP.WriteFailsafeProductionActivePowerLimit(entity, power)
-		_, err2 = n.egLPP.WriteFailsafeDurationMinimum(entity, duration)
+		_, err1 = n.egLPP.WriteFailsafeProductionActivePowerLimit(entity, power, nil)
+		_, err2 = n.egLPP.WriteFailsafeDurationMinimum(entity, duration, nil)
 	}
 	return errors.Join(err1, err2)
 }

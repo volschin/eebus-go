@@ -76,8 +76,8 @@ func (e *LPC) FailsafeConsumptionActivePowerLimit(entity spineapi.EntityRemoteIn
 }
 
 // WriteFailsafeConsumptionActivePowerLimit forwards to the shared powerlimit implementation
-func (e *LPC) WriteFailsafeConsumptionActivePowerLimit(entity spineapi.EntityRemoteInterface, value float64) (*model.MsgCounterType, error) {
-	return e.pl.WriteFailsafeActivePowerLimit(entity, value)
+func (e *LPC) WriteFailsafeConsumptionActivePowerLimit(entity spineapi.EntityRemoteInterface, value float64, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error) {
+	return e.pl.WriteFailsafeActivePowerLimit(entity, value, resultCB)
 }
 
 // ConsumptionNominalMax forwards to the shared powerlimit implementation
@@ -101,8 +101,8 @@ func (e *LPC) FailsafeDurationMinimum(entity spineapi.EntityRemoteInterface) (ti
 }
 
 // WriteFailsafeDurationMinimum forwards to the shared powerlimit implementation
-func (e *LPC) WriteFailsafeDurationMinimum(entity spineapi.EntityRemoteInterface, duration time.Duration) (*model.MsgCounterType, error) {
-	return e.pl.WriteFailsafeDurationMinimum(entity, duration)
+func (e *LPC) WriteFailsafeDurationMinimum(entity spineapi.EntityRemoteInterface, duration time.Duration, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error) {
+	return e.pl.WriteFailsafeDurationMinimum(entity, duration, resultCB)
 }
 
 // StartHeartbeat forwards to the shared powerlimit implementation

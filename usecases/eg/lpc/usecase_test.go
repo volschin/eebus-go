@@ -56,7 +56,7 @@ func TestIncompatibleEntity(t *testing.T) {
 	_, err = sut.FailsafeConsumptionActivePowerLimit(nil)
 	assert.ErrorIs(t, err, api.ErrNoCompatibleEntity)
 
-	_, err = sut.WriteFailsafeConsumptionActivePowerLimit(nil, 0)
+	_, err = sut.WriteFailsafeConsumptionActivePowerLimit(nil, 0, nil)
 	assert.ErrorIs(t, err, api.ErrNoCompatibleEntity)
 
 	_, err = sut.ConsumptionNominalMax(nil)
