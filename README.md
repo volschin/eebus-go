@@ -11,7 +11,7 @@
 
 ### Additional use cases
 
-HVAC use cases for the configuration or monitoring appliance, e.g. a CEM, which reads and controls DHW circuits, rooms and outdoor temperature sensors of heat pumps and other HVAC devices:
+HVAC use cases for the configuration, monitoring or visualization appliance, e.g. a CEM, which reads and controls DHW circuits, heating circuits, rooms and outdoor temperature sensors of heat pumps and other HVAC devices:
 
 | Use case | Package | Remote actor | Functionality |
 |---|---|---|---|
@@ -26,8 +26,9 @@ HVAC use cases for the configuration or monitoring appliance, e.g. a CEM, which 
 | Monitoring of Room Cooling System Function (MRCSF) | `usecases/ma/mrcsf` | HVAC Room | read the operation modes and the current mode |
 | Monitoring of Room Temperature (MRT) | `usecases/ma/mrt` | HVAC Room | read the room temperature |
 | Monitoring of Outdoor Temperature (MOT) | `usecases/ma/mot` | Outdoor Temperature Sensor | read the outdoor temperature |
+| Visualization of Heating Area Name (VHAN) | `usecases/va/vhan` | Heating Circuit, Heating Zone, HVAC Room | read the heating area name |
 
-Writes follow the specification: an operation mode is only written when the remote device marks it changeable. `features/client` adds the `Hvac` and `Setpoint` client features used by these use cases.
+Writes follow the specification: an operation mode is only written when the remote device marks it changeable. `features/client` adds the `Hvac` and `Setpoint` client features used by these use cases and user data support to the `DeviceClassification` client feature.
 
 ## Introduction
 

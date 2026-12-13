@@ -44,3 +44,8 @@ Actors:
 
   Use Cases:
   - `mpc`: Monitoring of Power Consumption
+
+- `va`: Visualization Appliance
+
+  Use Cases:
+  - `vhan`: Visualization of Heating Area Name

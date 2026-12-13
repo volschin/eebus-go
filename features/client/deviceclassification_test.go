@@ -39,6 +39,7 @@ func (s *DeviceClassificationSuite) BeforeTest(suiteName, testName string) {
 				featureType: model.FeatureTypeTypeDeviceClassification,
 				functions: []model.FunctionType{
 					model.FunctionTypeDeviceClassificationManufacturerData,
+					model.FunctionTypeDeviceClassificationUserData,
 				},
 			},
 		},
@@ -56,6 +57,12 @@ func (s *DeviceClassificationSuite) BeforeTest(suiteName, testName string) {
 
 func (s *DeviceClassificationSuite) Test_RequestManufacturerDetails() {
 	counter, err := s.deviceClassification.RequestManufacturerDetails()
+	assert.Nil(s.T(), err)
+	assert.NotNil(s.T(), counter)
+}
+
+func (s *DeviceClassificationSuite) Test_RequestUserData() {
+	counter, err := s.deviceClassification.RequestUserData()
 	assert.Nil(s.T(), err)
 	assert.NotNil(s.T(), counter)
 }

@@ -138,6 +138,10 @@ Actor-based implementations of specific EEBUS use cases following the EEBUS spec
 - `mpc`: Monitoring of Power Consumption
 - `mgcp`: Monitoring of Grid Connection Point
 
+**Visualization Appliance (VA) — `usecases/va/`:**
+
+- `vhan`: Visualization of Heating Area Name
+
 ### 5. Use Case Base (`usecases/usecase/`)
 
 Provides common functionality for all use case implementations:
