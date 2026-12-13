@@ -58,6 +58,11 @@ func (i *IncentiveTable) WriteDescriptions(data []model.IncentiveTableDescriptio
 		return nil, api.ErrMissingData
 	}
 
+	// the remote server feature must advertise write support
+	if op := i.featureRemote.Operations()[model.FunctionTypeIncentiveTableDescriptionData]; op == nil || !op.Write() {
+		return nil, api.ErrOperationOnFunctionNotSupported
+	}
+
 	cmd := model.CmdType{
 		IncentiveTableDescriptionData: &model.IncentiveTableDescriptionDataType{
 			IncentiveTableDescription: data,
@@ -136,6 +141,11 @@ func (i *IncentiveTable) WriteTariffValues(data model.IncentiveTableType) (*mode
 func (i *IncentiveTable) WriteValues(data []model.IncentiveTableType) (*model.MsgCounterType, error) {
 	if len(data) == 0 {
 		return nil, api.ErrMissingData
+	}
+
+	// the remote server feature must advertise write support
+	if op := i.featureRemote.Operations()[model.FunctionTypeIncentiveTableData]; op == nil || !op.Write() {
+		return nil, api.ErrOperationOnFunctionNotSupported
 	}
 
 	cmd := model.CmdType{

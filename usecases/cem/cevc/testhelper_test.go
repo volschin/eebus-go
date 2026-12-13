@@ -142,7 +142,7 @@ func setupDevices(
 				Function: util.Ptr(fct),
 				PossibleOperations: &model.PossibleOperationsType{
 					Read:  &model.PossibleOperationsReadType{},
-					Write: &model.PossibleOperationsWriteType{},
+					Write: &model.PossibleOperationsWriteType{Partial: &model.ElementTagType{}},
 				},
 			}
 			supportedFcts = append(supportedFcts, supportedFct)

@@ -112,9 +112,44 @@ func (s *TimeSeriesSuite) Test_WriteData() {
 			TimeSeriesId: util.Ptr(model.TimeSeriesIdType(1)),
 		},
 	}
+	// without partial writes the other series of the remote have to be known
+	counter, err = s.timeSeries.WriteData(data)
+	assert.ErrorIs(s.T(), err, api.ErrDataNotAvailable)
+	assert.Nil(s.T(), counter)
+
+	rFeature := s.remoteEntity.Device().FeatureByEntityTypeAndRole(s.remoteEntity, model.FeatureTypeTypeTimeSeries, model.RoleTypeServer)
+	_, fErr := rFeature.UpdateData(true, model.FunctionTypeTimeSeriesListData, &model.TimeSeriesListDataType{
+		TimeSeriesData: []model.TimeSeriesDataType{
+			{TimeSeriesId: util.Ptr(model.TimeSeriesIdType(1)), TimeSeriesSlot: []model.TimeSeriesSlotType{{TimeSeriesSlotId: util.Ptr(model.TimeSeriesSlotIdType(9))}}},
+			{TimeSeriesId: util.Ptr(model.TimeSeriesIdType(2))},
+		},
+	}, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	// the full list keeps the other series and replaces the written one
 	counter, err = s.timeSeries.WriteData(data)
 	assert.Nil(s.T(), err)
 	assert.NotNil(s.T(), counter)
+	assert.Contains(s.T(), string(s.sentMessage), `"timeSeriesId":2`)
+	assert.NotContains(s.T(), string(s.sentMessage), `"timeSeriesSlotId":9`)
+	assert.NotContains(s.T(), string(s.sentMessage), `"filter"`)
+
+	// with partial writes only the written series is deleted and added
+	localP, remoteP := setupFeatures(s.T(), s, []featureFunctions{
+		{
+			featureType: model.FeatureTypeTypeTimeSeries,
+			functions:   []model.FunctionType{model.FunctionTypeTimeSeriesListData},
+			partial:     true,
+		},
+	})
+	pTimeSeries, err := NewTimeSeries(localP, remoteP)
+	assert.Nil(s.T(), err)
+	counter, err = pTimeSeries.WriteData(data)
+	assert.Nil(s.T(), err)
+	assert.NotNil(s.T(), counter)
+	assert.Contains(s.T(), string(s.sentMessage), `"delete"`)
+	assert.Contains(s.T(), string(s.sentMessage), `"partial"`)
+	assert.Contains(s.T(), string(s.sentMessage), `"timeSeriesListDataSelectors"`)
 
 	// remote does not advertise write support -> ErrOperationOnFunctionNotSupported
 	localRO, remoteRO := setupFeatures(s.T(), s, []featureFunctions{
