@@ -42,4 +42,5 @@ var (
 	_ api.UpdateConfigurationData = (*mocks.UpdateConfigurationData)(nil)
 	_ api.UpdateData              = (*mocks.UpdateData)(nil)
 	_ api.UpdateMeasurementData   = (*mocks.UpdateMeasurementData)(nil)
+	_ api.VaNIDInterface          = (*mocks.VaNIDInterface)(nil)
 )

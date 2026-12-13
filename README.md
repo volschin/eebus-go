@@ -26,6 +26,7 @@ HVAC use cases for the configuration, monitoring or visualization appliance, e.g
 | Monitoring of Room Cooling System Function (MRCSF) | `usecases/ma/mrcsf` | HVAC Room | read the operation modes and the current mode |
 | Monitoring of Room Temperature (MRT) | `usecases/ma/mrt` | HVAC Room | read the room temperature |
 | Monitoring of Outdoor Temperature (MOT) | `usecases/ma/mot` | Outdoor Temperature Sensor | read the outdoor temperature |
+| Node Identification (NID) | `usecases/va/nid` | Identifiable Node | read the manufacturer data (device name, brand, serial number, vendor, device code, node identification) |
 | Visualization of Heating Area Name (VHAN) | `usecases/va/vhan` | Heating Circuit, Heating Zone, HVAC Room | read the heating area name |
 
 Writes follow the specification: an operation mode is only written when the remote device marks it changeable. `features/client` adds the `Hvac` and `Setpoint` client features used by these use cases and user data support to the `DeviceClassification` client feature.

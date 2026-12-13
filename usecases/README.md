@@ -51,4 +51,5 @@ Actors:
 - `va`: Visualization Appliance
 
   Use Cases:
+  - `nid`: Node Identification
   - `vhan`: Visualization of Heating Area Name
