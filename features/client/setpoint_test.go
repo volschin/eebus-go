@@ -3,11 +3,15 @@ package client
 import (
 	"testing"
 
+	"github.com/evcc-io/eebus-go/api"
 	shipapi "github.com/evcc-io/ship-go/api"
 	spineapi "github.com/evcc-io/spine-go/api"
+	spinemocks "github.com/evcc-io/spine-go/mocks"
 	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/spine"
 	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -92,8 +96,21 @@ func (s *SetpointSuite) Test_WriteSetpointListData() {
 		},
 	}
 	counter, err = s.setpoint.WriteSetpointListData(data, nil, nil)
+	assert.ErrorIs(s.T(), err, api.ErrDataNotAvailable)
+	assert.Nil(s.T(), counter)
+
+	remote := s.remoteEntity.Device().FeatureByEntityTypeAndRole(s.remoteEntity, model.FeatureTypeTypeSetpoint, model.RoleTypeServer)
+	_, updateErr := remote.UpdateData(true, model.FunctionTypeSetpointListData, &model.SetpointListDataType{
+		SetpointData: []model.SetpointDataType{
+			{SetpointId: util.Ptr(model.SetpointIdType(7)), Value: model.NewScaledNumberType(19)},
+		},
+	}, nil, nil)
+	assert.Nil(s.T(), updateErr)
+
+	counter, err = s.setpoint.WriteSetpointListData(data, nil, nil)
 	assert.Nil(s.T(), err)
 	assert.NotNil(s.T(), counter)
+	assert.Contains(s.T(), string(s.sentMessage), `"setpointId":7`)
 }
 
 func (s *SetpointSuite) Test_WriteSetpointListData_PartialDelete() {
@@ -126,4 +143,22 @@ func (s *SetpointSuite) Test_WriteSetpointListData_PartialDelete() {
 	assert.NotNil(s.T(), counter)
 	assert.Contains(s.T(), string(s.sentMessage), `"delete"`)
 	assert.Contains(s.T(), string(s.sentMessage), `"partial"`)
+}
+
+func TestSetpointFullWriteAbortsOnMergeError(t *testing.T) {
+	remote := spinemocks.NewFeatureRemoteInterface(t)
+	function := model.FunctionTypeSetpointListData
+	remote.EXPECT().Operations().Return(map[model.FunctionType]spineapi.OperationsInterface{
+		function: spine.NewOperations(true, false, true, false),
+	})
+	remote.EXPECT().DataCopy(function).Return([]model.SetpointDataType{{SetpointId: util.Ptr(model.SetpointIdType(1))}})
+	remote.EXPECT().UpdateData(false, function, mock.Anything, (*model.FilterType)(nil), (*model.FilterType)(nil)).Return(
+		nil, model.NewErrorType(model.ErrorNumberTypeCommandRejected, "merge failed"),
+	)
+	sp := &Setpoint{Feature: &Feature{featureRemote: remote}}
+	counter, err := sp.WriteSetpointListData([]model.SetpointDataType{{
+		SetpointId: util.Ptr(model.SetpointIdType(1)), Value: model.NewScaledNumberType(20),
+	}}, nil, nil)
+	assert.ErrorContains(t, err, "merge failed")
+	assert.Nil(t, counter)
 }
