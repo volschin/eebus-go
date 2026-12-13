@@ -7,8 +7,8 @@ require (
 	github.com/enbility/ship-go v0.7.0
 	github.com/enbility/spine-go v0.8.0
 	github.com/evcc-io/eebus-go v0.0.0
-	github.com/evcc-io/ship-go v0.6.1-0.20261211124400-465cecb4bca6
-	github.com/evcc-io/spine-go v0.7.1-0.20261211141534-7c8fb96d72ea
+	github.com/evcc-io/ship-go v1.0.0
+	github.com/evcc-io/spine-go v1.0.2-0.20261213194724-c0cd48fe65a1
 	github.com/stretchr/testify v1.11.1
 )
 
@@ -16,7 +16,7 @@ require (
 	github.com/davecgh/go-spew v1.1.1 // indirect
 	github.com/enbility/go-avahi v1.1.0 // indirect
 	github.com/enbility/zeroconf/v3 v3.0.0 // indirect
-	github.com/evcc-io/zeroconf/v3 v3.0.1-0.20261211124215-7a9cc31f7b82 // indirect
+	github.com/evcc-io/zeroconf/v3 v3.1.0 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
 	github.com/golanguzb70/lrucache v1.2.0 // indirect
 	github.com/gorilla/websocket v1.5.3 // indirect
