@@ -116,8 +116,8 @@ func New(role string, port int) (*Node, error) {
 
 	switch role {
 	case "cs":
-		n.csLPC = cslpc.NewLPC(entity, n.approve)
-		n.csLPP = cslpp.NewLPP(entity, n.approve)
+		n.csLPC = cslpc.NewLPC(entity, n.approve, true)
+		n.csLPP = cslpp.NewLPP(entity, n.approve, true)
 		useCases = []api.UseCaseInterface{n.csLPC, n.csLPP}
 	case "eg":
 		n.egLPC = eglpc.NewLPC(entity, nil)

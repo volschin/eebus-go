@@ -3,11 +3,15 @@ package client
 import (
 	"testing"
 
+	"github.com/evcc-io/eebus-go/api"
 	shipapi "github.com/evcc-io/ship-go/api"
 	spineapi "github.com/evcc-io/spine-go/api"
+	spinemocks "github.com/evcc-io/spine-go/mocks"
 	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/spine"
 	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -76,12 +80,12 @@ func (s *SetpointSuite) Test_RequestSetpoints() {
 }
 
 func (s *SetpointSuite) Test_WriteSetpointListData() {
-	counter, err := s.setpoint.WriteSetpointListData(nil)
+	counter, err := s.setpoint.WriteSetpointListData(nil, nil, nil)
 	assert.NotNil(s.T(), err)
 	assert.Nil(s.T(), counter)
 
 	data := []model.SetpointDataType{}
-	counter, err = s.setpoint.WriteSetpointListData(data)
+	counter, err = s.setpoint.WriteSetpointListData(data, nil, nil)
 	assert.NotNil(s.T(), err)
 	assert.Nil(s.T(), counter)
 
@@ -91,9 +95,72 @@ func (s *SetpointSuite) Test_WriteSetpointListData() {
 			Value:      model.NewScaledNumberType(21),
 		},
 	}
-	counter, err = s.setpoint.WriteSetpointListData(data)
+	counter, err = s.setpoint.WriteSetpointListData(data, nil, nil)
+	assert.ErrorIs(s.T(), err, api.ErrDataNotAvailable)
+	assert.Nil(s.T(), counter)
+
+	remote := s.remoteEntity.Device().FeatureByEntityTypeAndRole(s.remoteEntity, model.FeatureTypeTypeSetpoint, model.RoleTypeServer)
+	_, updateErr := remote.UpdateData(true, model.FunctionTypeSetpointListData, &model.SetpointListDataType{
+		SetpointData: []model.SetpointDataType{
+			{SetpointId: util.Ptr(model.SetpointIdType(7)), Value: model.NewScaledNumberType(19)},
+		},
+	}, nil, nil)
+	assert.Nil(s.T(), updateErr)
+
+	counter, err = s.setpoint.WriteSetpointListData(data, nil, nil)
 	assert.Nil(s.T(), err)
 	assert.NotNil(s.T(), counter)
+	assert.Contains(s.T(), string(s.sentMessage), `"setpointId":7`)
+}
+
+func (s *SetpointSuite) Test_WriteSetpointListData_PartialDelete() {
+	localEntity, remoteEntity := setupFeatures(
+		s.T(),
+		s,
+		[]featureFunctions{
+			{
+				featureType: model.FeatureTypeTypeSetpoint,
+				functions:   []model.FunctionType{model.FunctionTypeSetpointListData},
+				partial:     true,
+			},
+		},
+	)
+	setpoint, err := NewSetpoint(localEntity, remoteEntity)
+	assert.Nil(s.T(), err)
+
+	data := []model.SetpointDataType{
+		{
+			SetpointId: util.Ptr(model.SetpointIdType(1)),
+			Value:      model.NewScaledNumberType(21),
+		},
+	}
+	counter, err := setpoint.WriteSetpointListData(
+		data,
+		&model.SetpointListDataSelectorsType{SetpointId: util.Ptr(model.SetpointIdType(1))},
+		&model.SetpointDataElementsType{TimePeriod: &model.TimePeriodElementsType{}},
+	)
+	assert.Nil(s.T(), err)
+	assert.NotNil(s.T(), counter)
+	assert.Contains(s.T(), string(s.sentMessage), `"delete"`)
+	assert.Contains(s.T(), string(s.sentMessage), `"partial"`)
+}
+
+func TestSetpointFullWriteAbortsOnMergeError(t *testing.T) {
+	remote := spinemocks.NewFeatureRemoteInterface(t)
+	function := model.FunctionTypeSetpointListData
+	remote.EXPECT().Operations().Return(map[model.FunctionType]spineapi.OperationsInterface{
+		function: spine.NewOperations(true, false, true, false),
+	})
+	remote.EXPECT().DataCopy(function).Return([]model.SetpointDataType{{SetpointId: util.Ptr(model.SetpointIdType(1))}})
+	remote.EXPECT().UpdateData(false, function, mock.Anything, (*model.FilterType)(nil), (*model.FilterType)(nil)).Return(
+		nil, model.NewErrorType(model.ErrorNumberTypeCommandRejected, "merge failed"),
+	)
+	sp := &Setpoint{Feature: &Feature{featureRemote: remote}}
+	counter, err := sp.WriteSetpointListData([]model.SetpointDataType{{
+		SetpointId: util.Ptr(model.SetpointIdType(1)), Value: model.NewScaledNumberType(20),
+	}}, nil, nil)
+	assert.ErrorContains(t, err, "merge failed")
+	assert.Nil(t, counter)
 }
 
 func (s *SetpointSuite) Test_WriteSetpointListData_PreservesCachedEntries() {
@@ -107,7 +174,7 @@ func (s *SetpointSuite) Test_WriteSetpointListData_PreservesCachedEntries() {
 
 	_, err := s.setpoint.WriteSetpointListData([]model.SetpointDataType{{
 		SetpointId: util.Ptr(model.SetpointIdType(1)), Value: model.NewScaledNumberType(21),
-	}})
+	}}, nil, nil)
 	assert.NoError(s.T(), err)
 
 	cmd := commandFromMessage(s.T(), s.sentMessage)
@@ -133,7 +200,7 @@ func (s *SetpointSuite) Test_WriteSetpointListData_PartialPayload() {
 
 	_, err = setpoint.WriteSetpointListData([]model.SetpointDataType{{
 		SetpointId: util.Ptr(model.SetpointIdType(1)), Value: model.NewScaledNumberType(21),
-	}})
+	}}, nil, nil)
 	assert.NoError(s.T(), err)
 
 	cmd := commandFromMessage(s.T(), s.sentMessage)

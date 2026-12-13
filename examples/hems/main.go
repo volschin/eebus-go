@@ -17,13 +17,13 @@ import (
 	"github.com/evcc-io/eebus-go/api"
 	"github.com/evcc-io/eebus-go/service"
 	ucapi "github.com/evcc-io/eebus-go/usecases/api"
-	"github.com/evcc-io/eebus-go/usecases/cem/vabd"
-	"github.com/evcc-io/eebus-go/usecases/cem/vapd"
 	cslpc "github.com/evcc-io/eebus-go/usecases/cs/lpc"
 	cslpp "github.com/evcc-io/eebus-go/usecases/cs/lpp"
 	eglpc "github.com/evcc-io/eebus-go/usecases/eg/lpc"
 	eglpp "github.com/evcc-io/eebus-go/usecases/eg/lpp"
 	"github.com/evcc-io/eebus-go/usecases/ma/mgcp"
+	"github.com/evcc-io/eebus-go/usecases/va/vabd"
+	"github.com/evcc-io/eebus-go/usecases/va/vapd"
 	shipapi "github.com/evcc-io/ship-go/api"
 	"github.com/evcc-io/ship-go/cert"
 	spineapi "github.com/evcc-io/spine-go/api"
@@ -55,13 +55,13 @@ var config configuration
 type hems struct {
 	myService *service.Service
 
-	uccslpc   ucapi.CsLPCInterface
-	uccslpp   ucapi.CsLPPInterface
-	uceglpc   ucapi.EgLPCInterface
-	uceglpp   ucapi.EgLPPInterface
-	ucmamgcp  ucapi.MaMGCPInterface
-	uccemvabd ucapi.CemVABDInterface
-	uccemvapd ucapi.CemVAPDInterface
+	uccslpc  ucapi.CsLPCInterface
+	uccslpp  ucapi.CsLPPInterface
+	uceglpc  ucapi.EgLPCInterface
+	uceglpp  ucapi.EgLPPInterface
+	ucmamgcp ucapi.MaMGCPInterface
+	ucvavabd ucapi.VaVABDInterface
+	ucvavapd ucapi.VaVAPDInterface
 
 	ringBuffer *ExampleRingBufferPersistence
 }
@@ -128,13 +128,13 @@ func (h *hems) run() {
 	}
 
 	localEntity := h.myService.LocalDevice().EntityForType(model.EntityTypeTypeCEM)
-	h.uccslpc = cslpc.NewLPC(localEntity, h.OnLPCEvent)
+	h.uccslpc = cslpc.NewLPC(localEntity, h.OnLPCEvent, true)
 	err = h.myService.AddUseCase(h.uccslpc)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	h.uccslpp = cslpp.NewLPP(localEntity, h.OnLPPEvent)
+	h.uccslpp = cslpp.NewLPP(localEntity, h.OnLPPEvent, true)
 	err = h.myService.AddUseCase(h.uccslpp)
 	if err != nil {
 		log.Fatal(err)
@@ -158,14 +158,14 @@ func (h *hems) run() {
 		log.Fatal(err)
 	}
 
-	h.uccemvabd = vabd.NewVABD(localEntity, h.OnVABDEvent)
-	err = h.myService.AddUseCase(h.uccemvabd)
+	h.ucvavabd = vabd.NewVABD(localEntity, h.OnVABDEvent)
+	err = h.myService.AddUseCase(h.ucvavabd)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	h.uccemvapd = vapd.NewVAPD(localEntity, h.OnVAPDEvent)
-	err = h.myService.AddUseCase(h.uccemvapd)
+	h.ucvavapd = vapd.NewVAPD(localEntity, h.OnVAPDEvent)
+	err = h.myService.AddUseCase(h.ucvavapd)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -273,43 +273,43 @@ func (h *hems) OnLPPEvent(ski string, device spineapi.DeviceRemoteInterface, ent
 	}
 }
 
-// Cem VABD Event Handler
+// Va VABD Event Handler
 
 func (h *hems) OnVABDEvent(ski string, device spineapi.DeviceRemoteInterface, entity spineapi.EntityRemoteInterface, event api.EventType) {
 	switch event {
 	case vabd.DataUpdateEnergyCharged:
-		if energy, err := h.uccemvabd.EnergyCharged(entity); err == nil {
+		if energy, err := h.ucvavabd.EnergyCharged(entity); err == nil {
 			fmt.Println("New VABD Energy Charged set to", energy, "Wh")
 		}
 	case vabd.DataUpdateEnergyDischarged:
-		if energy, err := h.uccemvabd.EnergyDischarged(entity); err == nil {
+		if energy, err := h.ucvavabd.EnergyDischarged(entity); err == nil {
 			fmt.Println("New VABD Energy Discharged set to", energy, "Wh")
 		}
 	case vabd.DataUpdatePower:
-		if power, err := h.uccemvabd.Power(entity); err == nil {
+		if power, err := h.ucvavabd.Power(entity); err == nil {
 			fmt.Println("New VABD Power set to", power, "W")
 		}
 	case vabd.DataUpdateStateOfCharge:
-		if soc, err := h.uccemvabd.StateOfCharge(entity); err == nil {
+		if soc, err := h.ucvavabd.StateOfCharge(entity); err == nil {
 			fmt.Println("New VABD State of Charge set to", soc, "%")
 		}
 	}
 }
 
-// Cem VAPD Event Handler
+// Va VAPD Event Handler
 
 func (h *hems) OnVAPDEvent(ski string, device spineapi.DeviceRemoteInterface, entity spineapi.EntityRemoteInterface, event api.EventType) {
 	switch event {
 	case vapd.DataUpdatePVYieldTotal:
-		if yield, err := h.uccemvapd.PVYieldTotal(entity); err == nil {
+		if yield, err := h.ucvavapd.PVYieldTotal(entity); err == nil {
 			fmt.Println("New VAPD PV Yield Total set to", yield, "Wh")
 		}
 	case vapd.DataUpdatePowerNominalPeak:
-		if peak, err := h.uccemvapd.PowerNominalPeak(entity); err == nil {
+		if peak, err := h.ucvavapd.PowerNominalPeak(entity); err == nil {
 			fmt.Println("New VAPD Power Nominal Peak set to", peak, "W")
 		}
 	case vapd.DataUpdatePower:
-		if power, err := h.uccemvapd.Power(entity); err == nil {
+		if power, err := h.ucvavapd.Power(entity); err == nil {
 			fmt.Println("New VAPD Power set to", power, "W")
 		}
 	}

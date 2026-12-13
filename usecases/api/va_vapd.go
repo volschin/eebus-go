@@ -1,0 +1,36 @@
+package api
+
+import (
+	"github.com/evcc-io/eebus-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+)
+
+// Actor: Visualization Appliance
+// UseCase: Visualization of Aggregated Photovoltaic Data
+type VaVAPDInterface interface {
+	api.UseCaseInterface
+
+	// Scenario 1
+
+	// return the current production power
+	//
+	// parameters:
+	//   - entity: the entity of the inverter
+	Power(entity spineapi.EntityRemoteInterface) (float64, error)
+
+	// Scenario 2
+
+	// return the nominal peak power
+	//
+	// parameters:
+	//   - entity: the entity of the inverter
+	PowerNominalPeak(entity spineapi.EntityRemoteInterface) (float64, error)
+
+	// Scenario 3
+
+	// return total PV yield
+	//
+	// parameters:
+	//   - entity: the entity of the inverter
+	PVYieldTotal(entity spineapi.EntityRemoteInterface) (float64, error)
+}

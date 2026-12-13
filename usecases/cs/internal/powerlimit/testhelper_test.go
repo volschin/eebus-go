@@ -66,6 +66,14 @@ type PowerLimitSuite struct {
 	eventCalled bool
 }
 
+// sign returns the sign of a valid limit: positive for consumption, negative for production
+func (s *PowerLimitSuite) sign() float64 {
+	if s.cfg.Direction == model.EnergyDirectionTypeProduce {
+		return -1
+	}
+	return 1
+}
+
 func (s *PowerLimitSuite) Event(ski string, device spineapi.DeviceRemoteInterface, entity spineapi.EntityRemoteInterface, event api.EventType) {
 	s.eventCalled = true
 }

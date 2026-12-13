@@ -80,7 +80,7 @@ func (e *RoomTemperature) hvacRoomConnected(entity spineapi.EntityRemoteInterfac
 		}
 
 		selector := &model.SetpointDescriptionListDataSelectorsType{
-			ScopeType: util.Ptr(model.ScopeTypeTypeRoomAirTemperature),
+			ScopeType: util.Ptr(e.scopeType),
 		}
 		if _, err := setpoint.RequestSetpointDescriptions(selector, nil); err != nil {
 			logging.Log().Debug(err)

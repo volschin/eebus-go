@@ -75,9 +75,11 @@ func (d *DeviceConfiguration) WriteKeyValues(data []model.DeviceConfigurationKey
 			DeviceConfigurationKeyValueData: data,
 		}
 
-		if mergedData, err := d.featureRemote.UpdateData(false, model.FunctionTypeDeviceConfigurationKeyValueListData, updateData, nil, nil); err == nil {
-			data = mergedData.([]model.DeviceConfigurationKeyValueDataType)
+		mergedData, err := d.mergeFullList(model.FunctionTypeDeviceConfigurationKeyValueListData, updateData, nil, nil)
+		if err != nil {
+			return nil, err
 		}
+		data = mergedData.([]model.DeviceConfigurationKeyValueDataType)
 	}
 
 	cmd := model.CmdType{

@@ -181,6 +181,11 @@ func (s *ElectricalConnectionSuite) Test_CheckEventPayloadDataForFilterDescripti
 	payload.ElectricalConnectionCharacteristicData[0].CharacteristicId = util.Ptr(model.ElectricalConnectionCharacteristicIdType(1))
 	exists = s.remoteSut.CheckEventPayloadDataForFilterDescriptionList(payload, filter)
 	assert.False(s.T(), exists)
+
+	payload.ElectricalConnectionCharacteristicData[0].CharacteristicId = util.Ptr(model.ElectricalConnectionCharacteristicIdType(0))
+	payload.ElectricalConnectionCharacteristicData[0].ElectricalConnectionId = util.Ptr(model.ElectricalConnectionIdType(1))
+	exists = s.remoteSut.CheckEventPayloadDataForFilterDescriptionList(payload, filter)
+	assert.False(s.T(), exists)
 }
 
 func (s *ElectricalConnectionSuite) Test_GetDescriptions() {

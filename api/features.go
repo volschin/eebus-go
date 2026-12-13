@@ -32,10 +32,22 @@ type FeatureClientInterface interface {
 type FeatureServerInterface interface {
 }
 
+// Common interface for BillClientInterface and a future BillServerInterface
+type BillCommonInterface interface {
+	// return the list of bill descriptions
+	GetBillDescriptions() ([]model.BillDescriptionDataType, error)
+
+	// return the list of bill constraints
+	GetBillConstraints() ([]model.BillConstraintsDataType, error)
+}
+
 // Common interface for DeviceClassificationClientInterface and DeviceClassificationServerInterface
 type DeviceClassificationCommonInterface interface {
 	// get the current manufacturer details for a remote device entity
 	GetManufacturerDetails() (*model.DeviceClassificationManufacturerDataType, error)
+
+	// get the current user data for a remote device entity
+	GetUserData() (*model.DeviceClassificationUserDataType, error)
 }
 
 // Common interface for DeviceConfigurationClientInterface and DeviceConfigurationServerInterface
@@ -259,6 +271,10 @@ type MeasurementCommonInterface interface {
 	// Will return nil if no data is available
 	GetDataForFilter(filter model.MeasurementDescriptionDataType) (
 		[]model.MeasurementDataType, error)
+
+	// Get measurement series data for a given filter; returns an error if no data is available
+	GetSeriesDataForFilter(filter model.MeasurementDescriptionDataType) (
+		[]model.MeasurementSeriesDataType, error)
 }
 
 // Common interface for IdentificationClientInterface and IdentificationServerInterface
@@ -316,6 +332,12 @@ type SetpointCommonInterface interface {
 type SmartEnergyManagementPsCommonInterface interface {
 	// return current data for FunctionTypeSmartEnergyManagementPsData
 	GetData() (*model.SmartEnergyManagementPsDataType, error)
+}
+
+// Common interface for StateInformationClientInterface
+type StateInformationCommonInterface interface {
+	// return current state information data for a given filter
+	GetDataForFilter(filter model.StateInformationDataType) ([]model.StateInformationDataType, error)
 }
 
 // Common interface for TimeSeriesClientInterface and TimeSeriesServerInterface

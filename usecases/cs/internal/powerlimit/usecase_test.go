@@ -104,7 +104,7 @@ func (s *PowerLimitSuite) Test_loadControlWriteCB() {
 					{
 						LimitId:       util.Ptr(model.LoadControlLimitIdType(0)),
 						IsLimitActive: util.Ptr(true),
-						Value:         model.NewScaledNumberType(1000),
+						Value:         model.NewScaledNumberType(s.sign() * 1000),
 						TimePeriod:    model.NewTimePeriodTypeWithRelativeEndTime(time.Minute * 2),
 					},
 				},
@@ -135,7 +135,7 @@ func (s *PowerLimitSuite) Test_loadControlWriteCB() {
 					{
 						LimitId:       util.Ptr(model.LoadControlLimitIdType(0)),
 						IsLimitActive: util.Ptr(true),
-						Value:         model.NewScaledNumberType(5000),
+						Value:         model.NewScaledNumberType(s.sign() * 5000),
 						TimePeriod:    model.NewTimePeriodTypeWithRelativeEndTime(time.Hour * 3),
 					},
 				},
@@ -253,7 +253,7 @@ func (s *PowerLimitSuite) Test_PendingWritesRemovedOnDisconnect() {
 					{
 						LimitId:       util.Ptr(model.LoadControlLimitIdType(0)),
 						IsLimitActive: util.Ptr(true),
-						Value:         model.NewScaledNumberType(1000),
+						Value:         model.NewScaledNumberType(s.sign() * 1000),
 						TimePeriod:    model.NewTimePeriodTypeWithRelativeEndTime(time.Minute * 2),
 					},
 				},
@@ -372,7 +372,7 @@ func (s *PowerLimitSuite) Test_PendingWritesExpire() {
 					{
 						LimitId:       util.Ptr(model.LoadControlLimitIdType(0)),
 						IsLimitActive: util.Ptr(true),
-						Value:         model.NewScaledNumberType(1000),
+						Value:         model.NewScaledNumberType(s.sign() * 1000),
 					},
 				},
 			},
@@ -425,7 +425,7 @@ func (s *PowerLimitSuite) Test_writeCB_NilEventCB() {
 					{
 						LimitId:       util.Ptr(model.LoadControlLimitIdType(0)),
 						IsLimitActive: util.Ptr(true),
-						Value:         model.NewScaledNumberType(1000),
+						Value:         model.NewScaledNumberType(s.sign() * 1000),
 					},
 				},
 			},
@@ -472,7 +472,7 @@ func (s *PowerLimitSuite) Test_loadControlWriteCB_CounterCollisionDenied() {
 						{
 							LimitId:       util.Ptr(model.LoadControlLimitIdType(0)),
 							IsLimitActive: util.Ptr(true),
-							Value:         model.NewScaledNumberType(value),
+							Value:         model.NewScaledNumberType(s.sign() * value),
 						},
 					},
 				},
@@ -488,10 +488,52 @@ func (s *PowerLimitSuite) Test_loadControlWriteCB_CounterCollisionDenied() {
 
 	// a second write reusing the pending counter must not be applied without approval
 	assert.Nil(s.T(), s.loadControlFeature.HandleMessage(limitMsg(5000)))
+	sut, colliding := s.sut, s.sign()*5000 // the condition goroutine may outlive the assertion
+	assert.Never(s.T(), func() bool {
+		limit, err := sut.Limit()
+		return err == nil && limit.Value == colliding
+	}, 500*time.Millisecond, 10*time.Millisecond)
+	assert.Equal(s.T(), 1, len(s.sut.PendingLimits()))
+}
+
+func (s *PowerLimitSuite) Test_loadControlWriteCB_WrongSignDenied() {
+	remoteFeature := s.remoteDevice.FeatureByEntityTypeAndRole(s.monitoredEntity, model.FeatureTypeTypeLoadControl, model.RoleTypeClient)
+	limitMsg := func(counter model.MsgCounterType, value float64) *spineapi.Message {
+		return &spineapi.Message{
+			RequestHeader: &model.HeaderType{
+				MsgCounter:         util.Ptr(counter),
+				AddressSource:      remoteFeature.Address(),
+				AddressDestination: s.loadControlFeature.Address(),
+			},
+			CmdClassifier: model.CmdClassifierTypeWrite,
+			Cmd: model.CmdType{
+				LoadControlLimitListData: &model.LoadControlLimitListDataType{
+					LoadControlLimitData: []model.LoadControlLimitDataType{
+						{
+							LimitId:       util.Ptr(model.LoadControlLimitIdType(0)),
+							IsLimitActive: util.Ptr(true),
+							Value:         model.NewScaledNumberType(value),
+						},
+					},
+				},
+			},
+			DeviceRemote:  s.remoteDevice,
+			EntityRemote:  s.monitoredEntity,
+			FeatureRemote: remoteFeature,
+		}
+	}
+
+	// a limit with the wrong sign is denied without asking the application
+	assert.Nil(s.T(), s.loadControlFeature.HandleMessage(limitMsg(900, -s.sign()*1000)))
 	sut := s.sut // the condition goroutine may outlive the assertion
 	assert.Never(s.T(), func() bool {
 		limit, err := sut.Limit()
-		return err == nil && limit.Value == 5000
+		return len(sut.PendingLimits()) > 0 || (err == nil && limit.Value != 0)
 	}, 500*time.Millisecond, 10*time.Millisecond)
-	assert.Equal(s.T(), 1, len(s.sut.PendingLimits()))
+	assert.False(s.T(), s.eventCalled)
+
+	// zero is valid in both directions
+	s.sut.loadControlWriteCB(limitMsg(901, 0))
+	assert.True(s.T(), s.eventCalled)
+	assert.Len(s.T(), s.sut.PendingLimits(), 1)
 }

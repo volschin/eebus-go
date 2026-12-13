@@ -5,6 +5,7 @@
 package mocks
 
 import (
+	"github.com/evcc-io/spine-go/model"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -33,4 +34,256 @@ type IncentiveTableServerInterface_Expecter struct {
 
 func (_m *IncentiveTableServerInterface) EXPECT() *IncentiveTableServerInterface_Expecter {
 	return &IncentiveTableServerInterface_Expecter{mock: &_m.Mock}
+}
+
+// GetConstraints provides a mock function for the type IncentiveTableServerInterface
+func (_mock *IncentiveTableServerInterface) GetConstraints() ([]model.IncentiveTableConstraintsType, error) {
+	ret := _mock.Called()
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetConstraints")
+	}
+
+	var r0 []model.IncentiveTableConstraintsType
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func() ([]model.IncentiveTableConstraintsType, error)); ok {
+		return returnFunc()
+	}
+	if returnFunc, ok := ret.Get(0).(func() []model.IncentiveTableConstraintsType); ok {
+		r0 = returnFunc()
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]model.IncentiveTableConstraintsType)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func() error); ok {
+		r1 = returnFunc()
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// IncentiveTableServerInterface_GetConstraints_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetConstraints'
+type IncentiveTableServerInterface_GetConstraints_Call struct {
+	*mock.Call
+}
+
+// GetConstraints is a helper method to define mock.On call
+func (_e *IncentiveTableServerInterface_Expecter) GetConstraints() *IncentiveTableServerInterface_GetConstraints_Call {
+	return &IncentiveTableServerInterface_GetConstraints_Call{Call: _e.mock.On("GetConstraints")}
+}
+
+func (_c *IncentiveTableServerInterface_GetConstraints_Call) Run(run func()) *IncentiveTableServerInterface_GetConstraints_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run()
+	})
+	return _c
+}
+
+func (_c *IncentiveTableServerInterface_GetConstraints_Call) Return(incentiveTableConstraintsTypes []model.IncentiveTableConstraintsType, err error) *IncentiveTableServerInterface_GetConstraints_Call {
+	_c.Call.Return(incentiveTableConstraintsTypes, err)
+	return _c
+}
+
+func (_c *IncentiveTableServerInterface_GetConstraints_Call) RunAndReturn(run func() ([]model.IncentiveTableConstraintsType, error)) *IncentiveTableServerInterface_GetConstraints_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetData provides a mock function for the type IncentiveTableServerInterface
+func (_mock *IncentiveTableServerInterface) GetData() ([]model.IncentiveTableType, error) {
+	ret := _mock.Called()
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetData")
+	}
+
+	var r0 []model.IncentiveTableType
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func() ([]model.IncentiveTableType, error)); ok {
+		return returnFunc()
+	}
+	if returnFunc, ok := ret.Get(0).(func() []model.IncentiveTableType); ok {
+		r0 = returnFunc()
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]model.IncentiveTableType)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func() error); ok {
+		r1 = returnFunc()
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// IncentiveTableServerInterface_GetData_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetData'
+type IncentiveTableServerInterface_GetData_Call struct {
+	*mock.Call
+}
+
+// GetData is a helper method to define mock.On call
+func (_e *IncentiveTableServerInterface_Expecter) GetData() *IncentiveTableServerInterface_GetData_Call {
+	return &IncentiveTableServerInterface_GetData_Call{Call: _e.mock.On("GetData")}
+}
+
+func (_c *IncentiveTableServerInterface_GetData_Call) Run(run func()) *IncentiveTableServerInterface_GetData_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		run()
+	})
+	return _c
+}
+
+func (_c *IncentiveTableServerInterface_GetData_Call) Return(incentiveTableTypes []model.IncentiveTableType, err error) *IncentiveTableServerInterface_GetData_Call {
+	_c.Call.Return(incentiveTableTypes, err)
+	return _c
+}
+
+func (_c *IncentiveTableServerInterface_GetData_Call) RunAndReturn(run func() ([]model.IncentiveTableType, error)) *IncentiveTableServerInterface_GetData_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// GetDescriptionsForFilter provides a mock function for the type IncentiveTableServerInterface
+func (_mock *IncentiveTableServerInterface) GetDescriptionsForFilter(filter model.TariffDescriptionDataType) ([]model.IncentiveTableDescriptionType, error) {
+	ret := _mock.Called(filter)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetDescriptionsForFilter")
+	}
+
+	var r0 []model.IncentiveTableDescriptionType
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(model.TariffDescriptionDataType) ([]model.IncentiveTableDescriptionType, error)); ok {
+		return returnFunc(filter)
+	}
+	if returnFunc, ok := ret.Get(0).(func(model.TariffDescriptionDataType) []model.IncentiveTableDescriptionType); ok {
+		r0 = returnFunc(filter)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]model.IncentiveTableDescriptionType)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(model.TariffDescriptionDataType) error); ok {
+		r1 = returnFunc(filter)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// IncentiveTableServerInterface_GetDescriptionsForFilter_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetDescriptionsForFilter'
+type IncentiveTableServerInterface_GetDescriptionsForFilter_Call struct {
+	*mock.Call
+}
+
+// GetDescriptionsForFilter is a helper method to define mock.On call
+//   - filter model.TariffDescriptionDataType
+func (_e *IncentiveTableServerInterface_Expecter) GetDescriptionsForFilter(filter interface{}) *IncentiveTableServerInterface_GetDescriptionsForFilter_Call {
+	return &IncentiveTableServerInterface_GetDescriptionsForFilter_Call{Call: _e.mock.On("GetDescriptionsForFilter", filter)}
+}
+
+func (_c *IncentiveTableServerInterface_GetDescriptionsForFilter_Call) Run(run func(filter model.TariffDescriptionDataType)) *IncentiveTableServerInterface_GetDescriptionsForFilter_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 model.TariffDescriptionDataType
+		if args[0] != nil {
+			arg0 = args[0].(model.TariffDescriptionDataType)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *IncentiveTableServerInterface_GetDescriptionsForFilter_Call) Return(incentiveTableDescriptionTypes []model.IncentiveTableDescriptionType, err error) *IncentiveTableServerInterface_GetDescriptionsForFilter_Call {
+	_c.Call.Return(incentiveTableDescriptionTypes, err)
+	return _c
+}
+
+func (_c *IncentiveTableServerInterface_GetDescriptionsForFilter_Call) RunAndReturn(run func(filter model.TariffDescriptionDataType) ([]model.IncentiveTableDescriptionType, error)) *IncentiveTableServerInterface_GetDescriptionsForFilter_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// SetConstraints provides a mock function for the type IncentiveTableServerInterface
+func (_mock *IncentiveTableServerInterface) SetConstraints(data []model.IncentiveTableConstraintsType) {
+	_mock.Called(data)
+	return
+}
+
+// IncentiveTableServerInterface_SetConstraints_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SetConstraints'
+type IncentiveTableServerInterface_SetConstraints_Call struct {
+	*mock.Call
+}
+
+// SetConstraints is a helper method to define mock.On call
+//   - data []model.IncentiveTableConstraintsType
+func (_e *IncentiveTableServerInterface_Expecter) SetConstraints(data interface{}) *IncentiveTableServerInterface_SetConstraints_Call {
+	return &IncentiveTableServerInterface_SetConstraints_Call{Call: _e.mock.On("SetConstraints", data)}
+}
+
+func (_c *IncentiveTableServerInterface_SetConstraints_Call) Run(run func(data []model.IncentiveTableConstraintsType)) *IncentiveTableServerInterface_SetConstraints_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 []model.IncentiveTableConstraintsType
+		if args[0] != nil {
+			arg0 = args[0].([]model.IncentiveTableConstraintsType)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *IncentiveTableServerInterface_SetConstraints_Call) Return() *IncentiveTableServerInterface_SetConstraints_Call {
+	_c.Call.Return()
+	return _c
+}
+
+func (_c *IncentiveTableServerInterface_SetConstraints_Call) RunAndReturn(run func(data []model.IncentiveTableConstraintsType)) *IncentiveTableServerInterface_SetConstraints_Call {
+	_c.Run(run)
+	return _c
+}
+
+// SetDescriptions provides a mock function for the type IncentiveTableServerInterface
+func (_mock *IncentiveTableServerInterface) SetDescriptions(data []model.IncentiveTableDescriptionType) {
+	_mock.Called(data)
+	return
+}
+
+// IncentiveTableServerInterface_SetDescriptions_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SetDescriptions'
+type IncentiveTableServerInterface_SetDescriptions_Call struct {
+	*mock.Call
+}
+
+// SetDescriptions is a helper method to define mock.On call
+//   - data []model.IncentiveTableDescriptionType
+func (_e *IncentiveTableServerInterface_Expecter) SetDescriptions(data interface{}) *IncentiveTableServerInterface_SetDescriptions_Call {
+	return &IncentiveTableServerInterface_SetDescriptions_Call{Call: _e.mock.On("SetDescriptions", data)}
+}
+
+func (_c *IncentiveTableServerInterface_SetDescriptions_Call) Run(run func(data []model.IncentiveTableDescriptionType)) *IncentiveTableServerInterface_SetDescriptions_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 []model.IncentiveTableDescriptionType
+		if args[0] != nil {
+			arg0 = args[0].([]model.IncentiveTableDescriptionType)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *IncentiveTableServerInterface_SetDescriptions_Call) Return() *IncentiveTableServerInterface_SetDescriptions_Call {
+	_c.Call.Return()
+	return _c
+}
+
+func (_c *IncentiveTableServerInterface_SetDescriptions_Call) RunAndReturn(run func(data []model.IncentiveTableDescriptionType)) *IncentiveTableServerInterface_SetDescriptions_Call {
+	_c.Run(run)
+	return _c
 }

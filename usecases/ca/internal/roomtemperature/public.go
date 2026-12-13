@@ -1,6 +1,7 @@
 package roomtemperature
 
 import (
+	"math"
 	"slices"
 
 	"github.com/evcc-io/eebus-go/api"
@@ -185,8 +186,12 @@ func (e *RoomTemperature) writeSetpoint(
 		return nil, err
 	}
 
-	if data, err := sp.GetSetpointForId(setpointId); err == nil &&
-		data.IsSetpointChangeable != nil && !*data.IsSetpointChangeable {
+	// A description can arrive before the list containing the changeability flag.
+	current, err := sp.GetSetpointDataForFilter(model.SetpointDataType{SetpointId: &setpointId})
+	if err != nil || len(current) != 1 {
+		return nil, api.ErrDataNotAvailable
+	}
+	if current[0].IsSetpointChangeable != nil && !*current[0].IsSetpointChangeable {
 		return nil, api.ErrNotSupported
 	}
 
@@ -200,9 +205,15 @@ func (e *RoomTemperature) writeSetpoint(
 		return nil, err
 	}
 
-	if c, err := sp.GetSetpointConstraintsForId(setpointId); err == nil &&
-		(c.SetpointRangeMin != nil && value < c.SetpointRangeMin.GetValue() ||
-			c.SetpointRangeMax != nil && value > c.SetpointRangeMax.GetValue()) {
+	constraints, err := sp.GetSetpointConstraintsForFilter(model.SetpointConstraintsDataType{SetpointId: &setpointId})
+	if err != nil || len(constraints) != 1 {
+		return nil, api.ErrDataNotAvailable
+	}
+	minimum, maximum := constraints[0].SetpointRangeMin, constraints[0].SetpointRangeMax
+	if minimum == nil || minimum.Number == nil || maximum == nil || maximum.Number == nil {
+		return nil, api.ErrDataNotAvailable
+	}
+	if math.IsNaN(value) || math.IsInf(value, 0) || value < minimum.GetValue() || value > maximum.GetValue() {
 		return nil, api.ErrDataInvalid
 	}
 
@@ -213,7 +224,7 @@ func (e *RoomTemperature) writeSetpoint(
 		},
 	}
 
-	msgCounter, err := sp.WriteSetpointListData(data)
+	msgCounter, err := sp.WriteSetpointListData(data, nil, nil)
 	if err != nil {
 		return msgCounter, err
 	}
@@ -239,6 +250,7 @@ func registerSetpointResultCallback(
 		return api.ErrDataInvalid
 	}
 
+	// Read back the value the device accepted, which may have been rounded.
 	cb := func(msg spineapi.ResponseMessage) {
 		if response, ok := msg.Data.(*model.ResultDataType); ok {
 			if response.ErrorNumber == nil || *response.ErrorNumber == model.ErrorNumberTypeNoError {
@@ -299,18 +311,26 @@ func (e *RoomTemperature) setpointIdForMode(
 		return 0, err
 	}
 
-	// several operation modes may share a type, e.g. across system functions
+	// Modes sharing a type must agree on one target within this system function.
+	var target *model.SetpointIdType
 	for _, desc := range modeDescriptions {
 		for _, relation := range relations {
-			if desc.OperationModeId != nil && relation.OperationModeId != nil &&
-				*relation.OperationModeId == *desc.OperationModeId &&
-				len(relation.SetpointId) == 1 {
-				return relation.SetpointId[0], nil
+			if desc.OperationModeId == nil || relation.OperationModeId == nil ||
+				*relation.OperationModeId != *desc.OperationModeId {
+				continue
+			}
+			for _, id := range relation.SetpointId {
+				if target != nil && *target != id {
+					return 0, api.ErrDataNotAvailable
+				}
+				target = &id
 			}
 		}
 	}
-
-	return 0, api.ErrDataNotAvailable
+	if target == nil {
+		return 0, api.ErrDataNotAvailable
+	}
+	return *target, nil
 }
 
 // return the types of the operation modes related to the given setpoint

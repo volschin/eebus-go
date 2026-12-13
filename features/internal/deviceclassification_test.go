@@ -45,6 +45,7 @@ func (s *DeviceClassificationSuite) BeforeTest(suiteName, testName string) {
 				featureType: model.FeatureTypeTypeDeviceClassification,
 				functions: []model.FunctionType{
 					model.FunctionTypeDeviceClassificationManufacturerData,
+					model.FunctionTypeDeviceClassificationUserData,
 				},
 			},
 		},
@@ -90,4 +91,24 @@ func (s *DeviceClassificationSuite) Test_GetManufacturerDetails() {
 	result, err = s.localSut.GetManufacturerDetails()
 	assert.Nil(s.T(), err)
 	assert.NotNil(s.T(), result)
+}
+
+func (s *DeviceClassificationSuite) Test_GetUserData() {
+	result, err := s.remoteSut.GetUserData()
+	assert.NotNil(s.T(), err)
+	assert.Nil(s.T(), result)
+
+	fData := &model.DeviceClassificationUserDataType{
+		UserLabel: util.Ptr(model.LabelType("Living Room")),
+	}
+	_, _ = s.remoteFeature.UpdateData(true, model.FunctionTypeDeviceClassificationUserData, fData, nil, nil)
+	_ = s.localFeature.UpdateData(model.FunctionTypeDeviceClassificationUserData, fData, nil, nil)
+
+	result, err = s.remoteSut.GetUserData()
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), "Living Room", string(*result.UserLabel))
+
+	result, err = s.localSut.GetUserData()
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), "Living Room", string(*result.UserLabel))
 }

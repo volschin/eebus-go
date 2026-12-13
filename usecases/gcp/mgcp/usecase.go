@@ -56,10 +56,10 @@ var acVoltagePhaseNames = [6]model.ElectricalConnectionPhaseNameType{
 //   - eventCB: the callback function to be called when an event is triggered
 //   - monitorFeedInLimitationConfig: (optional) configuration parameters for MGCP scenario 1
 //   - monitorPowerConfig: (required) configuration parameters for MGCP scenario 2
-//   - monitorEnergyConfig: (required) configuration parameters for MGCP scenario 3
-//   - monitorCurrentConfig: (optional) configuration parameters for MGCP scenario 4
-//   - monitorVoltageConfig: (optional) configuration parameters for MGCP scenario 5
-//   - monitorFrequencyConfig: (optional) configuration parameters for MGCP scenario 6
+//   - monitorEnergyConfig: (required) configuration parameters for MGCP scenarios 3 and 4
+//   - monitorCurrentConfig: (optional) configuration parameters for MGCP scenario 5
+//   - monitorVoltageConfig: (optional) configuration parameters for MGCP scenario 6
+//   - monitorFrequencyConfig: (optional) configuration parameters for MGCP scenario 7
 //
 // possible errors:
 //   - configuration error
@@ -88,47 +88,30 @@ func NewMGCP(
 
 	if monitorFeedInLimitationConfig != nil {
 		useCaseScenarios = append(useCaseScenarios, api.UseCaseScenario{
-			Scenario:       model.UseCaseScenarioSupportType(1),
-			Mandatory:      false,
-			ServerFeatures: []model.FeatureTypeType{model.FeatureTypeTypeDeviceConfiguration},
+			Scenario:  model.UseCaseScenarioSupportType(1),
+			Mandatory: false,
 		})
 	}
 
 	useCaseScenarios = append(useCaseScenarios, api.UseCaseScenario{
 		Scenario:  model.UseCaseScenarioSupportType(2),
 		Mandatory: true,
-		ServerFeatures: []model.FeatureTypeType{
-			model.FeatureTypeTypeMeasurement,
-			model.FeatureTypeTypeElectricalConnection,
-		},
 	})
 
 	useCaseScenarios = append(useCaseScenarios, api.UseCaseScenario{
 		Scenario:  model.UseCaseScenarioSupportType(3),
 		Mandatory: true,
-		ServerFeatures: []model.FeatureTypeType{
-			model.FeatureTypeTypeMeasurement,
-			model.FeatureTypeTypeElectricalConnection,
-		},
 	})
 
 	useCaseScenarios = append(useCaseScenarios, api.UseCaseScenario{
 		Scenario:  model.UseCaseScenarioSupportType(4),
 		Mandatory: false,
-		ServerFeatures: []model.FeatureTypeType{
-			model.FeatureTypeTypeMeasurement,
-			model.FeatureTypeTypeElectricalConnection,
-		},
 	})
 
 	if monitorCurrentConfig != nil {
 		useCaseScenarios = append(useCaseScenarios, api.UseCaseScenario{
 			Scenario:  model.UseCaseScenarioSupportType(5),
 			Mandatory: false,
-			ServerFeatures: []model.FeatureTypeType{
-				model.FeatureTypeTypeMeasurement,
-				model.FeatureTypeTypeElectricalConnection,
-			},
 		})
 	}
 
@@ -136,10 +119,6 @@ func NewMGCP(
 		useCaseScenarios = append(useCaseScenarios, api.UseCaseScenario{
 			Scenario:  model.UseCaseScenarioSupportType(6),
 			Mandatory: false,
-			ServerFeatures: []model.FeatureTypeType{
-				model.FeatureTypeTypeMeasurement,
-				model.FeatureTypeTypeElectricalConnection,
-			},
 		})
 	}
 
@@ -147,10 +126,6 @@ func NewMGCP(
 		useCaseScenarios = append(useCaseScenarios, api.UseCaseScenario{
 			Scenario:  model.UseCaseScenarioSupportType(7),
 			Mandatory: false,
-			ServerFeatures: []model.FeatureTypeType{
-				model.FeatureTypeTypeMeasurement,
-				model.FeatureTypeTypeElectricalConnection,
-			},
 		})
 	}
 

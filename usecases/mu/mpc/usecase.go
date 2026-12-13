@@ -63,10 +63,6 @@ func NewMPC(
 		{
 			Scenario:  model.UseCaseScenarioSupportType(1),
 			Mandatory: true,
-			ServerFeatures: []model.FeatureTypeType{
-				model.FeatureTypeTypeElectricalConnection,
-				model.FeatureTypeTypeMeasurement,
-			},
 		},
 	}
 
@@ -74,10 +70,6 @@ func NewMPC(
 		useCaseScenarios = append(useCaseScenarios, api.UseCaseScenario{
 			Scenario:  model.UseCaseScenarioSupportType(2),
 			Mandatory: false,
-			ServerFeatures: []model.FeatureTypeType{
-				model.FeatureTypeTypeElectricalConnection,
-				model.FeatureTypeTypeMeasurement,
-			},
 		})
 	}
 
@@ -85,10 +77,6 @@ func NewMPC(
 		useCaseScenarios = append(useCaseScenarios, api.UseCaseScenario{
 			Scenario:  model.UseCaseScenarioSupportType(3),
 			Mandatory: false,
-			ServerFeatures: []model.FeatureTypeType{
-				model.FeatureTypeTypeElectricalConnection,
-				model.FeatureTypeTypeMeasurement,
-			},
 		})
 	}
 
@@ -96,10 +84,6 @@ func NewMPC(
 		useCaseScenarios = append(useCaseScenarios, api.UseCaseScenario{
 			Scenario:  model.UseCaseScenarioSupportType(4),
 			Mandatory: false,
-			ServerFeatures: []model.FeatureTypeType{
-				model.FeatureTypeTypeElectricalConnection,
-				model.FeatureTypeTypeMeasurement,
-			},
 		})
 	}
 
@@ -107,10 +91,6 @@ func NewMPC(
 		useCaseScenarios = append(useCaseScenarios, api.UseCaseScenario{
 			Scenario:  model.UseCaseScenarioSupportType(5),
 			Mandatory: false,
-			ServerFeatures: []model.FeatureTypeType{
-				model.FeatureTypeTypeElectricalConnection,
-				model.FeatureTypeTypeMeasurement,
-			},
 		})
 	}
 

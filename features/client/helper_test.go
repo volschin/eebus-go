@@ -41,6 +41,7 @@ func TestPrepareListWriteFailsClosedWhenCacheMergeFails(t *testing.T) {
 	remote.EXPECT().Operations().Return(map[model.FunctionType]spineapi.OperationsInterface{
 		function: spine.NewOperations(true, false, true, false),
 	})
+	remote.EXPECT().DataCopy(function).Return([]model.SetpointDataType{{SetpointId: util.Ptr(model.SetpointIdType(1))}})
 	remote.EXPECT().UpdateData(false, function, mock.Anything, mock.Anything, mock.Anything).Return(
 		nil,
 		model.NewErrorType(model.ErrorNumberTypeCommandRejected, "cache unavailable"),
@@ -51,7 +52,7 @@ func TestPrepareListWriteFailsClosedWhenCacheMergeFails(t *testing.T) {
 		Value:      model.NewScaledNumberType(20),
 	}}
 	merged, filters, err := prepareListWrite[model.SetpointDataType](
-		remote,
+		&Feature{featureRemote: remote},
 		function,
 		&model.SetpointListDataType{SetpointData: data},
 		data,
