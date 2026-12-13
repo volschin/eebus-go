@@ -98,9 +98,15 @@ func (s *Setpoint) WriteSetpointListData(
 		updateData := &model.SetpointListDataType{
 			SetpointData: data,
 		}
-		if mergedData, err := s.featureRemote.UpdateData(false, model.FunctionTypeSetpointListData, updateData, nil, delFilter); err == nil {
-			data = mergedData.([]model.SetpointDataType)
+		mergedData, err := s.mergeFullList(model.FunctionTypeSetpointListData, updateData, nil, delFilter)
+		if err != nil {
+			return nil, err
 		}
+		merged, ok := mergedData.([]model.SetpointDataType)
+		if !ok || len(merged) == 0 {
+			return nil, api.ErrDataInvalid
+		}
+		data = merged
 	}
 
 	cmd := model.CmdType{
