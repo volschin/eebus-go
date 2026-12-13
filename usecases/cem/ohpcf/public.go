@@ -3,13 +3,13 @@ package ohpcf
 import (
 	"fmt"
 
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/client"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/ship-go/logging"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/client"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/ship-go/logging"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"time"
 )
 
@@ -73,7 +73,7 @@ func (o *OHPCF) OptionalPowerConsumption(entity spineapi.EntityRemoteInterface) 
 	var power *float64
 	var maxPower *float64
 	for _, value := range slot[0].ValueList.Value {
-		if value.ValueType == nil {
+		if value.ValueType == nil || value.Value == nil {
 			continue
 		}
 
@@ -420,11 +420,9 @@ func (o *OHPCF) powerOfType(entity spineapi.EntityRemoteInterface, valueType mod
 		return 0, api.ErrDataNotAvailable
 	}
 
-	if data.Alternatives[0].PowerSequence[0].PowerTimeSlot != nil &&
-		len(data.Alternatives[0].PowerSequence[0].PowerTimeSlot) == 1 &&
+	if len(data.Alternatives[0].PowerSequence[0].PowerTimeSlot) == 1 &&
 		data.Alternatives[0].PowerSequence[0].PowerTimeSlot[0].ValueList != nil &&
 		data.Alternatives[0].PowerSequence[0].PowerTimeSlot[0].ValueList.Value != nil {
-
 		for _, value := range data.Alternatives[0].PowerSequence[0].PowerTimeSlot[0].ValueList.Value {
 			if value.Value != nil && value.ValueType != nil && *value.ValueType == valueType {
 				return value.Value.GetValue(), nil
@@ -459,7 +457,7 @@ func (o *OHPCF) writeSmartEnergyManagementData(entity spineapi.EntityRemoteInter
 			}
 		}
 		if errCB := smartEnergyManagementPs.AddResponseCallback(*msgCounter, cb); errCB != nil {
-			logging.Log().Debug("Failed to add response callback for msgCounter %v: %v", msgCounter, errCB)
+			logging.Log().Debugf("Failed to add response callback for msgCounter %v: %v", *msgCounter, errCB)
 		}
 	}
 

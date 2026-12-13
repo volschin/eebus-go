@@ -1,10 +1,10 @@
 package api
 
 import (
-	"github.com/enbility/ship-go/logging"
+	"github.com/evcc-io/ship-go/logging"
 
-	shipapi "github.com/enbility/ship-go/api"
-	spineapi "github.com/enbility/spine-go/api"
+	shipapi "github.com/evcc-io/ship-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
 )
 
 //go:generate mockery

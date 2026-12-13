@@ -1,11 +1,11 @@
 package ohpcf
 
 import (
-	"github.com/enbility/eebus-go/features/client"
-	"github.com/enbility/eebus-go/usecases/internal"
-	"github.com/enbility/ship-go/logging"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/features/client"
+	"github.com/evcc-io/eebus-go/usecases/internal"
+	"github.com/evcc-io/ship-go/logging"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 // handle SPINE events
@@ -73,9 +73,10 @@ func (o *OHPCF) loadSmartEnergyManagementPsDataType(payload spineapi.EventPayloa
 			for _, value := range request.PowerTimeSlot[0].ValueList.Value {
 				if value.Value != nil &&
 					value.ValueType != nil {
-					if *value.ValueType == model.PowerTimeSlotValueTypeTypePower {
+					switch *value.ValueType {
+					case model.PowerTimeSlotValueTypeTypePower:
 						o.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateRequestedPowerEstimate)
-					} else if *value.ValueType == model.PowerTimeSlotValueTypeTypePowerMax {
+					case model.PowerTimeSlotValueTypeTypePowerMax:
 						o.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateRequestedPowerMax)
 					}
 				}
@@ -118,7 +119,6 @@ func (o *OHPCF) loadSmartEnergyManagementPsDataType(payload spineapi.EventPayloa
 				o.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateMinimalPauseDuration)
 			}
 		}
-
 	} else if len(data.Alternatives) == 0 {
 		// [OHPCF-003], [OHPCF-006/2]
 		o.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateConsumptionState)

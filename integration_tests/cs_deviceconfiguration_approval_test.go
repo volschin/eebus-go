@@ -6,15 +6,15 @@ import (
 	"testing"
 	"time"
 
-	eebusapi "github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/server"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	cslpc "github.com/enbility/eebus-go/usecases/cs/lpc"
-	cslpp "github.com/enbility/eebus-go/usecases/cs/lpp"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/spine"
-	"github.com/enbility/spine-go/util"
+	eebusapi "github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/server"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	cslpc "github.com/evcc-io/eebus-go/usecases/cs/lpc"
+	cslpp "github.com/evcc-io/eebus-go/usecases/cs/lpp"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/spine"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -61,7 +61,7 @@ func TestCSDeviceConfigurationApprovalRequiresLPCAndLPPForFailsafeDurationMinimu
 
 		setup.lpc.ApproveOrDenyDeviceConfiguration(setup.writeMessageCount, true, "")
 
-		setup.requireFailsafeDurationMinimumValue(t, 0)
+		setup.requireFailsafeDurationMinimumValue(t, 2*time.Hour)
 	})
 
 	t.Run("does not write when one use case denies", func(t *testing.T) {
@@ -74,7 +74,7 @@ func TestCSDeviceConfigurationApprovalRequiresLPCAndLPPForFailsafeDurationMinimu
 		setup.lpc.ApproveOrDenyDeviceConfiguration(setup.writeMessageCount, true, "")
 		setup.lpp.ApproveOrDenyDeviceConfiguration(setup.writeMessageCount, false, "denied")
 
-		setup.requireFailsafeDurationMinimumValue(t, 0)
+		setup.requireFailsafeDurationMinimumValue(t, 2*time.Hour)
 	})
 
 	t.Run("writes only after both use cases approve", func(t *testing.T) {
@@ -85,7 +85,7 @@ func TestCSDeviceConfigurationApprovalRequiresLPCAndLPPForFailsafeDurationMinimu
 		setup.requireBothUsecasesPendingFailsafeDurationMinimum(t)
 
 		setup.lpc.ApproveOrDenyDeviceConfiguration(setup.writeMessageCount, true, "")
-		setup.requireFailsafeDurationMinimumValue(t, 0)
+		setup.requireFailsafeDurationMinimumValue(t, 2*time.Hour)
 
 		setup.lpp.ApproveOrDenyDeviceConfiguration(setup.writeMessageCount, true, "")
 

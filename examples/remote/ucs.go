@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/enbility/eebus-go/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 type UseCaseId string
@@ -21,7 +21,7 @@ type UseCaseBuilder func(spineapi.EntityLocalInterface, api.EntityEventCallback)
 
 func (r *Remote) RegisterUseCase(entityType model.EntityTypeType, usecaseId string, builder UseCaseBuilder) error {
 	// entityType/uc
-	var identifier UseCaseId = UseCaseId(fmt.Sprintf("%s/%s", entityType, usecaseId))
+	identifier := UseCaseId(fmt.Sprintf("%s/%s", entityType, usecaseId))
 
 	localInterface := r.service.LocalDevice().EntityForType(entityType)
 	uc := builder(localInterface, func(

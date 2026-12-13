@@ -1,7 +1,7 @@
 package mgcp
 
 import (
-	spineapi "github.com/enbility/spine-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
 )
 
 // handle SPINE events

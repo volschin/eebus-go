@@ -1,9 +1,9 @@
 package api
 
 import (
-	"github.com/enbility/eebus-go/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 // Actor: Configuration Appliance
@@ -18,7 +18,16 @@ type CaCRHTInterface interface {
 	// deduplicated. Missing fields or multiple distinct candidates fail closed.
 	State(entity spineapi.EntityRemoteInterface) (RoomHeatingSetpointState, error)
 
-	// return the current room heating temperature setpoints
+	// WriteRoomAirTemperatureSetpoint writes the single relation-safe room-air
+	// temperature setpoint selected by State, independent of operation mode.
+	// Accepted device results trigger a setpoint refresh before resultCB runs.
+	WriteRoomAirTemperatureSetpoint(
+		entity spineapi.EntityRemoteInterface,
+		degC float64,
+		resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType),
+	) (*model.MsgCounterType, error)
+
+	// return the current room heating temperature setpoints, values in degC
 	//
 	// parameters:
 	//   - entity: the entity of the HVAC room
@@ -28,7 +37,7 @@ type CaCRHTInterface interface {
 	//   - and others
 	Setpoints(entity spineapi.EntityRemoteInterface) ([]Setpoint, error)
 
-	// return the constraints for the room heating temperature setpoints
+	// return the constraints for the room heating temperature setpoints, values in degC
 	//
 	// parameters:
 	//   - entity: the entity of the HVAC room
@@ -43,11 +52,12 @@ type CaCRHTInterface interface {
 	// parameters:
 	//   - entity: the entity of the HVAC room
 	//   - mode: the heating operation mode the setpoint is used for (on, off or eco)
-	//   - degC: the temperature setpoint in degree Celsius
+	//   - degC: the temperature setpoint in degree Celsius, converted to the unit announced by the HVAC room
 	//
 	// possible errors:
 	//   - ErrNotSupported if the setpoint is not changeable or the mode is auto
 	//   - ErrDataNotAvailable if the required data is not (yet) available
+	//   - ErrDataInvalid if the value is outside the announced setpoint range
 	//   - and others
 	WriteSetpoint(
 		entity spineapi.EntityRemoteInterface,
@@ -56,11 +66,21 @@ type CaCRHTInterface interface {
 		resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType),
 	) (*model.MsgCounterType, error)
 
-	// WriteRoomAirTemperatureSetpoint writes the single relation-safe room-air
-	// temperature setpoint selected by State, independent of operation mode.
-	// Accepted device results trigger a setpoint refresh before resultCB runs.
-	WriteRoomAirTemperatureSetpoint(
+	// write the room heating temperature setpoint by setpoint id, e.g. for a setpoint only used by the auto mode
+	//
+	// parameters:
+	//   - entity: the entity of the HVAC room
+	//   - id: the setpoint id as returned by Setpoints
+	//   - degC: the temperature setpoint in degree Celsius, converted to the unit announced by the HVAC room
+	//
+	// possible errors:
+	//   - ErrNotSupported if the setpoint is not changeable
+	//   - ErrDataNotAvailable if the setpoint is not related to the heating system function or the required data is not (yet) available
+	//   - ErrDataInvalid if the value is outside the announced setpoint range
+	//   - and others
+	WriteSetpointForId(
 		entity spineapi.EntityRemoteInterface,
+		id uint,
 		degC float64,
 		resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType),
 	) (*model.MsgCounterType, error)

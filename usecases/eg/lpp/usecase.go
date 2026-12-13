@@ -1,28 +1,31 @@
 package lpp
 
 import (
-	"errors"
-	"github.com/enbility/eebus-go/api"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/eebus-go/usecases/usecase"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"time"
+
+	"github.com/evcc-io/eebus-go/api"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/eebus-go/usecases/eg/internal/powerlimit"
+	"github.com/evcc-io/eebus-go/usecases/usecase"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 type LPP struct {
 	*usecase.UseCaseBase
+
+	pl *powerlimit.PowerLimit
 }
 
 var _ ucapi.EgLPPInterface = (*LPP)(nil)
 
-// Add support for the Limitation of Power Production (LPC) use case
+// Add support for the Limitation of Power Production (LPP) use case
 // as a Energy Guard actor
 //
 // Parameters:
 //   - localEntity: The local entity which should support the use case
 //   - eventCB: The callback to be called when an event is triggered (optional, can be nil)
 func NewLPP(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventCallback) *LPP {
-	validActorTypes := []model.UseCaseActorType{model.UseCaseActorTypeControllableSystem}
 	validEntityTypes := []model.EntityTypeType{
 		model.EntityTypeTypeCEM,
 		model.EntityTypeTypeEVSE,
@@ -30,76 +33,86 @@ func NewLPP(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventCa
 		model.EntityTypeTypeSmartEnergyAppliance,
 		model.EntityTypeTypeSubMeterElectricity,
 	}
-	useCaseScenarios := []api.UseCaseScenario{
-		{
-			Scenario:       model.UseCaseScenarioSupportType(1),
-			Mandatory:      true,
-			ServerFeatures: []model.FeatureTypeType{model.FeatureTypeTypeLoadControl},
-		},
-		{
-			Scenario:       model.UseCaseScenarioSupportType(2),
-			Mandatory:      true,
-			ServerFeatures: []model.FeatureTypeType{model.FeatureTypeTypeDeviceConfiguration},
-		},
-		{
-			Scenario:       model.UseCaseScenarioSupportType(3),
-			Mandatory:      true,
-			ServerFeatures: []model.FeatureTypeType{model.FeatureTypeTypeDeviceDiagnosis},
-		},
-		{
-			Scenario:       model.UseCaseScenarioSupportType(4),
-			Mandatory:      false,
-			ServerFeatures: []model.FeatureTypeType{model.FeatureTypeTypeElectricalConnection},
-		},
-	}
 
-	usecase := usecase.NewUseCaseBase(
+	pl := powerlimit.New(
 		localEntity,
-		model.UseCaseActorTypeEnergyGuard,
-		model.UseCaseNameTypeLimitationOfPowerProduction,
-		"1.0.0",
-		"release",
-		useCaseScenarios,
 		eventCB,
-		UseCaseSupportUpdate,
-		validActorTypes,
+		model.UseCaseNameTypeLimitationOfPowerProduction,
+		model.EnergyDirectionTypeProduce,
 		validEntityTypes,
-		false,
+		powerlimit.Events{
+			UseCaseSupportUpdate:    UseCaseSupportUpdate,
+			Limit:                   DataUpdateLimit,
+			FailsafeLimit:           DataUpdateFailsafeProductionActivePowerLimit,
+			FailsafeDurationMinimum: DataUpdateFailsafeDurationMinimum,
+			Heartbeat:               DataUpdateHeartbeat,
+			NominalMax:              DataUpdatePowerProductionNominalMax,
+		},
 	)
 
-	uc := &LPP{
-		UseCaseBase: usecase,
-	}
-
-	_ = localEntity.Device().Events().Subscribe(uc)
-
-	return uc
+	return &LPP{UseCaseBase: pl.UseCaseBase, pl: pl}
 }
 
+// ProductionLimit forwards to the shared powerlimit implementation
+func (e *LPP) ProductionLimit(entity spineapi.EntityRemoteInterface) (ucapi.LoadLimit, error) {
+	return e.pl.Limit(entity)
+}
+
+// WriteProductionLimit forwards to the shared powerlimit implementation
+func (e *LPP) WriteProductionLimit(
+	entity spineapi.EntityRemoteInterface,
+	limit ucapi.LoadLimit,
+	resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType),
+) (*model.MsgCounterType, error) {
+	return e.pl.WriteLimit(entity, limit, resultCB)
+}
+
+// FailsafeProductionActivePowerLimit forwards to the shared powerlimit implementation
+func (e *LPP) FailsafeProductionActivePowerLimit(entity spineapi.EntityRemoteInterface) (float64, error) {
+	return e.pl.FailsafeActivePowerLimit(entity)
+}
+
+// WriteFailsafeProductionActivePowerLimit forwards to the shared powerlimit implementation
+func (e *LPP) WriteFailsafeProductionActivePowerLimit(entity spineapi.EntityRemoteInterface, value float64) (*model.MsgCounterType, error) {
+	return e.pl.WriteFailsafeActivePowerLimit(entity, value)
+}
+
+// ProductionNominalMax forwards to the shared powerlimit implementation
+func (e *LPP) ProductionNominalMax(entity spineapi.EntityRemoteInterface) (float64, error) {
+	return e.pl.NominalMax(entity)
+}
+
+// HandleEvent forwards to the shared powerlimit implementation
+func (e *LPP) HandleEvent(payload spineapi.EventPayload) {
+	e.pl.HandleEvent(payload)
+}
+
+// AddFeatures forwards to the shared powerlimit implementation
 func (e *LPP) AddFeatures() error {
-	// client features
-	var clientFeatures = []model.FeatureTypeType{
-		model.FeatureTypeTypeGeneric,
-	}
-	for _, feature := range clientFeatures {
-		if f := e.LocalEntity.GetOrAddFeature(feature, model.RoleTypeClient); f == nil {
-			return errors.New("could not add feature: " + string(feature))
-		}
-	}
-
-	// server features
-	f := e.LocalEntity.GetOrAddFeature(model.FeatureTypeTypeDeviceDiagnosis, model.RoleTypeServer)
-	if f == nil {
-		return errors.New("could not add feature: " + string(model.FeatureTypeTypeDeviceDiagnosis))
-	}
-	f.AddFunctionType(model.FunctionTypeDeviceDiagnosisHeartbeatData, true, false)
-
-	return nil
+	return e.pl.AddFeatures()
 }
 
-func (e *LPP) UpdateUseCaseAvailability(available bool) {
-	e.LocalEntity.SetUseCaseAvailability(model.UseCaseFilterType{
-		Actor:       model.UseCaseActorTypeEnergyGuard,
-		UseCaseName: e.UseCaseName,
-	}, available)
+// FailsafeDurationMinimum forwards to the shared powerlimit implementation
+func (e *LPP) FailsafeDurationMinimum(entity spineapi.EntityRemoteInterface) (time.Duration, error) {
+	return e.pl.FailsafeDurationMinimum(entity)
+}
+
+// WriteFailsafeDurationMinimum forwards to the shared powerlimit implementation
+func (e *LPP) WriteFailsafeDurationMinimum(entity spineapi.EntityRemoteInterface, duration time.Duration) (*model.MsgCounterType, error) {
+	return e.pl.WriteFailsafeDurationMinimum(entity, duration)
+}
+
+// StartHeartbeat forwards to the shared powerlimit implementation
+func (e *LPP) StartHeartbeat() {
+	e.pl.StartHeartbeat()
+}
+
+// StopHeartbeat forwards to the shared powerlimit implementation
+func (e *LPP) StopHeartbeat() {
+	e.pl.StopHeartbeat()
+}
+
+// IsHeartbeatWithinDuration forwards to the shared powerlimit implementation
+func (e *LPP) IsHeartbeatWithinDuration(entity spineapi.EntityRemoteInterface) bool {
+	return e.pl.IsHeartbeatWithinDuration(entity)
 }

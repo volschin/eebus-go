@@ -1,6 +1,6 @@
 package mdsf
 
-import "github.com/enbility/eebus-go/api"
+import "github.com/evcc-io/eebus-go/api"
 
 const (
 	// Update of the list of remote entities supporting the Use Case
@@ -8,16 +8,16 @@ const (
 	// Use `RemoteEntities` to get the current data
 	UseCaseSupportUpdate api.EventType = "ma-mdsf-UseCaseSupportUpdate"
 
-	// Room DHW operation mode data updated
+	// DHW system function data updated, including the overrun active flag
 	//
-	// Use `CurrentOperationMode` to get the current data
+	// Use `CurrentOperationMode` or `IsOverrunActive` to get the current data
 	//
-	// Use Case MDSF, Scenario 1
+	// Use Case MDSF, Scenarios 1 and 2
 	DataUpdateOperationMode api.EventType = "ma-mdsf-DataUpdateOperationMode"
 
 	// DHW overrun data updated
 	//
-	// Use `IsOverrunActive` or `OverrunStatus` to get the current data
+	// Use `OverrunStatus` to get the current data
 	//
 	// Use Case MDSF, Scenario 2
 	DataUpdateOverrun api.EventType = "ma-mdsf-DataUpdateOverrun"

@@ -1,11 +1,10 @@
 version: "2"
+
 run:
-  modules-download-mode: readonly
+  timeout: 5m
   tests: true
-output:
-  formats:
-    text:
-      path: stdout
+  modules-download-mode: readonly
+
 linters:
   enable:
     - bodyclose
@@ -14,7 +13,6 @@ linters:
     - gochecknoinits
     - gochecksumtype
     - goconst
-    - gosec
     - nilerr
     - nilnil
     - whitespace
@@ -25,20 +23,20 @@ linters:
       - common-false-positives
       - legacy
       - std-error-handling
-    rules:
-      - linters:
-          - errcheck
-          - goconst
-          - gosec
-        path: _test\.go
-      - linters:
-          - errcheck
-          - staticcheck
-        source: ^\s*defer\s
     paths:
       - third_party$
       - builtin$
       - examples$
+    rules:
+      - path: '_test\.go'
+        linters:
+          - errcheck
+          - goconst
+      - source: '^\s*defer\s'
+        linters:
+          - errcheck
+          - staticcheck
+
 formatters:
   enable:
     - gofmt

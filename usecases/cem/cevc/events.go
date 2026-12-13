@@ -1,12 +1,12 @@
 package cevc
 
 import (
-	"github.com/enbility/eebus-go/features/client"
-	"github.com/enbility/eebus-go/usecases/internal"
-	"github.com/enbility/ship-go/logging"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/features/client"
+	"github.com/evcc-io/eebus-go/usecases/internal"
+	"github.com/evcc-io/ship-go/logging"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 // handle SPINE events
@@ -40,7 +40,7 @@ func (e *CEVC) HandleEvent(payload spineapi.EventPayload) {
 	case *model.IncentiveTableConstraintsDataType:
 		e.evIncentiveTableConstraintsDataUpdate(payload)
 
-	case *model.IncentiveDataType:
+	case *model.IncentiveTableDataType:
 		e.evIncentiveTableDataUpdate(payload)
 	}
 }
@@ -102,6 +102,11 @@ func (e *CEVC) evConnected(entity spineapi.EntityRemoteInterface) {
 		if _, err := evIncentiveTable.RequestDescriptions(); err != nil {
 			logging.Log().Debug(err)
 		}
+
+		// get incentivetable constraints
+		if _, err := evIncentiveTable.RequestConstraints(); err != nil {
+			logging.Log().Debug(err)
+		}
 	}
 }
 
@@ -114,6 +119,11 @@ func (e *CEVC) evTimeSeriesDescriptionDataUpdate(payload spineapi.EventPayload) 
 		}
 	}
 
+	e.evEnergyDemandUpdate(payload)
+}
+
+// the time series descriptions or data of an EV were updated
+func (e *CEVC) evEnergyDemandUpdate(payload spineapi.EventPayload) {
 	// check if we are required to update the plan
 	if !e.evCheckTimeSeriesDescriptionConstraintsUpdateRequired(payload.Entity) {
 		return
@@ -147,12 +157,15 @@ func (e *CEVC) evTimeSeriesDescriptionDataUpdate(payload spineapi.EventPayload) 
 
 // the load control limit data of an EV was updated
 func (e *CEVC) evTimeSeriesDataUpdate(payload spineapi.EventPayload) {
+	// the demand is read from data that may arrive after the descriptions
+	e.evEnergyDemandUpdate(payload)
+
 	if _, err := e.ChargePlan(payload.Entity); err == nil && e.EventCB != nil {
 		e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateChargePlan)
 	}
 
 	if _, err := e.ChargePlanConstraints(payload.Entity); err == nil && e.EventCB != nil {
-		e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateTimeSlotConstraints)
+		e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateChargePlanConstraints)
 	}
 }
 

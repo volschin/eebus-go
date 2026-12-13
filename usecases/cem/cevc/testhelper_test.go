@@ -5,17 +5,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/mocks"
-	"github.com/enbility/eebus-go/service"
-	shipapi "github.com/enbility/ship-go/api"
-	"github.com/enbility/ship-go/cert"
-	shipmocks "github.com/enbility/ship-go/mocks"
-	spineapi "github.com/enbility/spine-go/api"
-	spinemocks "github.com/enbility/spine-go/mocks"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/spine"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/mocks"
+	"github.com/evcc-io/eebus-go/service"
+	shipapi "github.com/evcc-io/ship-go/api"
+	"github.com/evcc-io/ship-go/cert"
+	shipmocks "github.com/evcc-io/ship-go/mocks"
+	spineapi "github.com/evcc-io/spine-go/api"
+	spinemocks "github.com/evcc-io/spine-go/mocks"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/spine"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
 )
@@ -36,6 +36,8 @@ type CemCEVCSuite struct {
 	evEntity         spineapi.EntityRemoteInterface
 
 	eventCalled bool
+
+	sentMessages [][]byte
 }
 
 func (s *CemCEVCSuite) Event(ski string, device spineapi.DeviceRemoteInterface, entity spineapi.EntityRemoteInterface, event api.EventType) {
@@ -79,20 +81,22 @@ func (s *CemCEVCSuite) BeforeTest(suiteName, testName string) {
 	s.sut.AddUseCase()
 
 	var entities []spineapi.EntityRemoteInterface
-	s.remoteDevice, entities = setupDevices(s.service, s.T())
+	s.remoteDevice, entities = setupDevices(s.service, s.T(), &s.sentMessages)
 	s.evEntity = entities[1]
 }
 
 const remoteSki string = "testremoteski"
 
 func setupDevices(
-	eebusService api.ServiceInterface, t *testing.T) (
+	eebusService api.ServiceInterface, t *testing.T, sentMessages *[][]byte) (
 	spineapi.DeviceRemoteInterface,
 	[]spineapi.EntityRemoteInterface) {
 	localDevice := eebusService.LocalDevice()
 
 	writeHandler := shipmocks.NewShipConnectionDataWriterInterface(t)
-	writeHandler.EXPECT().WriteShipMessageWithPayload(mock.Anything).Return().Maybe()
+	writeHandler.EXPECT().WriteShipMessageWithPayload(mock.Anything).Run(func(message []byte) {
+		*sentMessages = append(*sentMessages, message)
+	}).Return().Maybe()
 	sender := spine.NewSender(writeHandler)
 	remoteDevice := spine.NewDeviceRemote(localDevice, remoteSki, sender)
 

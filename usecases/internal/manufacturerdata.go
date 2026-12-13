@@ -1,9 +1,9 @@
 package internal
 
 import (
-	"github.com/enbility/eebus-go/features/client"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	spineapi "github.com/enbility/spine-go/api"
+	"github.com/evcc-io/eebus-go/features/client"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	spineapi "github.com/evcc-io/spine-go/api"
 )
 
 // return the current manufacturer data for a entity

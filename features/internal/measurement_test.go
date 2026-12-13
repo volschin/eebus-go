@@ -4,11 +4,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enbility/eebus-go/features/internal"
-	shipmocks "github.com/enbility/ship-go/mocks"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/features/internal"
+	shipmocks "github.com/evcc-io/ship-go/mocks"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
@@ -214,6 +214,25 @@ func (s *MeasurementSuite) Test_GetValuesForTypeCommodityScope() {
 	data, err = s.remoteSut.GetDataForFilter(filter)
 	assert.NotNil(s.T(), err)
 	assert.Nil(s.T(), data)
+}
+
+func (s *MeasurementSuite) Test_GetDataForFilter_DescriptionWithoutId() {
+	scope := model.ScopeTypeTypeACPowerTotal
+	fData := &model.MeasurementDescriptionListDataType{
+		MeasurementDescriptionData: []model.MeasurementDescriptionDataType{
+			{
+				MeasurementType: util.Ptr(model.MeasurementTypeTypePower),
+				ScopeType:       util.Ptr(scope),
+			},
+		},
+	}
+	_, fErr := s.remoteFeature.UpdateData(true, model.FunctionTypeMeasurementDescriptionListData, fData, nil, nil)
+	assert.Nil(s.T(), fErr)
+	s.addData()
+
+	data, err := s.remoteSut.GetDataForFilter(model.MeasurementDescriptionDataType{ScopeType: &scope})
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 0, len(data))
 }
 
 func (s *MeasurementSuite) Test_GetDescriptionsForId() {

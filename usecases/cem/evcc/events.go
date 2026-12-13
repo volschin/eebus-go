@@ -1,12 +1,12 @@
 package evcc
 
 import (
-	"github.com/enbility/eebus-go/features/client"
-	"github.com/enbility/eebus-go/usecases/internal"
-	"github.com/enbility/ship-go/logging"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/features/client"
+	"github.com/evcc-io/eebus-go/usecases/internal"
+	"github.com/evcc-io/ship-go/logging"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 // handle SPINE events
@@ -37,7 +37,7 @@ func (e *EVCC) HandleEvent(payload spineapi.EventPayload) {
 	case *model.DeviceConfigurationKeyValueListDataType:
 		e.evConfigurationDataUpdate(payload)
 
-	case *model.DeviceDiagnosisOperatingStateType:
+	case *model.DeviceDiagnosisStateDataType:
 		e.evOperatingStateDataUpdate(payload)
 
 	case *model.DeviceClassificationManufacturerDataType:
@@ -144,7 +144,7 @@ func (e *EVCC) evConfigurationDescriptionDataUpdate(entity spineapi.EntityRemote
 	if evDeviceConfiguration, err := client.NewDeviceConfiguration(e.LocalEntity, entity); err == nil {
 		// key value descriptions received, now get the data
 		if _, err := evDeviceConfiguration.RequestKeyValues(nil, nil); err != nil {
-			logging.Log().Error("Error getting configuration key values:", err)
+			logging.Log().Debug("Error getting configuration key values:", err)
 		}
 	}
 }
@@ -172,7 +172,9 @@ func (e *EVCC) evConfigurationDataUpdate(payload spineapi.EventPayload) {
 func (e *EVCC) evOperatingStateDataUpdate(payload spineapi.EventPayload) {
 	if deviceDiagnosis, err := client.NewDeviceDiagnosis(e.LocalEntity, payload.Entity); err == nil {
 		if _, err := deviceDiagnosis.GetState(); err == nil && e.EventCB != nil {
-			e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateIdentifications)
+			e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateChargeState)
+			// Scenario 7
+			e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateIsInSleepMode)
 		}
 	}
 }
@@ -201,7 +203,7 @@ func (e *EVCC) evManufacturerDataUpdate(payload spineapi.EventPayload) {
 func (e *EVCC) evElectricalParamerDescriptionUpdate(entity spineapi.EntityRemoteInterface) {
 	if evElectricalConnection, err := client.NewElectricalConnection(e.LocalEntity, entity); err == nil {
 		if _, err := evElectricalConnection.RequestPermittedValueSets(nil, nil); err != nil {
-			logging.Log().Error("Error getting electrical permitted values:", err)
+			logging.Log().Debug("Error getting electrical permitted values:", err)
 		}
 	}
 }

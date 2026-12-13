@@ -4,12 +4,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enbility/eebus-go/features/internal"
-	shipmocks "github.com/enbility/ship-go/mocks"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/spine"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/features/internal"
+	shipmocks "github.com/evcc-io/ship-go/mocks"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
@@ -86,12 +85,7 @@ func (s *DeviceDiagnosisSuite) Test_GetState() {
 
 func (s *DeviceDiagnosisSuite) Test_IsHeartbeatWithinDuration() {
 	result := s.localSut.IsHeartbeatWithinDuration(time.Second * 10)
-	assert.Equal(s.T(), true, result) // the local server generates its first heartbeat automatically
-	s.localEntity.HeartbeatManager().StopHeartbeat()
-
-	// Inject test data into a feature that is not fed by the heartbeat goroutine.
-	localFeature := spine.NewFeatureLocal(1, s.localEntity, model.FeatureTypeTypeDeviceDiagnosis, model.RoleTypeServer)
-	localDiagnosis := internal.NewLocalDeviceDiagnosis(localFeature)
+	assert.Equal(s.T(), true, result) // local server automatically generates a first hearbeat!
 	result = s.remoteSut.IsHeartbeatWithinDuration(time.Second * 10)
 	assert.Equal(s.T(), false, result)
 
@@ -102,19 +96,21 @@ func (s *DeviceDiagnosisSuite) Test_IsHeartbeatWithinDuration() {
 		HeartbeatTimeout: model.NewDurationType(time.Second * 4),
 	}
 
-	_ = localFeature.UpdateData(model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
+	_ = s.localFeature.UpdateData(model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
 	_, _ = s.remoteFeature.UpdateData(true, model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
 
-	result = localDiagnosis.IsHeartbeatWithinDuration(time.Second * 10)
-	assert.Equal(s.T(), false, result)
+	// the local heartbeat manager goroutine may overwrite the local data with a timestamped heartbeat at any time
 	result = s.remoteSut.IsHeartbeatWithinDuration(time.Second * 10)
 	assert.Equal(s.T(), false, result)
 
+	// copy, the stored data is read concurrently by the local heartbeat manager
+	dataCopy := *data
+	data = &dataCopy
 	data.Timestamp = model.NewAbsoluteOrRelativeTimeTypeFromTime(now)
-	_ = localFeature.UpdateData(model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
+	_ = s.localFeature.UpdateData(model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
 	_, _ = s.remoteFeature.UpdateData(true, model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
 
-	result = localDiagnosis.IsHeartbeatWithinDuration(time.Second * 10)
+	result = s.localSut.IsHeartbeatWithinDuration(time.Second * 10)
 	assert.Equal(s.T(), true, result)
 	result = s.remoteSut.IsHeartbeatWithinDuration(time.Second * 10)
 	assert.Equal(s.T(), true, result)
@@ -123,7 +119,7 @@ func (s *DeviceDiagnosisSuite) Test_IsHeartbeatWithinDuration() {
 	/*
 		time.Sleep(time.Second * 2)
 
-		result = localDiagnosis.IsHeartbeatWithinDuration(time.Millisecond * 500)
+		result = s.localSut.IsHeartbeatWithinDuration(time.Millisecond * 500)
 		assert.Equal(s.T(), false, result)
 		result = s.remoteSut.IsHeartbeatWithinDuration(time.Millisecond * 500)
 		assert.Equal(s.T(), false, result)

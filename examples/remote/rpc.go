@@ -6,11 +6,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/service"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/service"
 	"golang.org/x/exp/jsonrpc2"
 
-	shipapi "github.com/enbility/ship-go/api"
+	shipapi "github.com/evcc-io/ship-go/api"
 )
 
 type Remote struct {
@@ -118,7 +118,9 @@ func (r *Remote) Listen(context context.Context, network, address string) error 
 	}
 	r.rpc = conn
 
-	r.service.Start()
+	if err := r.service.Start(); err != nil {
+		return err
+	}
 	go func() {
 		<-context.Done()
 		r.service.Shutdown()
@@ -128,39 +130,38 @@ func (r *Remote) Listen(context context.Context, network, address string) error 
 }
 
 func (r *Remote) handleRPC(ctx context.Context, req *jsonrpc2.Request) (interface{}, error) {
-	if req.IsCall() {
-		slash := strings.LastIndex(req.Method, "/")
-		if slash < 0 {
-			return nil, jsonrpc2.ErrMethodNotFound
-		}
-		serviceName := strings.ToLower(req.Method[:slash])
-		methodName := req.Method[slash+1:]
-
-		svc, found := r.rpcServices[serviceName]
-		if !found {
-			return nil, jsonrpc2.ErrMethodNotFound
-		}
-
-		output, err := svc.Call(r, methodName, req.Params)
-		if err != nil {
-			return nil, err
-		}
-
-		var resp interface{}
-		numOut := len(output)
-		switch numOut {
-		case 0:
-			resp = []interface{}{}
-		default:
-			resp = output
-		}
-		return resp, nil
-	} else {
+	if !req.IsCall() {
 		// RPC Notification
 		// TODO: implement
+		return nil, nil //nolint:nilnil // jsonrpc2 notifications have no result
 	}
 
-	return nil, nil
+	slash := strings.LastIndex(req.Method, "/")
+	if slash < 0 {
+		return nil, jsonrpc2.ErrMethodNotFound
+	}
+	serviceName := strings.ToLower(req.Method[:slash])
+	methodName := req.Method[slash+1:]
+
+	svc, found := r.rpcServices[serviceName]
+	if !found {
+		return nil, jsonrpc2.ErrMethodNotFound
+	}
+
+	output, err := svc.Call(r, methodName, req.Params)
+	if err != nil {
+		return nil, err
+	}
+
+	var resp interface{}
+	numOut := len(output)
+	switch numOut {
+	case 0:
+		resp = []interface{}{}
+	default:
+		resp = output
+	}
+	return resp, nil
 }
 
 // Implement api.ServiceReaderInterface

@@ -1,6 +1,6 @@
 package mgcp
 
-import "github.com/enbility/spine-go/model"
+import "github.com/evcc-io/spine-go/model"
 
 // MonitorPvFeedInPowerLimitationFactorConfig is the configuration for the power limitation factor monitoring use case in the MGCP
 // If this config is passed via NewMGCP, the MGCP use case will support power limitation factor monitoring

@@ -1,9 +1,10 @@
 package vabd
 
 import (
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/usecases/cem/internal/inverter"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -46,9 +47,9 @@ func (s *CemVABDSuite) Test_Events() {
 }
 
 func (s *CemVABDSuite) Test_Failures() {
-	s.sut.inverterConnected(s.mockRemoteEntity)
+	inverter.Connected(s.sut.LocalEntity, s.mockRemoteEntity)
 
-	s.sut.inverterMeasurementDescriptionDataUpdate(s.mockRemoteEntity)
+	inverter.MeasurementDescriptionDataUpdate(s.sut.LocalEntity, s.mockRemoteEntity)
 }
 
 func (s *CemVABDSuite) Test_inverterMeasurementDataUpdate() {

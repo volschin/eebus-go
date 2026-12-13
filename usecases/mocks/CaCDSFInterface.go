@@ -5,10 +5,10 @@
 package mocks
 
 import (
-	api1 "github.com/enbility/eebus-go/api"
-	api0 "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	api1 "github.com/evcc-io/eebus-go/api"
+	api0 "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -142,7 +142,7 @@ type CaCDSFInterface_AvailableScenariosForEntity_Call struct {
 
 // AvailableScenariosForEntity is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCDSFInterface_Expecter) AvailableScenariosForEntity(entity interface{}) *CaCDSFInterface_AvailableScenariosForEntity_Call {
+func (_e *CaCDSFInterface_Expecter) AvailableScenariosForEntity(entity any) *CaCDSFInterface_AvailableScenariosForEntity_Call {
 	return &CaCDSFInterface_AvailableScenariosForEntity_Call{Call: _e.mock.On("AvailableScenariosForEntity", entity)}
 }
 
@@ -202,7 +202,7 @@ type CaCDSFInterface_CurrentOperationMode_Call struct {
 
 // CurrentOperationMode is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCDSFInterface_Expecter) CurrentOperationMode(entity interface{}) *CaCDSFInterface_CurrentOperationMode_Call {
+func (_e *CaCDSFInterface_Expecter) CurrentOperationMode(entity any) *CaCDSFInterface_CurrentOperationMode_Call {
 	return &CaCDSFInterface_CurrentOperationMode_Call{Call: _e.mock.On("CurrentOperationMode", entity)}
 }
 
@@ -253,7 +253,7 @@ type CaCDSFInterface_IsCompatibleEntityType_Call struct {
 
 // IsCompatibleEntityType is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCDSFInterface_Expecter) IsCompatibleEntityType(entity interface{}) *CaCDSFInterface_IsCompatibleEntityType_Call {
+func (_e *CaCDSFInterface_Expecter) IsCompatibleEntityType(entity any) *CaCDSFInterface_IsCompatibleEntityType_Call {
 	return &CaCDSFInterface_IsCompatibleEntityType_Call{Call: _e.mock.On("IsCompatibleEntityType", entity)}
 }
 
@@ -305,7 +305,7 @@ type CaCDSFInterface_IsScenarioAvailableAtEntity_Call struct {
 // IsScenarioAvailableAtEntity is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
 //   - scenario uint
-func (_e *CaCDSFInterface_Expecter) IsScenarioAvailableAtEntity(entity interface{}, scenario interface{}) *CaCDSFInterface_IsScenarioAvailableAtEntity_Call {
+func (_e *CaCDSFInterface_Expecter) IsScenarioAvailableAtEntity(entity any, scenario any) *CaCDSFInterface_IsScenarioAvailableAtEntity_Call {
 	return &CaCDSFInterface_IsScenarioAvailableAtEntity_Call{Call: _e.mock.On("IsScenarioAvailableAtEntity", entity, scenario)}
 }
 
@@ -372,7 +372,7 @@ type CaCDSFInterface_OperationModes_Call struct {
 
 // OperationModes is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCDSFInterface_Expecter) OperationModes(entity interface{}) *CaCDSFInterface_OperationModes_Call {
+func (_e *CaCDSFInterface_Expecter) OperationModes(entity any) *CaCDSFInterface_OperationModes_Call {
 	return &CaCDSFInterface_OperationModes_Call{Call: _e.mock.On("OperationModes", entity)}
 }
 
@@ -514,7 +514,7 @@ type CaCDSFInterface_StartOneTimeDhw_Call struct {
 // StartOneTimeDhw is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
 //   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
-func (_e *CaCDSFInterface_Expecter) StartOneTimeDhw(entity interface{}, resultCB interface{}) *CaCDSFInterface_StartOneTimeDhw_Call {
+func (_e *CaCDSFInterface_Expecter) StartOneTimeDhw(entity any, resultCB any) *CaCDSFInterface_StartOneTimeDhw_Call {
 	return &CaCDSFInterface_StartOneTimeDhw_Call{Call: _e.mock.On("StartOneTimeDhw", entity, resultCB)}
 }
 
@@ -582,7 +582,7 @@ type CaCDSFInterface_StopOneTimeDhw_Call struct {
 // StopOneTimeDhw is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
 //   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
-func (_e *CaCDSFInterface_Expecter) StopOneTimeDhw(entity interface{}, resultCB interface{}) *CaCDSFInterface_StopOneTimeDhw_Call {
+func (_e *CaCDSFInterface_Expecter) StopOneTimeDhw(entity any, resultCB any) *CaCDSFInterface_StopOneTimeDhw_Call {
 	return &CaCDSFInterface_StopOneTimeDhw_Call{Call: _e.mock.On("StopOneTimeDhw", entity, resultCB)}
 }
 
@@ -627,7 +627,7 @@ type CaCDSFInterface_UpdateUseCaseAvailability_Call struct {
 
 // UpdateUseCaseAvailability is a helper method to define mock.On call
 //   - available bool
-func (_e *CaCDSFInterface_Expecter) UpdateUseCaseAvailability(available interface{}) *CaCDSFInterface_UpdateUseCaseAvailability_Call {
+func (_e *CaCDSFInterface_Expecter) UpdateUseCaseAvailability(available any) *CaCDSFInterface_UpdateUseCaseAvailability_Call {
 	return &CaCDSFInterface_UpdateUseCaseAvailability_Call{Call: _e.mock.On("UpdateUseCaseAvailability", available)}
 }
 
@@ -687,7 +687,7 @@ type CaCDSFInterface_WriteCapabilities_Call struct {
 
 // WriteCapabilities is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCDSFInterface_Expecter) WriteCapabilities(entity interface{}) *CaCDSFInterface_WriteCapabilities_Call {
+func (_e *CaCDSFInterface_Expecter) WriteCapabilities(entity any) *CaCDSFInterface_WriteCapabilities_Call {
 	return &CaCDSFInterface_WriteCapabilities_Call{Call: _e.mock.On("WriteCapabilities", entity)}
 }
 
@@ -751,7 +751,7 @@ type CaCDSFInterface_WriteOperationMode_Call struct {
 //   - entity api.EntityRemoteInterface
 //   - mode api0.HvacOperationModeType
 //   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
-func (_e *CaCDSFInterface_Expecter) WriteOperationMode(entity interface{}, mode interface{}, resultCB interface{}) *CaCDSFInterface_WriteOperationMode_Call {
+func (_e *CaCDSFInterface_Expecter) WriteOperationMode(entity any, mode any, resultCB any) *CaCDSFInterface_WriteOperationMode_Call {
 	return &CaCDSFInterface_WriteOperationMode_Call{Call: _e.mock.On("WriteOperationMode", entity, mode, resultCB)}
 }
 

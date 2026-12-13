@@ -5,10 +5,10 @@
 package mocks
 
 import (
-	api0 "github.com/enbility/eebus-go/api"
-	api1 "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	api0 "github.com/evcc-io/eebus-go/api"
+	api1 "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -142,7 +142,7 @@ type CaCDTInterface_AvailableScenariosForEntity_Call struct {
 
 // AvailableScenariosForEntity is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCDTInterface_Expecter) AvailableScenariosForEntity(entity interface{}) *CaCDTInterface_AvailableScenariosForEntity_Call {
+func (_e *CaCDTInterface_Expecter) AvailableScenariosForEntity(entity any) *CaCDTInterface_AvailableScenariosForEntity_Call {
 	return &CaCDTInterface_AvailableScenariosForEntity_Call{Call: _e.mock.On("AvailableScenariosForEntity", entity)}
 }
 
@@ -193,7 +193,7 @@ type CaCDTInterface_IsCompatibleEntityType_Call struct {
 
 // IsCompatibleEntityType is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCDTInterface_Expecter) IsCompatibleEntityType(entity interface{}) *CaCDTInterface_IsCompatibleEntityType_Call {
+func (_e *CaCDTInterface_Expecter) IsCompatibleEntityType(entity any) *CaCDTInterface_IsCompatibleEntityType_Call {
 	return &CaCDTInterface_IsCompatibleEntityType_Call{Call: _e.mock.On("IsCompatibleEntityType", entity)}
 }
 
@@ -245,7 +245,7 @@ type CaCDTInterface_IsScenarioAvailableAtEntity_Call struct {
 // IsScenarioAvailableAtEntity is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
 //   - scenario uint
-func (_e *CaCDTInterface_Expecter) IsScenarioAvailableAtEntity(entity interface{}, scenario interface{}) *CaCDTInterface_IsScenarioAvailableAtEntity_Call {
+func (_e *CaCDTInterface_Expecter) IsScenarioAvailableAtEntity(entity any, scenario any) *CaCDTInterface_IsScenarioAvailableAtEntity_Call {
 	return &CaCDTInterface_IsScenarioAvailableAtEntity_Call{Call: _e.mock.On("IsScenarioAvailableAtEntity", entity, scenario)}
 }
 
@@ -391,7 +391,7 @@ type CaCDTInterface_SetpointConstraints_Call struct {
 
 // SetpointConstraints is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCDTInterface_Expecter) SetpointConstraints(entity interface{}) *CaCDTInterface_SetpointConstraints_Call {
+func (_e *CaCDTInterface_Expecter) SetpointConstraints(entity any) *CaCDTInterface_SetpointConstraints_Call {
 	return &CaCDTInterface_SetpointConstraints_Call{Call: _e.mock.On("SetpointConstraints", entity)}
 }
 
@@ -453,7 +453,7 @@ type CaCDTInterface_Setpoints_Call struct {
 
 // Setpoints is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCDTInterface_Expecter) Setpoints(entity interface{}) *CaCDTInterface_Setpoints_Call {
+func (_e *CaCDTInterface_Expecter) Setpoints(entity any) *CaCDTInterface_Setpoints_Call {
 	return &CaCDTInterface_Setpoints_Call{Call: _e.mock.On("Setpoints", entity)}
 }
 
@@ -493,7 +493,7 @@ type CaCDTInterface_UpdateUseCaseAvailability_Call struct {
 
 // UpdateUseCaseAvailability is a helper method to define mock.On call
 //   - available bool
-func (_e *CaCDTInterface_Expecter) UpdateUseCaseAvailability(available interface{}) *CaCDTInterface_UpdateUseCaseAvailability_Call {
+func (_e *CaCDTInterface_Expecter) UpdateUseCaseAvailability(available any) *CaCDTInterface_UpdateUseCaseAvailability_Call {
 	return &CaCDTInterface_UpdateUseCaseAvailability_Call{Call: _e.mock.On("UpdateUseCaseAvailability", available)}
 }
 
@@ -558,7 +558,7 @@ type CaCDTInterface_WriteSetpoint_Call struct {
 //   - mode api1.HvacOperationModeType
 //   - degC float64
 //   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
-func (_e *CaCDTInterface_Expecter) WriteSetpoint(entity interface{}, mode interface{}, degC interface{}, resultCB interface{}) *CaCDTInterface_WriteSetpoint_Call {
+func (_e *CaCDTInterface_Expecter) WriteSetpoint(entity any, mode any, degC any, resultCB any) *CaCDTInterface_WriteSetpoint_Call {
 	return &CaCDTInterface_WriteSetpoint_Call{Call: _e.mock.On("WriteSetpoint", entity, mode, degC, resultCB)}
 }
 

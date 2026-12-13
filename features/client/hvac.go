@@ -1,11 +1,11 @@
 package client
 
 import (
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/internal"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/internal"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 type Hvac struct {
@@ -34,6 +34,8 @@ func NewHvac(
 
 	return hvac, nil
 }
+
+var _ api.HvacClientInterface = (*Hvac)(nil)
 
 // request FunctionTypeHvacSystemFunctionDescriptionListData from a remote device
 func (h *Hvac) RequestHvacSystemFunctionDescriptions(
@@ -116,9 +118,10 @@ func (h *Hvac) WriteHvacOverrunListData(
 	if filters != nil {
 		cmd.Filter = filters
 		cmd.Function = util.Ptr(model.FunctionTypeHvacOverrunListData)
+		return h.remoteDevice.Sender().Write(h.featureLocal.Address(), h.featureRemote.Address(), cmd)
 	}
 
-	return h.remoteDevice.Sender().Write(h.featureLocal.Address(), h.featureRemote.Address(), cmd)
+	return h.writeFullList(model.FunctionTypeHvacOverrunListData, cmd.HvacOverrunListData, cmd)
 }
 
 // write the given HVAC system function data to the remote device,
@@ -146,9 +149,10 @@ func (h *Hvac) WriteHvacSystemFunctionListData(
 	if filters != nil {
 		cmd.Filter = filters
 		cmd.Function = util.Ptr(model.FunctionTypeHvacSystemFunctionListData)
+		return h.remoteDevice.Sender().Write(h.featureLocal.Address(), h.featureRemote.Address(), cmd)
 	}
 
-	return h.remoteDevice.Sender().Write(h.featureLocal.Address(), h.featureRemote.Address(), cmd)
+	return h.writeFullList(model.FunctionTypeHvacSystemFunctionListData, cmd.HvacSystemFunctionListData, cmd)
 }
 
 // IsHvacSystemFunctionListDataWritable reports whether the remote feature

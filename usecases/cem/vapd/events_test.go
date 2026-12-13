@@ -1,9 +1,10 @@
 package vapd
 
 import (
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/usecases/cem/internal/inverter"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -50,7 +51,7 @@ func (s *CemVAPDSuite) Test_Failures() {
 
 	s.sut.inverterConfigurationDescriptionDataUpdate(s.mockRemoteEntity)
 
-	s.sut.inverterMeasurementDescriptionDataUpdate(s.mockRemoteEntity)
+	inverter.MeasurementDescriptionDataUpdate(s.sut.LocalEntity, s.mockRemoteEntity)
 }
 
 func (s *CemVAPDSuite) Test_inverterConfigurationDataUpdate() {
@@ -122,7 +123,7 @@ func (s *CemVAPDSuite) Test_inverterMeasurementDataUpdate() {
 	_, fErr := rFeature.UpdateData(true, model.FunctionTypeMeasurementDescriptionListData, descData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	s.sut.inverterMeasurementDescriptionDataUpdate(payload.Entity)
+	inverter.MeasurementDescriptionDataUpdate(s.sut.LocalEntity, payload.Entity)
 	assert.False(s.T(), s.eventCalled)
 
 	s.sut.inverterMeasurementDataUpdate(payload)

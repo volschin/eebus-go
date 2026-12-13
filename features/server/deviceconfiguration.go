@@ -3,12 +3,12 @@ package server
 import (
 	"errors"
 
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/internal"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/spine"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/internal"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/spine"
+	"github.com/evcc-io/spine-go/util"
 )
 
 type DeviceConfiguration struct {

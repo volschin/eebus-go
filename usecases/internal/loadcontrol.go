@@ -1,13 +1,13 @@
 package internal
 
 import (
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/client"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/ship-go/logging"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/client"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/ship-go/logging"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 // return the current loadcontrol limits for a categoriy
@@ -83,12 +83,12 @@ func LoadControlLimits(
 		}
 
 		if paramDesc == nil || limitDesc == nil || limitDesc.LimitId == nil {
-			return
+			continue
 		}
 
 		limitIdData, err := evLoadControl.GetLimitDataForId(*limitDesc.LimitId)
 		if err != nil {
-			return
+			continue
 		}
 
 		var limitValue float64
@@ -178,7 +178,8 @@ func WriteLoadControlLimit(
 	}
 
 	// should we delete the TimePeriod value?
-	if limit.DeleteDuration {
+	// A new limit without duration must also delete the old endTime, see LPC TS 3.4.1.4
+	if limit.DeleteDuration || (limit.Duration == 0 && item.TimePeriod != nil) {
 		deleteSelectors = &model.LoadControlLimitListDataSelectorsType{
 			LimitId: currentLimits[0].LimitId,
 		}
@@ -199,7 +200,7 @@ func WriteLoadControlLimit(
 			}
 		}
 		if errCB := loadControl.AddResponseCallback(*msgCounter, cb); errCB != nil {
-			logging.Log().Debug("Failed to add response callback for msgCounter %v: %v", msgCounter, errCB)
+			logging.Log().Debugf("Failed to add response callback for msgCounter %v: %v", *msgCounter, errCB)
 		}
 	}
 
@@ -326,7 +327,7 @@ func WriteLoadControlPhaseLimits(
 		}
 
 		if errCB := loadControl.AddResponseCallback(*msgCounter, cb); errCB != nil {
-			logging.Log().Debug("Failed to add response callback for msgCounter %v: %v", msgCounter, errCB)
+			logging.Log().Debugf("Failed to add response callback for msgCounter %v: %v", *msgCounter, errCB)
 		}
 	}
 

@@ -4,13 +4,13 @@ import (
 	"errors"
 	"time"
 
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/client"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/ship-go/logging"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/client"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/ship-go/logging"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 // returns the constraints for the time slots
@@ -29,6 +29,10 @@ func (e *CEVC) TimeSlotConstraints(entity spineapi.EntityRemoteInterface) (ucapi
 	constraints, err := evTimeSeries.GetConstraints()
 	if err != nil {
 		return result, err
+	}
+
+	if len(constraints) == 0 {
+		return result, api.ErrDataNotAvailable
 	}
 
 	// only use the first constraint
@@ -154,7 +158,7 @@ func (e *CEVC) defaultPowerLimits(entity spineapi.EntityRemoteInterface) ([]ucap
 	paramDesc, err := evElectricalConnection.GetParameterDescriptionsForFilter(filter)
 	if err != nil || len(paramDesc) == 0 || paramDesc[0].ParameterId == nil {
 		logging.Log().Error("Error getting parameter descriptions:", err)
-		return nil, err
+		return nil, api.ErrDataNotAvailable
 	}
 
 	filter2 := model.ElectricalConnectionPermittedValueSetDataType{
@@ -163,11 +167,11 @@ func (e *CEVC) defaultPowerLimits(entity spineapi.EntityRemoteInterface) ([]ucap
 	permitted, err := evElectricalConnection.GetPermittedValueSetForFilter(filter2)
 	if err != nil || len(permitted) == 0 {
 		logging.Log().Error("Error getting permitted values:", err)
-		return nil, err
+		return nil, api.ErrDataNotAvailable
 	}
 
-	if len(permitted[0].PermittedValueSet) == 0 || len(permitted[0].PermittedValueSet[0].Range) == 0 {
-		text := "No permitted value set available"
+	if len(permitted[0].PermittedValueSet) == 0 || len(permitted[0].PermittedValueSet[0].Range) == 0 || permitted[0].PermittedValueSet[0].Range[0].Max == nil {
+		text := "no permitted value set available"
 		logging.Log().Error(text)
 		return nil, errors.New(text)
 	}

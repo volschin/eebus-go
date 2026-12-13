@@ -3,12 +3,13 @@ package internal
 import (
 	"fmt"
 	"slices"
+	"time"
 
-	"github.com/enbility/eebus-go/features/server"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/ship-go/logging"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/features/server"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/ship-go/logging"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 // Check if an incoming device configuration write requires write approval, if yes return `true` otherwise `false`
@@ -36,6 +37,7 @@ func ConfigurationWriteRequiresApproval(msg *spineapi.Message, localEntity spine
 		return false, err
 	}
 
+	approvalRequired := false
 	for _, deviceKeyValueData := range data.DeviceConfigurationKeyValueData {
 		description, err := dc.GetKeyValueDescriptionFoKeyId(*deviceKeyValueData.KeyId)
 		if description == nil || err != nil {
@@ -49,11 +51,32 @@ func ConfigurationWriteRequiresApproval(msg *spineapi.Message, localEntity spine
 		}
 
 		// Only ask for write approval if at least one of the configurations we care about is trying to be set
-		if _, exists := configsToApprove[*description.KeyName]; exists {
-			return true, nil
+		if _, exists := configsToApprove[*description.KeyName]; !exists {
+			continue
 		}
+
+		// LPC/LPP: an out-of-range failsafe duration minimum has to be rejected
+		if *description.KeyName == model.DeviceConfigurationKeyNameTypeFailsafeDurationMinimum &&
+			deviceKeyValueData.Value != nil && deviceKeyValueData.Value.Duration != nil {
+			duration, err := deviceKeyValueData.Value.Duration.GetTimeDuration()
+			if err != nil || duration < 2*time.Hour || duration > 24*time.Hour {
+				return false, fmt.Errorf("duration outside of allowed range")
+			}
+		}
+
+		// LPC-010/LPP-010: a negative failsafe active power limit has to be rejected
+		switch *description.KeyName {
+		case model.DeviceConfigurationKeyNameTypeFailsafeConsumptionActivePowerLimit,
+			model.DeviceConfigurationKeyNameTypeFailsafeProductionActivePowerLimit:
+			if deviceKeyValueData.Value != nil && deviceKeyValueData.Value.ScaledNumber != nil &&
+				deviceKeyValueData.Value.ScaledNumber.GetValue() < 0 {
+				return false, fmt.Errorf("failsafe limit has to be greater than or equal to zero")
+			}
+		}
+
+		approvalRequired = true
 	}
-	return false, nil
+	return approvalRequired, nil
 }
 
 // Extract the device configuration writes from each pending message and return them grouped in a map by msgCounter

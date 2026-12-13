@@ -14,14 +14,14 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/service"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/eebus-go/usecases/cs/lpc"
-	shipapi "github.com/enbility/ship-go/api"
-	"github.com/enbility/ship-go/cert"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/service"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/eebus-go/usecases/cs/lpc"
+	shipapi "github.com/evcc-io/ship-go/api"
+	"github.com/evcc-io/ship-go/cert"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 type configuration struct {
@@ -218,6 +218,17 @@ func (h *evse) OnLPCEvent(ski string, device spineapi.DeviceRemoteInterface, ent
 		for msgCounter, write := range pendingWrites {
 			fmt.Println("Approving write with msgCounter", msgCounter, "and limit", write.Value, "W")
 			h.uclpc.ApproveOrDenyConsumptionLimit(msgCounter, true, "")
+		}
+	case lpc.ConfigurationWriteApprovalRequired:
+		pendingDeviceConfigWrites := h.uclpc.PendingDeviceConfigurations()
+
+		for msgCounter, configs := range pendingDeviceConfigWrites {
+			fmt.Printf("Approving LPC device config write with msgCounter %d for features: ", msgCounter)
+			for _, config := range configs {
+				fmt.Printf("%s ", string(config.KeyName))
+			}
+			fmt.Print("\n")
+			h.uclpc.ApproveOrDenyDeviceConfiguration(msgCounter, true, "")
 		}
 	case lpc.DataUpdateLimit:
 		if currentLimit, err := h.uclpc.ConsumptionLimit(); err == nil {

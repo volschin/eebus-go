@@ -1,6 +1,6 @@
 package evsecc
 
-import "github.com/enbility/eebus-go/api"
+import "github.com/evcc-io/eebus-go/api"
 
 const (
 	// Update of the list of remotei entities supporting the Use Case

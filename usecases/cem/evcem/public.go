@@ -1,12 +1,12 @@
 package evcem
 
 import (
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/client"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/client"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 // return the number of ac connected phases of the EV or 0 if it is unknown
@@ -48,7 +48,7 @@ func (e *EVCEM) CurrentPerPhase(entity spineapi.EntityRemoteInterface) (map[mode
 	evMeasurement, err := client.NewMeasurement(e.LocalEntity, entity)
 	evElectricalConnection, err2 := client.NewElectricalConnection(e.LocalEntity, entity)
 	if err != nil || err2 != nil {
-		return nil, err
+		return nil, api.ErrDataNotAvailable
 	}
 
 	filter := model.MeasurementDescriptionDataType{
@@ -97,7 +97,7 @@ func (e *EVCEM) PowerPerPhase(entity spineapi.EntityRemoteInterface) (map[model.
 	evMeasurement, err := client.NewMeasurement(e.LocalEntity, entity)
 	evElectricalConnection, err2 := client.NewElectricalConnection(e.LocalEntity, entity)
 	if err != nil || err2 != nil {
-		return nil, err
+		return nil, api.ErrDataNotAvailable
 	}
 
 	var data []model.MeasurementDataType

@@ -1,12 +1,14 @@
 package internal
 
 import (
-	"github.com/enbility/eebus-go/features/server"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	spineapi "github.com/enbility/spine-go/api"
-	spinemocks "github.com/enbility/spine-go/mocks"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"time"
+
+	"github.com/evcc-io/eebus-go/features/server"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	spinemocks "github.com/evcc-io/spine-go/mocks"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -82,6 +84,41 @@ func (s *InternalSuite) Test_ConfigurationWriteRequiresApproval() {
 	approvalRequired, err = ConfigurationWriteRequiresApproval(&msg, s.localEntity, configsToApprove)
 	assert.Nil(s.T(), err)
 	assert.True(s.T(), approvalRequired)
+}
+
+func (s *InternalSuite) Test_ConfigurationWriteRequiresApproval_FailsafeDurationRange() {
+	configsToApprove := map[model.DeviceConfigurationKeyNameType]struct{}{
+		model.DeviceConfigurationKeyNameTypeFailsafeDurationMinimum: {},
+	}
+	dcs, err := server.NewDeviceConfiguration(s.localEntity)
+	require.NoError(s.T(), err)
+	keyId := dcs.AddKeyValueDescription(model.DeviceConfigurationKeyValueDescriptionDataType{
+		KeyName:   util.Ptr(model.DeviceConfigurationKeyNameTypeFailsafeDurationMinimum),
+		ValueType: util.Ptr(model.DeviceConfigurationKeyValueTypeTypeDuration),
+	})
+	require.NotNil(s.T(), keyId)
+
+	for _, tc := range []struct {
+		duration time.Duration
+		valid    bool
+	}{
+		{time.Hour, false},
+		{time.Hour * 2, true},
+		{time.Hour * 24, true},
+		{time.Hour * 25, false},
+	} {
+		data := []model.DeviceConfigurationKeyValueDataType{{
+			KeyId: keyId,
+			Value: &model.DeviceConfigurationKeyValueValueType{Duration: model.NewDurationType(tc.duration)},
+		}}
+		msg := spineapi.Message{
+			RequestHeader: &model.HeaderType{MsgCounter: util.Ptr(model.MsgCounterType(1))},
+			Cmd:           model.CmdType{DeviceConfigurationKeyValueListData: &model.DeviceConfigurationKeyValueListDataType{DeviceConfigurationKeyValueData: data}},
+		}
+		approvalRequired, err := ConfigurationWriteRequiresApproval(&msg, s.localEntity, configsToApprove)
+		assert.Equal(s.T(), tc.valid, err == nil, tc.duration)
+		assert.Equal(s.T(), tc.valid, approvalRequired, tc.duration)
+	}
 }
 
 func (s *InternalSuite) Test_GroupPendingDeviceConfigurations() {
@@ -205,4 +242,41 @@ func (s *InternalSuite) Test_GroupPendingDeviceConfigurations_ReturnsEmptyResult
 	groupedConfigurations := GroupPendingDeviceConfigurations(pendingDeviceConfigs, localEntity)
 
 	assert.Empty(s.T(), groupedConfigurations)
+}
+
+func (s *InternalSuite) Test_ConfigurationWriteRequiresApproval_FailsafeLimitSign() {
+	for _, keyName := range []model.DeviceConfigurationKeyNameType{
+		model.DeviceConfigurationKeyNameTypeFailsafeConsumptionActivePowerLimit,
+		model.DeviceConfigurationKeyNameTypeFailsafeProductionActivePowerLimit,
+	} {
+		configsToApprove := map[model.DeviceConfigurationKeyNameType]struct{}{keyName: {}}
+		dcs, err := server.NewDeviceConfiguration(s.localEntity)
+		require.NoError(s.T(), err)
+		keyId := dcs.AddKeyValueDescription(model.DeviceConfigurationKeyValueDescriptionDataType{
+			KeyName:   util.Ptr(keyName),
+			ValueType: util.Ptr(model.DeviceConfigurationKeyValueTypeTypeScaledNumber),
+		})
+		require.NotNil(s.T(), keyId)
+
+		for _, tc := range []struct {
+			value float64
+			valid bool
+		}{
+			{-1, false},
+			{0, true},
+			{4200, true},
+		} {
+			data := []model.DeviceConfigurationKeyValueDataType{{
+				KeyId: keyId,
+				Value: &model.DeviceConfigurationKeyValueValueType{ScaledNumber: model.NewScaledNumberType(tc.value)},
+			}}
+			msg := spineapi.Message{
+				RequestHeader: &model.HeaderType{MsgCounter: util.Ptr(model.MsgCounterType(1))},
+				Cmd:           model.CmdType{DeviceConfigurationKeyValueListData: &model.DeviceConfigurationKeyValueListDataType{DeviceConfigurationKeyValueData: data}},
+			}
+			approvalRequired, err := ConfigurationWriteRequiresApproval(&msg, s.localEntity, configsToApprove)
+			assert.Equal(s.T(), tc.valid, err == nil, keyName, tc.value)
+			assert.Equal(s.T(), tc.valid, approvalRequired, keyName, tc.value)
+		}
+	}
 }

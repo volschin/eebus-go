@@ -1,13 +1,13 @@
 package evcc
 
 import (
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/client"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/eebus-go/usecases/internal"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/client"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/eebus-go/usecases/internal"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 // return the current charge state of the EV
@@ -230,23 +230,29 @@ func (e *EVCC) ChargingPowerLimits(entity spineapi.EntityRemoteInterface) (float
 		ParameterId: elParamDesc[0].ParameterId,
 	}
 	dataSet, err := evElectricalConnection.GetPermittedValueSetForFilter(filter2)
-	if err != nil || len(dataSet) == 0 ||
-		dataSet[0].PermittedValueSet == nil ||
-		len(dataSet[0].PermittedValueSet) != 1 ||
-		dataSet[0].PermittedValueSet[0].Range == nil ||
-		len(dataSet[0].PermittedValueSet[0].Range) != 1 {
+	if err != nil || len(dataSet) == 0 {
 		return 0.0, 0.0, 0.0, api.ErrDataNotAvailable
 	}
 
 	var minValue, maxValue, standByValue float64
-	if dataSet[0].PermittedValueSet[0].Range[0].Min != nil {
-		minValue = dataSet[0].PermittedValueSet[0].Range[0].Min.GetValue()
+	var hasRange, hasValue bool
+	for _, set := range dataSet[0].PermittedValueSet {
+		if !hasRange && len(set.Range) > 0 {
+			hasRange = true
+			if set.Range[0].Min != nil {
+				minValue = set.Range[0].Min.GetValue()
+			}
+			if set.Range[0].Max != nil {
+				maxValue = set.Range[0].Max.GetValue()
+			}
+		}
+		if !hasValue && len(set.Value) > 0 {
+			hasValue = true
+			standByValue = set.Value[0].GetValue()
+		}
 	}
-	if dataSet[0].PermittedValueSet[0].Range[0].Max != nil {
-		maxValue = dataSet[0].PermittedValueSet[0].Range[0].Max.GetValue()
-	}
-	if len(dataSet[0].PermittedValueSet[0].Value) > 0 {
-		standByValue = dataSet[0].PermittedValueSet[0].Value[0].GetValue()
+	if !hasRange {
+		return 0.0, 0.0, 0.0, api.ErrDataNotAvailable
 	}
 
 	return minValue, maxValue, standByValue, nil

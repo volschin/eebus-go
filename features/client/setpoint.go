@@ -1,11 +1,11 @@
 package client
 
 import (
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/internal"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/internal"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 type Setpoint struct {
@@ -34,6 +34,8 @@ func NewSetpoint(
 
 	return sp, nil
 }
+
+var _ api.SetpointClientInterface = (*Setpoint)(nil)
 
 // request FunctionTypeSetpointDescriptionListData from a remote device
 func (s *Setpoint) RequestSetpointDescriptions(
@@ -84,9 +86,10 @@ func (s *Setpoint) WriteSetpointListData(
 	if filters != nil {
 		cmd.Filter = filters
 		cmd.Function = util.Ptr(model.FunctionTypeSetpointListData)
+		return s.remoteDevice.Sender().Write(s.featureLocal.Address(), s.featureRemote.Address(), cmd)
 	}
 
-	return s.remoteDevice.Sender().Write(s.featureLocal.Address(), s.featureRemote.Address(), cmd)
+	return s.writeFullList(model.FunctionTypeSetpointListData, cmd.SetpointListData, cmd)
 }
 
 // IsSetpointListDataWritable reports whether the remote feature advertises the

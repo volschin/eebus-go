@@ -3,8 +3,8 @@ package api
 import (
 	"time"
 
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 // Actor: Monitoring Unit

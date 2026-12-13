@@ -7,5 +7,5 @@ filename: "{{.InterfaceName}}.go"
 all: true
 template: testify
 packages:
-  github.com/enbility/eebus-go/api:
-  github.com/enbility/eebus-go/usecases/api:
+  github.com/evcc-io/eebus-go/api:
+  github.com/evcc-io/eebus-go/usecases/api:

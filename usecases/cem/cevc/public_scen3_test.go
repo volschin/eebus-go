@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/ship-go/util"
-	"github.com/enbility/spine-go/model"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/ship-go/util"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -58,6 +58,34 @@ func (s *CemCEVCSuite) Test_IncentiveConstraints() {
 	assert.Equal(s.T(), uint(1), constraints.MinSlots)
 	assert.Equal(s.T(), uint(0), constraints.MaxSlots)
 	assert.Equal(s.T(), err, nil)
+
+	// a constraint without slot constraints must not panic
+	constData = &model.IncentiveTableConstraintsDataType{
+		IncentiveTableConstraints: []model.IncentiveTableConstraintsType{
+			{
+				Tariff: &model.TariffDataType{
+					TariffId: util.Ptr(model.TariffIdType(0)),
+				},
+			},
+		},
+	}
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeIncentiveTableConstraintsData, constData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	constraints, err = s.sut.IncentiveConstraints(s.evEntity)
+	assert.Equal(s.T(), uint(0), constraints.MinSlots)
+	assert.Equal(s.T(), uint(0), constraints.MaxSlots)
+	assert.Nil(s.T(), err)
+
+	// an empty constraints list must not panic
+	constData = &model.IncentiveTableConstraintsDataType{
+		IncentiveTableConstraints: []model.IncentiveTableConstraintsType{},
+	}
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeIncentiveTableConstraintsData, constData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	_, err = s.sut.IncentiveConstraints(s.evEntity)
+	assert.NotNil(s.T(), err)
 }
 
 func (s *CemCEVCSuite) Test_WriteIncentiveTableDescriptions() {
@@ -142,6 +170,33 @@ func (s *CemCEVCSuite) Test_WriteIncentives() {
 
 	err = s.sut.WriteIncentives(s.evEntity, data)
 	assert.Nil(s.T(), err)
+
+	descData := &model.IncentiveTableDescriptionDataType{
+		IncentiveTableDescription: []model.IncentiveTableDescriptionType{
+			{
+				TariffDescription: &model.TariffDescriptionDataType{
+					TariffId:  util.Ptr(model.TariffIdType(1)),
+					ScopeType: util.Ptr(model.ScopeTypeTypeSimpleIncentiveTable),
+				},
+				Tier: []model.IncentiveTableDescriptionTierType{
+					{
+						TierDescription:      &model.TierDescriptionDataType{TierId: util.Ptr(model.TierIdType(2))},
+						BoundaryDescription:  []model.TierBoundaryDescriptionDataType{{BoundaryId: util.Ptr(model.TierBoundaryIdType(3))}},
+						IncentiveDescription: []model.IncentiveDescriptionDataType{{IncentiveId: util.Ptr(model.IncentiveIdType(4))}},
+					},
+				},
+			},
+		},
+	}
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeIncentiveTableDescriptionData, descData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	err = s.sut.WriteIncentives(s.evEntity, data)
+	assert.Nil(s.T(), err)
+	sent := string(s.sentMessages[len(s.sentMessages)-1])
+	for _, id := range []string{`"tariffId":1`, `"tierId":2`, `"boundaryId":3`, `"incentiveId":4`} {
+		assert.Contains(s.T(), sent, id)
+	}
 
 	type dataStruct struct {
 		error              bool

@@ -5,11 +5,11 @@ import (
 	"sync"
 	"time"
 
-	shipapi "github.com/enbility/ship-go/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/spine"
-	"github.com/enbility/spine-go/util"
+	shipapi "github.com/evcc-io/ship-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/spine"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 )
 

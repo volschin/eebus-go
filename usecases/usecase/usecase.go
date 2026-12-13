@@ -5,9 +5,9 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/enbility/eebus-go/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 type UseCaseBase struct {
@@ -203,8 +203,7 @@ func (u *UseCaseBase) updateRemoteEntityScenarios(
 		scenarioValues = append(scenarioValues, uint(scenario))
 	}
 
-	// lookup and change in one critical section, otherwise a concurrent
-	// removal can invalidate the index
+	// lookup and change in one critical section, a concurrent removal shifts the indices
 	u.mux.Lock()
 	i, _ := u.entitiyScenarioIndexOfEntityLocked(entity)
 	if i == -1 {
@@ -230,9 +229,7 @@ func (u *UseCaseBase) updateRemoteEntityScenarios(
 
 // remove all remote entities of a device from the use case
 func (u *UseCaseBase) removeDeviceFromAvailableEntityScenarios(device spineapi.DeviceRemoteInterface) {
-	// lookup and removal in one critical section, otherwise a concurrent
-	// removal (e.g. two disconnect events of the same device) uses stale
-	// indices and panics with "slice bounds out of range"
+	// lookup and removal in one critical section, a concurrent removal shifts the indices
 	u.mux.Lock()
 	indicies := u.entityScenarioIndicesOfDeviceLocked(device)
 

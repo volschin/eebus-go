@@ -1,15 +1,16 @@
 package mgcp
 
 import (
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/mocks"
-	"github.com/enbility/eebus-go/service"
-	shipapi "github.com/enbility/ship-go/api"
-	"github.com/enbility/ship-go/cert"
-	spineapi "github.com/enbility/spine-go/api"
-	spinemocks "github.com/enbility/spine-go/mocks"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/mocks"
+	"github.com/evcc-io/eebus-go/service"
+	usecaseapi "github.com/evcc-io/eebus-go/usecases/api"
+	shipapi "github.com/evcc-io/ship-go/api"
+	"github.com/evcc-io/ship-go/cert"
+	spineapi "github.com/evcc-io/spine-go/api"
+	spinemocks "github.com/evcc-io/spine-go/mocks"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
@@ -89,6 +90,26 @@ func (s *MgcpUsecaseSuite) Test_RequiredParameters() {
 	}
 }
 
+func (s *MgcpUsecaseSuite) Test_FrequencyValueSourceRequired() {
+	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeGridGuard)
+
+	mgcp, err := NewMGCP(
+		localEntity,
+		s.Event,
+		nil,
+		&MonitorPowerConfig{ValueSource: util.Ptr(model.MeasurementValueSourceTypeMeasuredValue)},
+		&MonitorEnergyConfig{
+			ValueSourceProduction:  util.Ptr(model.MeasurementValueSourceTypeMeasuredValue),
+			ValueSourceConsumption: util.Ptr(model.MeasurementValueSourceTypeMeasuredValue),
+		},
+		nil,
+		nil,
+		&MonitorFrequencyConfig{},
+	)
+	assert.Nil(s.T(), err)
+	assert.NotNil(s.T(), mgcp.AddFeatures())
+}
+
 // MGCP TS 3.2.2.1: the actor SHALL be denoted as "GridConnectionPoint"
 func (s *MgcpUsecaseSuite) Test_UseCaseActor() {
 	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeGridGuard)
@@ -118,6 +139,34 @@ func (s *MgcpUsecaseSuite) Test_UseCaseActor() {
 
 	filter.Actor = model.UseCaseActorTypeMonitoringAppliance
 	assert.False(s.T(), localEntity.HasUseCaseSupport(filter))
+}
+
+func (s *MgcpUsecaseSuite) Test_UpdateDataWithoutOptionalConfig() {
+	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeGridGuard)
+
+	mgcp, err := NewMGCP(
+		localEntity,
+		s.Event,
+		nil,
+		&MonitorPowerConfig{ValueSource: util.Ptr(model.MeasurementValueSourceTypeMeasuredValue)},
+		&MonitorEnergyConfig{
+			ValueSourceProduction:  util.Ptr(model.MeasurementValueSourceTypeMeasuredValue),
+			ValueSourceConsumption: util.Ptr(model.MeasurementValueSourceTypeMeasuredValue),
+		},
+		nil,
+		nil,
+		nil,
+	)
+	assert.Nil(s.T(), err)
+
+	for _, data := range []usecaseapi.UpdateData{
+		mgcp.UpdateDataCurrentPhaseA(1, nil, nil),
+		mgcp.UpdateDataVoltagePhaseCToA(1, nil, nil),
+		mgcp.UpdateDataFrequency(1, nil, nil),
+	} {
+		assert.False(s.T(), data.Supported())
+		assert.NotNil(s.T(), data.NotSupportedError())
+	}
 }
 
 func (s *MgcpUsecaseSuite) Test_OptionalParameters() {
@@ -224,9 +273,10 @@ func (s *MgcpUsecaseSuite) Test_getMeasurementForId() {
 	assert.NotNil(s.T(), mgcp)
 
 	err = mgcp.AddFeatures()
+	assert.Nil(s.T(), err)
 
 	// test with invalid id
-	m, err := mgcp.getMeasurementDataForId(nil)
+	_, err = mgcp.getMeasurementDataForId(nil)
 	assert.NotNil(s.T(), err)
 
 	id := mgcp.acPowerTotal
@@ -235,9 +285,32 @@ func (s *MgcpUsecaseSuite) Test_getMeasurementForId() {
 	err = mgcp.Update(mgcp.UpdateDataPowerTotal(value, nil, nil))
 	assert.Nil(s.T(), err)
 
-	m, err = mgcp.getMeasurementDataForId(id)
+	m, err := mgcp.getMeasurementDataForId(id)
 	assert.Nil(s.T(), err)
 	assert.Equal(s.T(), value, m)
+}
+
+func (s *MgcpUsecaseSuite) Test_PowerLimitationFactorWithoutConfig() {
+	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeGridGuard)
+
+	mgcp, err := NewMGCP(
+		localEntity,
+		s.Event,
+		nil,
+		&MonitorPowerConfig{ValueSource: util.Ptr(model.MeasurementValueSourceTypeMeasuredValue)},
+		&MonitorEnergyConfig{
+			ValueSourceProduction:  util.Ptr(model.MeasurementValueSourceTypeMeasuredValue),
+			ValueSourceConsumption: util.Ptr(model.MeasurementValueSourceTypeMeasuredValue),
+		},
+		nil,
+		nil,
+		nil,
+	)
+	assert.Nil(s.T(), err)
+	assert.Nil(s.T(), mgcp.AddFeatures())
+
+	_, err = mgcp.PowerLimitationFactor()
+	assert.ErrorIs(s.T(), err, api.ErrMissingData)
 }
 
 func (s *GcpMpcgSuite) Test_AddFeaturesConfigurationNilError() {

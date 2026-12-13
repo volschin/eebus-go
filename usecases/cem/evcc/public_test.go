@@ -3,9 +3,9 @@ package evcc
 import (
 	"testing"
 
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -387,6 +387,31 @@ func (s *CemEVCCSuite) Test_EVChargingPowerLimits() {
 			assert.Equal(s.T(), tc.permitted.expectedStandByValue, standByData)
 		})
 	}
+
+	// range and standby value in separate sets
+	permData := &model.ElectricalConnectionPermittedValueSetListDataType{
+		ElectricalConnectionPermittedValueSetData: []model.ElectricalConnectionPermittedValueSetDataType{
+			{
+				ElectricalConnectionId: util.Ptr(model.ElectricalConnectionIdType(0)),
+				ParameterId:            util.Ptr(model.ElectricalConnectionParameterIdType(0)),
+				PermittedValueSet: []model.ScaledNumberSetType{
+					{Range: []model.ScaledNumberRangeType{{
+						Min: model.NewScaledNumberType(800),
+						Max: model.NewScaledNumberType(11000),
+					}}},
+					{Value: []model.ScaledNumberType{*model.NewScaledNumberType(0.1)}},
+				},
+			},
+		},
+	}
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeElectricalConnectionPermittedValueSetListData, permData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	minData, maxData, standByData, err = s.sut.ChargingPowerLimits(s.evEntity)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 800.0, minData)
+	assert.Equal(s.T(), 11000.0, maxData)
+	assert.Equal(s.T(), 0.1, standByData)
 }
 
 func (s *CemEVCCSuite) Test_EVInSleepMode() {

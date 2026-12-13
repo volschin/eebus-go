@@ -5,9 +5,9 @@
 package mocks
 
 import (
-	api0 "github.com/enbility/eebus-go/api"
-	"github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	api0 "github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -39,9 +39,20 @@ func (_m *MaMDTInterface) EXPECT() *MaMDTInterface_Expecter {
 }
 
 // AddFeatures provides a mock function for the type MaMDTInterface
-func (_mock *MaMDTInterface) AddFeatures() {
-	_mock.Called()
-	return
+func (_mock *MaMDTInterface) AddFeatures() error {
+	ret := _mock.Called()
+
+	if len(ret) == 0 {
+		panic("no return value specified for AddFeatures")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func() error); ok {
+		r0 = returnFunc()
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
 }
 
 // MaMDTInterface_AddFeatures_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'AddFeatures'
@@ -61,13 +72,13 @@ func (_c *MaMDTInterface_AddFeatures_Call) Run(run func()) *MaMDTInterface_AddFe
 	return _c
 }
 
-func (_c *MaMDTInterface_AddFeatures_Call) Return() *MaMDTInterface_AddFeatures_Call {
-	_c.Call.Return()
+func (_c *MaMDTInterface_AddFeatures_Call) Return(err error) *MaMDTInterface_AddFeatures_Call {
+	_c.Call.Return(err)
 	return _c
 }
 
-func (_c *MaMDTInterface_AddFeatures_Call) RunAndReturn(run func()) *MaMDTInterface_AddFeatures_Call {
-	_c.Run(run)
+func (_c *MaMDTInterface_AddFeatures_Call) RunAndReturn(run func() error) *MaMDTInterface_AddFeatures_Call {
+	_c.Call.Return(run)
 	return _c
 }
 

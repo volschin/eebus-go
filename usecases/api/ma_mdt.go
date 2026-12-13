@@ -1,9 +1,9 @@
 package api
 
 import (
-	"github.com/enbility/eebus-go/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 // Actor: Monitoring Appliance
@@ -21,7 +21,7 @@ type MaMDTInterface interface {
 	//
 	// possible errors:
 	//   - ErrDataNotAvailable if no such value is (yet) available
-	//   - ErrDataInvalid if the currently available data is invalid and should be ignored
+	//   - ErrDataInvalid if the device reports the value state "error", the value should be ignored
 	//   - and others
 	Temperature(entity spineapi.EntityRemoteInterface, unit model.UnitOfMeasurementType) (float64, error)
 }

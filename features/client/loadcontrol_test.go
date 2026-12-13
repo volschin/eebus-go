@@ -4,11 +4,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enbility/eebus-go/api"
-	shipapi "github.com/enbility/ship-go/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	shipapi "github.com/evcc-io/ship-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 )
@@ -238,6 +238,49 @@ func (s *LoadControlSuite) Test_WriteLimitValues_Persist() {
 		data := limits()
 		return !*data[0].IsLimitActive && data[0].Value.GetValue() == 16
 	}, time.Second, 10*time.Millisecond)
+}
+
+// a rejected write does not restore over a later write that is still in flight
+func (s *LoadControlSuite) Test_WriteLimitValues_RejectKeepsLaterWrite() {
+	rF := s.remoteEntity.FeatureOfTypeAndRole(model.FeatureTypeTypeLoadControl, model.RoleTypeServer)
+
+	_, fErr := rF.UpdateData(true, model.FunctionTypeLoadControlLimitListData, &model.LoadControlLimitListDataType{
+		LoadControlLimitData: []model.LoadControlLimitDataType{
+			{LimitId: util.Ptr(model.LoadControlLimitIdType(1)), IsLimitActive: util.Ptr(false), Value: model.NewScaledNumberType(16)},
+		},
+	}, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	write := func(value float64) *model.MsgCounterType {
+		counter, err := s.loadControl.WriteLimitData([]model.LoadControlLimitDataType{
+			{LimitId: util.Ptr(model.LoadControlLimitIdType(1)), IsLimitActive: util.Ptr(true), Value: model.NewScaledNumberType(value)},
+		}, nil, nil)
+		assert.Nil(s.T(), err)
+		assert.NotNil(s.T(), counter)
+		return counter
+	}
+	first := write(10)
+	_ = write(12)
+
+	lF := s.localEntity.FeatureOfTypeAndRole(model.FeatureTypeTypeLoadControl, model.RoleTypeClient)
+	lF.HandleMessage(&spineapi.Message{
+		RequestHeader: &model.HeaderType{
+			MsgCounter:          util.Ptr(model.MsgCounterType(100)),
+			MsgCounterReference: first,
+		},
+		CmdClassifier: model.CmdClassifierTypeResult,
+		Cmd: model.CmdType{
+			ResultData: &model.ResultDataType{ErrorNumber: util.Ptr(model.ErrorNumberType(7))},
+		},
+		FeatureRemote: rF,
+		EntityRemote:  s.remoteEntity,
+		DeviceRemote:  s.remoteEntity.Device(),
+	})
+
+	assert.Never(s.T(), func() bool {
+		data := rF.DataCopy(model.FunctionTypeLoadControlLimitListData).(*model.LoadControlLimitListDataType).LoadControlLimitData
+		return data[0].Value.GetValue() != 12
+	}, 200*time.Millisecond, 10*time.Millisecond)
 }
 
 // test with partial support

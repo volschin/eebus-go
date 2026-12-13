@@ -1,13 +1,12 @@
 package mgcp
 
 import (
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/client"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	internal "github.com/enbility/eebus-go/usecases/internal"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/client"
+	"github.com/evcc-io/eebus-go/usecases/ma/internal/measurement"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 // Scenario 1
@@ -64,26 +63,7 @@ func (e *MGCP) Power(entity spineapi.EntityRemoteInterface) (float64, error) {
 		return 0, api.ErrNoCompatibleEntity
 	}
 
-	filter := model.MeasurementDescriptionDataType{
-		MeasurementType: util.Ptr(model.MeasurementTypeTypePower),
-		CommodityType:   util.Ptr(model.CommodityTypeTypeElectricity),
-		ScopeType:       util.Ptr(model.ScopeTypeTypeACPowerTotal),
-	}
-	data, err := internal.MeasurementPhaseSpecificDataForFilter(e.LocalEntity, entity, filter, model.EnergyDirectionTypeConsume, nil)
-	if err != nil {
-		return 0, err
-	}
-
-	if len(data) != 1 {
-		return 0, api.ErrDataNotAvailable
-	}
-
-	for _, k := range data {
-		// Return first element of map (instead of accessing phase mapping "abc" directly) because only 1 ("a", "b", "c") or 2 ("ab", "bc" "ac") phases may be connected
-		return k, nil
-	}
-	// unreachable
-	return 0, api.ErrDataNotAvailable
+	return measurement.Power(e.LocalEntity, entity)
 }
 
 // Scenario 3
@@ -101,28 +81,7 @@ func (e *MGCP) EnergyFeedIn(entity spineapi.EntityRemoteInterface) (float64, err
 		return 0, api.ErrNoCompatibleEntity
 	}
 
-	measurement, err := client.NewMeasurement(e.LocalEntity, entity)
-	if err != nil || measurement == nil {
-		return 0, err
-	}
-
-	filter := model.MeasurementDescriptionDataType{
-		MeasurementType: util.Ptr(model.MeasurementTypeTypeEnergy),
-		CommodityType:   util.Ptr(model.CommodityTypeTypeElectricity),
-		ScopeType:       util.Ptr(model.ScopeTypeTypeGridFeedIn),
-	}
-	result, err := measurement.GetDataForFilter(filter)
-	if err != nil || len(result) == 0 || result[0].Value == nil {
-		return 0, api.ErrDataNotAvailable
-	}
-
-	// if the value state is set and not normal, the value is not valid and should be ignored
-	// therefore we return an error
-	if result[0].ValueState != nil && *result[0].ValueState != model.MeasurementValueStateTypeNormal {
-		return 0, api.ErrDataInvalid
-	}
-
-	return result[0].Value.GetValue(), nil
+	return measurement.Value(e.LocalEntity, entity, model.MeasurementTypeTypeEnergy, model.ScopeTypeTypeGridFeedIn)
 }
 
 // Scenario 4
@@ -140,28 +99,7 @@ func (e *MGCP) EnergyConsumed(entity spineapi.EntityRemoteInterface) (float64, e
 		return 0, api.ErrNoCompatibleEntity
 	}
 
-	measurement, err := client.NewMeasurement(e.LocalEntity, entity)
-	if err != nil || measurement == nil {
-		return 0, err
-	}
-
-	filter := model.MeasurementDescriptionDataType{
-		MeasurementType: util.Ptr(model.MeasurementTypeTypeEnergy),
-		CommodityType:   util.Ptr(model.CommodityTypeTypeElectricity),
-		ScopeType:       util.Ptr(model.ScopeTypeTypeGridConsumption),
-	}
-	result, err := measurement.GetDataForFilter(filter)
-	if err != nil || len(result) == 0 || result[0].Value == nil {
-		return 0, api.ErrDataNotAvailable
-	}
-
-	// if the value state is set and not normal, the value is not valid and should be ignored
-	// therefore we return an error
-	if result[0].ValueState != nil && *result[0].ValueState != model.MeasurementValueStateTypeNormal {
-		return 0, api.ErrDataInvalid
-	}
-
-	return result[0].Value.GetValue(), nil
+	return measurement.Value(e.LocalEntity, entity, model.MeasurementTypeTypeEnergy, model.ScopeTypeTypeGridConsumption)
 }
 
 // Scenario 5
@@ -180,12 +118,7 @@ func (e *MGCP) CurrentPerPhase(entity spineapi.EntityRemoteInterface) (map[model
 		return nil, api.ErrNoCompatibleEntity
 	}
 
-	filter := model.MeasurementDescriptionDataType{
-		MeasurementType: util.Ptr(model.MeasurementTypeTypeCurrent),
-		CommodityType:   util.Ptr(model.CommodityTypeTypeElectricity),
-		ScopeType:       util.Ptr(model.ScopeTypeTypeACCurrent),
-	}
-	return internal.MeasurementPhaseSpecificDataForFilter(e.LocalEntity, entity, filter, model.EnergyDirectionTypeConsume, ucapi.PhaseNameMapping)
+	return measurement.CurrentPerPhase(e.LocalEntity, entity)
 }
 
 // Scenario 6
@@ -201,13 +134,7 @@ func (e *MGCP) VoltagePerPhase(entity spineapi.EntityRemoteInterface) (map[model
 		return nil, api.ErrNoCompatibleEntity
 	}
 
-	filter := model.MeasurementDescriptionDataType{
-		MeasurementType: util.Ptr(model.MeasurementTypeTypeVoltage),
-		CommodityType:   util.Ptr(model.CommodityTypeTypeElectricity),
-		ScopeType:       util.Ptr(model.ScopeTypeTypeACVoltage),
-	}
-	validPhaseNames := append(ucapi.PhaseNameMapping, model.ElectricalConnectionPhaseNameTypeAb, model.ElectricalConnectionPhaseNameTypeAc, model.ElectricalConnectionPhaseNameTypeBc)
-	return internal.MeasurementPhaseSpecificDataForFilter(e.LocalEntity, entity, filter, "", validPhaseNames)
+	return measurement.VoltagePerPhase(e.LocalEntity, entity)
 }
 
 // Scenario 7
@@ -223,26 +150,5 @@ func (e *MGCP) Frequency(entity spineapi.EntityRemoteInterface) (float64, error)
 		return 0, api.ErrNoCompatibleEntity
 	}
 
-	measurement, err := client.NewMeasurement(e.LocalEntity, entity)
-	if err != nil || measurement == nil {
-		return 0, err
-	}
-
-	filter := model.MeasurementDescriptionDataType{
-		MeasurementType: util.Ptr(model.MeasurementTypeTypeFrequency),
-		CommodityType:   util.Ptr(model.CommodityTypeTypeElectricity),
-		ScopeType:       util.Ptr(model.ScopeTypeTypeACFrequency),
-	}
-	result, err := measurement.GetDataForFilter(filter)
-	if err != nil || len(result) == 0 || result[0].Value == nil {
-		return 0, api.ErrDataNotAvailable
-	}
-
-	// if the value state is set and not normal, the value is not valid and should be ignored
-	// therefore we return an error
-	if result[0].ValueState != nil && *result[0].ValueState != model.MeasurementValueStateTypeNormal {
-		return 0, api.ErrDataInvalid
-	}
-
-	return result[0].Value.GetValue(), nil
+	return measurement.Value(e.LocalEntity, entity, model.MeasurementTypeTypeFrequency, model.ScopeTypeTypeACFrequency)
 }

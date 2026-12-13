@@ -3,9 +3,9 @@ package internal
 import (
 	"reflect"
 
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/spine"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/spine"
 )
 
 func featureDataCopyOfType[T any](
@@ -32,7 +32,7 @@ func searchFilterInItem[T any](item T, filter T) bool {
 		filterField := reflect.ValueOf(filter).Field(i)
 		itemField := v.Field(i)
 
-		if filterField.Kind() != reflect.Ptr || itemField.Kind() != reflect.Ptr {
+		if filterField.Kind() != reflect.Pointer || itemField.Kind() != reflect.Pointer {
 			continue
 		}
 

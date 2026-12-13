@@ -5,8 +5,8 @@
 package mocks
 
 import (
-	api0 "github.com/enbility/eebus-go/api"
-	"github.com/enbility/spine-go/api"
+	api0 "github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/spine-go/api"
 	mock "github.com/stretchr/testify/mock"
 )
 

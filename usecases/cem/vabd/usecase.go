@@ -2,11 +2,11 @@ package vabd
 
 import (
 	"errors"
-	"github.com/enbility/eebus-go/api"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/eebus-go/usecases/usecase"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/api"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/eebus-go/usecases/usecase"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 type VABD struct {
@@ -65,7 +65,7 @@ func NewVABD(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventC
 		localEntity,
 		model.UseCaseActorTypeCEM,
 		model.UseCaseNameTypeVisualizationOfAggregatedBatteryData,
-		"1.0.1",
+		"1.0.0",
 		"RC1",
 		useCaseScenarios,
 		eventCB,

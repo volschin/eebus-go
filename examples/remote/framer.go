@@ -48,7 +48,7 @@ func (w *newlineWriter) Write(ctx context.Context, msg jsonrpc2.Message) (int64,
 	}
 	data, err := jsonrpc2.EncodeMessage(msg)
 	if err != nil {
-		return 0, fmt.Errorf("marshaling message: %v", err)
+		return 0, fmt.Errorf("marshaling message: %w", err)
 	}
 	n, err := w.out.Write(data)
 	total := int64(n)

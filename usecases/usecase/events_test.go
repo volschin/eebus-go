@@ -3,9 +3,9 @@ package usecase
 import (
 	"slices"
 
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -32,6 +32,7 @@ func (s *UseCaseSuite) Test_HandleEvent() {
 	s.uc.HandleEvent(payload)
 }
 
+// TC_SPINE_RTC_003: ignore the useCaseAvailable flag of a remote use case
 func (s *UseCaseSuite) Test_useCaseDataUpdate() {
 	payload := spineapi.EventPayload{
 		Device:     s.remoteDevice,

@@ -1,6 +1,6 @@
 package mgcp
 
-import "github.com/enbility/eebus-go/api"
+import "github.com/evcc-io/eebus-go/api"
 
 const (
 	// Update of the list of remote entites supporting the Use Case

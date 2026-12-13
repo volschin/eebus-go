@@ -3,12 +3,12 @@ package cevc
 import (
 	"time"
 
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/client"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/client"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 func (e *CEVC) ChargePlanConstraints(entity spineapi.EntityRemoteInterface) ([]ucapi.DurationSlotValue, error) {
@@ -37,7 +37,8 @@ func (e *CEVC) ChargePlanConstraints(entity spineapi.EntityRemoteInterface) ([]u
 	}
 
 	// get the values for all slots
-	for _, slot := range data[0].TimeSeriesSlot {
+	slots := data[0].TimeSeriesSlot
+	for index, slot := range slots {
 		newSlot := ucapi.DurationSlotValue{}
 
 		if slot.Duration != nil {
@@ -55,8 +56,15 @@ func (e *CEVC) ChargePlanConstraints(entity spineapi.EntityRemoteInterface) ([]u
 				if time, err := slot.TimePeriod.EndTime.GetTime(); err == nil {
 					slotEnd = time
 				}
+			} else if index+1 < len(slots) && slots[index+1].TimePeriod != nil && slots[index+1].TimePeriod.StartTime != nil {
+				// a slot without end time ends where the next slot starts
+				if time, err := slots[index+1].TimePeriod.StartTime.GetTime(); err == nil {
+					slotEnd = time
+				}
 			}
-			newSlot.Duration = slotEnd.Sub(slotStart)
+			if !slotStart.IsZero() && !slotEnd.IsZero() {
+				newSlot.Duration = slotEnd.Sub(slotStart)
+			}
 		}
 
 		if slot.MaxValue != nil {
@@ -130,7 +138,7 @@ func (e *CEVC) ChargePlan(entity spineapi.EntityRemoteInterface) (ucapi.ChargePl
 				currentEnd = newSlot.End
 			}
 		} else if slot.TimePeriod != nil && slot.TimePeriod.EndTime != nil {
-			if time, err := slot.TimePeriod.StartTime.GetTime(); err == nil {
+			if time, err := slot.TimePeriod.EndTime.GetTime(); err == nil {
 				newSlot.End = time
 				currentEnd = newSlot.End
 			}

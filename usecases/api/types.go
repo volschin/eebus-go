@@ -3,7 +3,7 @@ package api
 import (
 	"time"
 
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/spine-go/model"
 )
 
 type EVChargeStateType string
@@ -205,16 +205,6 @@ const (
 	HvacOperationModeTypeEco  HvacOperationModeType = "eco"
 )
 
-// DHWSystemFunctionWriteCapabilities describes the currently usable CDSF
-// writes for a DHW circuit. A capability is true only when the corresponding
-// use-case scenario, remote write operation and changeability metadata permit
-// the write.
-type DHWSystemFunctionWriteCapabilities struct {
-	OperationMode   bool
-	StartOneTimeDhw bool
-	StopOneTimeDhw  bool
-}
-
 // HVAC temperature setpoint, e.g. for a room or domestic hot water
 type Setpoint struct {
 	// the setpoint identifier
@@ -234,6 +224,9 @@ type Setpoint struct {
 
 	// whether the setpoint may be changed by a client
 	IsChangeable bool
+
+	// the operation modes using this setpoint, none or several
+	OperationModes []HvacOperationModeType
 }
 
 // constraints for an HVAC temperature setpoint
@@ -249,6 +242,16 @@ type SetpointConstraints struct {
 
 	// the step size for temperature value changes
 	StepSize float64
+}
+
+// DHWSystemFunctionWriteCapabilities describes the currently usable CDSF
+// writes for a DHW circuit. A capability is true only when the corresponding
+// use-case scenario, remote write operation and changeability metadata permit
+// the write.
+type DHWSystemFunctionWriteCapabilities struct {
+	OperationMode   bool
+	StartOneTimeDhw bool
+	StopOneTimeDhw  bool
 }
 
 // RoomHeatingSetpointState is the complete state of the single room-air

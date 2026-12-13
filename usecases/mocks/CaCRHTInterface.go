@@ -5,10 +5,10 @@
 package mocks
 
 import (
-	api0 "github.com/enbility/eebus-go/api"
-	api1 "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	api0 "github.com/evcc-io/eebus-go/api"
+	api1 "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -142,7 +142,7 @@ type CaCRHTInterface_AvailableScenariosForEntity_Call struct {
 
 // AvailableScenariosForEntity is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCRHTInterface_Expecter) AvailableScenariosForEntity(entity interface{}) *CaCRHTInterface_AvailableScenariosForEntity_Call {
+func (_e *CaCRHTInterface_Expecter) AvailableScenariosForEntity(entity any) *CaCRHTInterface_AvailableScenariosForEntity_Call {
 	return &CaCRHTInterface_AvailableScenariosForEntity_Call{Call: _e.mock.On("AvailableScenariosForEntity", entity)}
 }
 
@@ -193,7 +193,7 @@ type CaCRHTInterface_IsCompatibleEntityType_Call struct {
 
 // IsCompatibleEntityType is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCRHTInterface_Expecter) IsCompatibleEntityType(entity interface{}) *CaCRHTInterface_IsCompatibleEntityType_Call {
+func (_e *CaCRHTInterface_Expecter) IsCompatibleEntityType(entity any) *CaCRHTInterface_IsCompatibleEntityType_Call {
 	return &CaCRHTInterface_IsCompatibleEntityType_Call{Call: _e.mock.On("IsCompatibleEntityType", entity)}
 }
 
@@ -245,7 +245,7 @@ type CaCRHTInterface_IsScenarioAvailableAtEntity_Call struct {
 // IsScenarioAvailableAtEntity is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
 //   - scenario uint
-func (_e *CaCRHTInterface_Expecter) IsScenarioAvailableAtEntity(entity interface{}, scenario interface{}) *CaCRHTInterface_IsScenarioAvailableAtEntity_Call {
+func (_e *CaCRHTInterface_Expecter) IsScenarioAvailableAtEntity(entity any, scenario any) *CaCRHTInterface_IsScenarioAvailableAtEntity_Call {
 	return &CaCRHTInterface_IsScenarioAvailableAtEntity_Call{Call: _e.mock.On("IsScenarioAvailableAtEntity", entity, scenario)}
 }
 
@@ -391,7 +391,7 @@ type CaCRHTInterface_SetpointConstraints_Call struct {
 
 // SetpointConstraints is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCRHTInterface_Expecter) SetpointConstraints(entity interface{}) *CaCRHTInterface_SetpointConstraints_Call {
+func (_e *CaCRHTInterface_Expecter) SetpointConstraints(entity any) *CaCRHTInterface_SetpointConstraints_Call {
 	return &CaCRHTInterface_SetpointConstraints_Call{Call: _e.mock.On("SetpointConstraints", entity)}
 }
 
@@ -453,7 +453,7 @@ type CaCRHTInterface_Setpoints_Call struct {
 
 // Setpoints is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCRHTInterface_Expecter) Setpoints(entity interface{}) *CaCRHTInterface_Setpoints_Call {
+func (_e *CaCRHTInterface_Expecter) Setpoints(entity any) *CaCRHTInterface_Setpoints_Call {
 	return &CaCRHTInterface_Setpoints_Call{Call: _e.mock.On("Setpoints", entity)}
 }
 
@@ -513,7 +513,7 @@ type CaCRHTInterface_State_Call struct {
 
 // State is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCRHTInterface_Expecter) State(entity interface{}) *CaCRHTInterface_State_Call {
+func (_e *CaCRHTInterface_Expecter) State(entity any) *CaCRHTInterface_State_Call {
 	return &CaCRHTInterface_State_Call{Call: _e.mock.On("State", entity)}
 }
 
@@ -553,7 +553,7 @@ type CaCRHTInterface_UpdateUseCaseAvailability_Call struct {
 
 // UpdateUseCaseAvailability is a helper method to define mock.On call
 //   - available bool
-func (_e *CaCRHTInterface_Expecter) UpdateUseCaseAvailability(available interface{}) *CaCRHTInterface_UpdateUseCaseAvailability_Call {
+func (_e *CaCRHTInterface_Expecter) UpdateUseCaseAvailability(available any) *CaCRHTInterface_UpdateUseCaseAvailability_Call {
 	return &CaCRHTInterface_UpdateUseCaseAvailability_Call{Call: _e.mock.On("UpdateUseCaseAvailability", available)}
 }
 
@@ -617,7 +617,7 @@ type CaCRHTInterface_WriteRoomAirTemperatureSetpoint_Call struct {
 //   - entity api.EntityRemoteInterface
 //   - degC float64
 //   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
-func (_e *CaCRHTInterface_Expecter) WriteRoomAirTemperatureSetpoint(entity interface{}, degC interface{}, resultCB interface{}) *CaCRHTInterface_WriteRoomAirTemperatureSetpoint_Call {
+func (_e *CaCRHTInterface_Expecter) WriteRoomAirTemperatureSetpoint(entity any, degC any, resultCB any) *CaCRHTInterface_WriteRoomAirTemperatureSetpoint_Call {
 	return &CaCRHTInterface_WriteRoomAirTemperatureSetpoint_Call{Call: _e.mock.On("WriteRoomAirTemperatureSetpoint", entity, degC, resultCB)}
 }
 
@@ -692,7 +692,7 @@ type CaCRHTInterface_WriteSetpoint_Call struct {
 //   - mode api1.HvacOperationModeType
 //   - degC float64
 //   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
-func (_e *CaCRHTInterface_Expecter) WriteSetpoint(entity interface{}, mode interface{}, degC interface{}, resultCB interface{}) *CaCRHTInterface_WriteSetpoint_Call {
+func (_e *CaCRHTInterface_Expecter) WriteSetpoint(entity any, mode any, degC any, resultCB any) *CaCRHTInterface_WriteSetpoint_Call {
 	return &CaCRHTInterface_WriteSetpoint_Call{Call: _e.mock.On("WriteSetpoint", entity, mode, degC, resultCB)}
 }
 
@@ -730,6 +730,86 @@ func (_c *CaCRHTInterface_WriteSetpoint_Call) Return(msgCounterType *model.MsgCo
 }
 
 func (_c *CaCRHTInterface_WriteSetpoint_Call) RunAndReturn(run func(entity api.EntityRemoteInterface, mode api1.HvacOperationModeType, degC float64, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)) *CaCRHTInterface_WriteSetpoint_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// WriteSetpointForId provides a mock function for the type CaCRHTInterface
+func (_mock *CaCRHTInterface) WriteSetpointForId(entity api.EntityRemoteInterface, id uint, degC float64, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error) {
+	ret := _mock.Called(entity, id, degC, resultCB)
+
+	if len(ret) == 0 {
+		panic("no return value specified for WriteSetpointForId")
+	}
+
+	var r0 *model.MsgCounterType
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, uint, float64, func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)); ok {
+		return returnFunc(entity, id, degC, resultCB)
+	}
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, uint, float64, func(result model.ResultDataType, msgCounter model.MsgCounterType)) *model.MsgCounterType); ok {
+		r0 = returnFunc(entity, id, degC, resultCB)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*model.MsgCounterType)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface, uint, float64, func(result model.ResultDataType, msgCounter model.MsgCounterType)) error); ok {
+		r1 = returnFunc(entity, id, degC, resultCB)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// CaCRHTInterface_WriteSetpointForId_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'WriteSetpointForId'
+type CaCRHTInterface_WriteSetpointForId_Call struct {
+	*mock.Call
+}
+
+// WriteSetpointForId is a helper method to define mock.On call
+//   - entity api.EntityRemoteInterface
+//   - id uint
+//   - degC float64
+//   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
+func (_e *CaCRHTInterface_Expecter) WriteSetpointForId(entity any, id any, degC any, resultCB any) *CaCRHTInterface_WriteSetpointForId_Call {
+	return &CaCRHTInterface_WriteSetpointForId_Call{Call: _e.mock.On("WriteSetpointForId", entity, id, degC, resultCB)}
+}
+
+func (_c *CaCRHTInterface_WriteSetpointForId_Call) Run(run func(entity api.EntityRemoteInterface, id uint, degC float64, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType))) *CaCRHTInterface_WriteSetpointForId_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 api.EntityRemoteInterface
+		if args[0] != nil {
+			arg0 = args[0].(api.EntityRemoteInterface)
+		}
+		var arg1 uint
+		if args[1] != nil {
+			arg1 = args[1].(uint)
+		}
+		var arg2 float64
+		if args[2] != nil {
+			arg2 = args[2].(float64)
+		}
+		var arg3 func(result model.ResultDataType, msgCounter model.MsgCounterType)
+		if args[3] != nil {
+			arg3 = args[3].(func(result model.ResultDataType, msgCounter model.MsgCounterType))
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3,
+		)
+	})
+	return _c
+}
+
+func (_c *CaCRHTInterface_WriteSetpointForId_Call) Return(msgCounterType *model.MsgCounterType, err error) *CaCRHTInterface_WriteSetpointForId_Call {
+	_c.Call.Return(msgCounterType, err)
+	return _c
+}
+
+func (_c *CaCRHTInterface_WriteSetpointForId_Call) RunAndReturn(run func(entity api.EntityRemoteInterface, id uint, degC float64, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)) *CaCRHTInterface_WriteSetpointForId_Call {
 	_c.Call.Return(run)
 	return _c
 }

@@ -1,89 +1,12 @@
 package mdsf
 
 import (
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/client"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/client"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
-
-// Scenario 1
-
-// return the DHW operation modes supported by the DHW circuit,
-// returns ErrDataNotAvailable if no such data is (yet) available
-func (e *MDSF) OperationModes(entity spineapi.EntityRemoteInterface) ([]ucapi.HvacOperationModeType, error) {
-	if !e.IsCompatibleEntityType(entity) {
-		return nil, api.ErrNoCompatibleEntity
-	}
-
-	hvac, err := client.NewHvac(e.LocalEntity, entity)
-	if err != nil {
-		return nil, err
-	}
-
-	systemFunctionId, err := e.systemFunctionId(entity)
-	if err != nil {
-		return nil, err
-	}
-
-	relationFilter := model.HvacSystemFunctionOperationModeRelationDataType{
-		SystemFunctionId: &systemFunctionId,
-	}
-	relations, err := hvac.GetHvacSystemFunctionOperationModeRelationsForFilter(relationFilter)
-	if err != nil || len(relations) == 0 {
-		return nil, api.ErrDataNotAvailable
-	}
-
-	modes := make([]ucapi.HvacOperationModeType, 0)
-	for _, relation := range relations {
-		for _, modeId := range relation.OperationModeId {
-			description, err := hvac.GetHvacOperationModeDescriptionForId(modeId)
-			if err != nil || description.OperationModeType == nil {
-				continue
-			}
-
-			modes = append(modes, ucapi.HvacOperationModeType(*description.OperationModeType))
-		}
-	}
-
-	if len(modes) == 0 {
-		return nil, api.ErrDataNotAvailable
-	}
-
-	return modes, nil
-}
-
-// return the current DHW operation mode of the DHW circuit,
-// returns ErrDataNotAvailable if no such data is (yet) available
-func (e *MDSF) CurrentOperationMode(entity spineapi.EntityRemoteInterface) (ucapi.HvacOperationModeType, error) {
-	if !e.IsCompatibleEntityType(entity) {
-		return "", api.ErrNoCompatibleEntity
-	}
-
-	hvac, err := client.NewHvac(e.LocalEntity, entity)
-	if err != nil {
-		return "", err
-	}
-
-	systemFunctionId, err := e.systemFunctionId(entity)
-	if err != nil {
-		return "", err
-	}
-
-	data, err := hvac.GetHvacSystemFunctionForId(systemFunctionId)
-	if err != nil || data.CurrentOperationModeId == nil {
-		return "", api.ErrDataNotAvailable
-	}
-
-	description, err := hvac.GetHvacOperationModeDescriptionForId(*data.CurrentOperationModeId)
-	if err != nil || description.OperationModeType == nil {
-		return "", api.ErrDataNotAvailable
-	}
-
-	return ucapi.HvacOperationModeType(*description.OperationModeType), nil
-}
 
 // Scenario 2
 
@@ -99,7 +22,7 @@ func (e *MDSF) IsOverrunActive(entity spineapi.EntityRemoteInterface) (bool, err
 		return false, err
 	}
 
-	systemFunctionId, err := e.systemFunctionId(entity)
+	systemFunctionId, err := e.SystemFunctionId(entity)
 	if err != nil {
 		return false, err
 	}
@@ -144,7 +67,7 @@ func (e *MDSF) overrunId(entity spineapi.EntityRemoteInterface) (model.HvacOverr
 		return 0, err
 	}
 
-	systemFunctionId, err := e.systemFunctionId(entity)
+	systemFunctionId, err := e.SystemFunctionId(entity)
 	if err != nil {
 		return 0, err
 	}
@@ -157,6 +80,7 @@ func (e *MDSF) overrunId(entity spineapi.EntityRemoteInterface) (model.HvacOverr
 		return 0, api.ErrDataNotAvailable
 	}
 
+	var overrunIds []model.HvacOverrunIdType
 	for _, description := range descriptions {
 		if description.OverrunId == nil {
 			continue
@@ -164,28 +88,15 @@ func (e *MDSF) overrunId(entity spineapi.EntityRemoteInterface) (model.HvacOverr
 
 		for _, affectedId := range description.AffectedSystemFunctionId {
 			if affectedId == systemFunctionId {
-				return *description.OverrunId, nil
+				overrunIds = append(overrunIds, *description.OverrunId)
+				break
 			}
 		}
 	}
 
-	return 0, api.ErrDataNotAvailable
-}
-
-// return the id of the DHW system function of the DHW circuit
-func (e *MDSF) systemFunctionId(entity spineapi.EntityRemoteInterface) (model.HvacSystemFunctionIdType, error) {
-	hvac, err := client.NewHvac(e.LocalEntity, entity)
-	if err != nil {
-		return 0, err
-	}
-
-	descFilter := model.HvacSystemFunctionDescriptionDataType{
-		SystemFunctionType: util.Ptr(model.HvacSystemFunctionTypeTypeDhw),
-	}
-	descriptions, err := hvac.GetHvacSystemFunctionDescriptionsForFilter(descFilter)
-	if err != nil || len(descriptions) == 0 || descriptions[0].SystemFunctionId == nil {
+	if len(overrunIds) != 1 {
 		return 0, api.ErrDataNotAvailable
 	}
 
-	return *descriptions[0].SystemFunctionId, nil
+	return overrunIds[0], nil
 }

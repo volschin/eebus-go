@@ -6,6 +6,7 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/hex"
+	"encoding/json"
 	"encoding/pem"
 	"flag"
 	"fmt"
@@ -17,15 +18,15 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/service"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/eebus-go/usecases/eg/lpc"
-	"github.com/enbility/eebus-go/usecases/eg/lpp"
-	shipapi "github.com/enbility/ship-go/api"
-	"github.com/enbility/ship-go/cert"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/service"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/eebus-go/usecases/eg/lpc"
+	"github.com/evcc-io/eebus-go/usecases/eg/lpp"
+	shipapi "github.com/evcc-io/ship-go/api"
+	"github.com/evcc-io/ship-go/cert"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 type controlbox struct {
@@ -90,7 +91,7 @@ func (t *targetList) Set(value string) error {
 	if strings.HasPrefix(value, "SHIP;") {
 		pt, err := NewPairingTargetFromQrCode(value)
 		if err != nil {
-			return fmt.Errorf("failed to decode QR input: %v", err)
+			return fmt.Errorf("failed to decode QR input: %w", err)
 		}
 
 		*t = append(*t, pt)
@@ -120,7 +121,7 @@ func (t *targetList) Set(value string) error {
 		case "secret":
 			decoded, err := base64.StdEncoding.DecodeString(val)
 			if err != nil {
-				return fmt.Errorf("invalid base64 for secret: %v", err)
+				return fmt.Errorf("invalid base64 for secret: %w", err)
 			}
 			pt.Secret = decoded
 		default:
@@ -208,7 +209,9 @@ func (h *controlbox) run() {
 	for _, pairingTarget := range config.pairingTargets {
 		identity := shipapi.NewServiceIdentity("", pairingTarget.Fingerprint, pairingTarget.ShipID)
 		h.myService.RegisterRemoteService(identity)
-		h.myService.StartAnnouncementTo(pairingTarget)
+		if err := h.myService.StartAnnouncementTo(pairingTarget); err != nil {
+			fmt.Println(err)
+		}
 	}
 	// defer h.myService.Shutdown()
 }
@@ -272,10 +275,11 @@ func (h *controlbox) sendConsumptionLimit(entity spineapi.EntityRemoteInterface)
 		}
 
 		resultCB := func(msg model.ResultDataType, msgCounter model.MsgCounterType) {
-			if *msg.ErrorNumber == model.ErrorNumberTypeNoError {
+			if msg.ErrorNumber != nil && *msg.ErrorNumber == model.ErrorNumberTypeNoError {
 				fmt.Println("Consumption limit accepted.")
 			} else {
-				fmt.Println("Consumption limit rejected. Code", *msg.ErrorNumber, "Description", *msg.Description)
+				result, _ := json.Marshal(msg)
+				fmt.Println("Consumption limit rejected:", string(result))
 			}
 		}
 		msgCounter, err := h.uclpc.WriteConsumptionLimit(entity, limit, resultCB)
@@ -306,7 +310,7 @@ func (h *controlbox) OnLPCEvent(ski string, device spineapi.DeviceRemoteInterfac
 // LPP Event Handler
 
 func (h *controlbox) sendProductionLimit(entity spineapi.EntityRemoteInterface) {
-	scenarios := h.uclpc.AvailableScenariosForEntity(entity)
+	scenarios := h.uclpp.AvailableScenariosForEntity(entity)
 	if !slices.Contains(scenarios, 1) {
 		return
 	}
@@ -323,10 +327,11 @@ func (h *controlbox) sendProductionLimit(entity spineapi.EntityRemoteInterface) 
 		}
 
 		resultCB := func(msg model.ResultDataType, msgCounter model.MsgCounterType) {
-			if *msg.ErrorNumber == model.ErrorNumberTypeNoError {
+			if msg.ErrorNumber != nil && *msg.ErrorNumber == model.ErrorNumberTypeNoError {
 				fmt.Println("Production limit accepted.")
 			} else {
-				fmt.Println("Production limit rejected. Code", *msg.ErrorNumber, "Description", *msg.Description)
+				result, _ := json.Marshal(msg)
+				fmt.Println("Production limit rejected:", string(result))
 			}
 		}
 		msgCounter, err := h.uclpp.WriteProductionLimit(entity, limit, resultCB)

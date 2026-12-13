@@ -1,9 +1,9 @@
 package internal
 
 import (
-	"github.com/enbility/eebus-go/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 type MeasurementCommon struct {
@@ -144,6 +144,10 @@ func (m *MeasurementCommon) GetDataForFilter(filter model.MeasurementDescription
 	var result []model.MeasurementDataType
 
 	for _, desc := range descriptions {
+		if desc.MeasurementId == nil {
+			continue
+		}
+
 		filter2 := model.MeasurementDataType{
 			MeasurementId: desc.MeasurementId,
 		}

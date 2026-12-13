@@ -1,11 +1,11 @@
 package vabd
 
 import (
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/client"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/usecases/cem/internal/inverter"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 // return the current battery (dis-)charge power (W)
@@ -26,7 +26,7 @@ func (e *VABD) Power(entity spineapi.EntityRemoteInterface) (float64, error) {
 		CommodityType:   util.Ptr(model.CommodityTypeTypeElectricity),
 		ScopeType:       util.Ptr(model.ScopeTypeTypeACPowerTotal),
 	}
-	return e.getValuesFoFilter(entity, filter)
+	return inverter.MeasurementValue(e.LocalEntity, entity, filter)
 }
 
 // return the total charge energy (Wh)
@@ -44,7 +44,7 @@ func (e *VABD) EnergyCharged(entity spineapi.EntityRemoteInterface) (float64, er
 		CommodityType:   util.Ptr(model.CommodityTypeTypeElectricity),
 		ScopeType:       util.Ptr(model.ScopeTypeTypeCharge),
 	}
-	return e.getValuesFoFilter(entity, filter)
+	return inverter.MeasurementValue(e.LocalEntity, entity, filter)
 }
 
 // return the total discharge energy (Wh)
@@ -62,7 +62,7 @@ func (e *VABD) EnergyDischarged(entity spineapi.EntityRemoteInterface) (float64,
 		CommodityType:   util.Ptr(model.CommodityTypeTypeElectricity),
 		ScopeType:       util.Ptr(model.ScopeTypeTypeDischarge),
 	}
-	return e.getValuesFoFilter(entity, filter)
+	return inverter.MeasurementValue(e.LocalEntity, entity, filter)
 }
 
 // return the current state of charge in %
@@ -80,27 +80,5 @@ func (e *VABD) StateOfCharge(entity spineapi.EntityRemoteInterface) (float64, er
 		CommodityType:   util.Ptr(model.CommodityTypeTypeElectricity),
 		ScopeType:       util.Ptr(model.ScopeTypeTypeStateOfCharge),
 	}
-	return e.getValuesFoFilter(entity, filter)
-}
-
-// helper
-
-func (e *VABD) getValuesFoFilter(
-	entity spineapi.EntityRemoteInterface,
-	filter model.MeasurementDescriptionDataType,
-) (float64, error) {
-	if entity == nil {
-		return 0, api.ErrDeviceDisconnected
-	}
-
-	measurementF, err := client.NewMeasurement(e.LocalEntity, entity)
-	if err != nil {
-		return 0, api.ErrFunctionNotSupported
-	}
-
-	result, err := measurementF.GetDataForFilter(filter)
-	if err != nil || len(result) == 0 || result[0].Value == nil {
-		return 0, api.ErrDataNotAvailable
-	}
-	return result[0].Value.GetValue(), nil
+	return inverter.MeasurementValue(e.LocalEntity, entity, filter)
 }

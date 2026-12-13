@@ -3,7 +3,7 @@ package mpc
 import (
 	"strings"
 
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/spine-go/model"
 )
 
 type PhaseMeasurementSourceMap map[model.ElectricalConnectionPhaseNameType]*model.MeasurementValueSourceType

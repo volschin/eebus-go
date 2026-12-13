@@ -5,7 +5,7 @@
 package mocks
 
 import (
-	"github.com/enbility/eebus-go/api"
+	"github.com/evcc-io/eebus-go/api"
 	mock "github.com/stretchr/testify/mock"
 )
 

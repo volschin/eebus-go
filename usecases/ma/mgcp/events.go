@@ -1,12 +1,13 @@
 package mgcp
 
 import (
-	"github.com/enbility/eebus-go/features/client"
-	internal "github.com/enbility/eebus-go/usecases/internal"
-	"github.com/enbility/ship-go/logging"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/features/client"
+	internal "github.com/evcc-io/eebus-go/usecases/internal"
+	"github.com/evcc-io/eebus-go/usecases/ma/internal/measurement"
+	"github.com/evcc-io/ship-go/logging"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 // handle SPINE events
@@ -35,7 +36,7 @@ func (e *MGCP) HandleEvent(payload spineapi.EventPayload) {
 		e.gridConfigurationDataUpdate(payload)
 
 	case *model.MeasurementDescriptionListDataType:
-		e.gridMeasurementDescriptionDataUpdate(payload.Entity)
+		measurement.DescriptionDataUpdate(e.LocalEntity, payload.Entity)
 
 	case *model.MeasurementListDataType:
 		e.gridMeasurementDataUpdate(payload)
@@ -53,43 +54,11 @@ func (e *MGCP) gridConnected(entity spineapi.EntityRemoteInterface) {
 
 		// get configuration data
 		if _, err := deviceConfiguration.RequestKeyValueDescriptions(nil, nil); err != nil {
-			logging.Log().Error(err)
+			logging.Log().Debug(err)
 		}
 	}
 
-	if electricalConnection, err := client.NewElectricalConnection(e.LocalEntity, entity); err == nil {
-		if !electricalConnection.HasSubscription() {
-			if _, err := electricalConnection.Subscribe(); err != nil {
-				logging.Log().Error(err)
-			}
-		}
-
-		// get electrical connection parameter
-		if _, err := electricalConnection.RequestDescriptions(nil, nil); err != nil {
-			logging.Log().Error(err)
-		}
-
-		if _, err := electricalConnection.RequestParameterDescriptions(nil, nil); err != nil {
-			logging.Log().Error(err)
-		}
-	}
-
-	if measurement, err := client.NewMeasurement(e.LocalEntity, entity); err == nil {
-		if !measurement.HasSubscription() {
-			if _, err := measurement.Subscribe(); err != nil {
-				logging.Log().Error(err)
-			}
-		}
-
-		// get measurement parameters
-		if _, err := measurement.RequestDescriptions(nil, nil); err != nil {
-			logging.Log().Error(err)
-		}
-
-		if _, err := measurement.RequestConstraints(nil, nil); err != nil {
-			logging.Log().Error(err)
-		}
-	}
+	measurement.Connected(e.LocalEntity, entity)
 }
 
 // the configuration key description data of an SMGW was updated
@@ -97,7 +66,7 @@ func (e *MGCP) gridConfigurationDescriptionDataUpdate(entity spineapi.EntityRemo
 	if deviceConfiguration, err := client.NewDeviceConfiguration(e.LocalEntity, entity); err == nil {
 		// key value descriptions received, now get the data
 		if _, err := deviceConfiguration.RequestKeyValues(nil, nil); err != nil {
-			logging.Log().Error("Error getting configuration key values:", err)
+			logging.Log().Debug("Error getting configuration key values:", err)
 		}
 	}
 }
@@ -110,16 +79,6 @@ func (e *MGCP) gridConfigurationDataUpdate(payload spineapi.EventPayload) {
 		}
 		if dc.CheckEventPayloadDataForFilter(payload.Data, filter) && e.EventCB != nil {
 			e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdatePowerLimitationFactor)
-		}
-	}
-}
-
-// the measurement descriptiondata of an SMGW was updated
-func (e *MGCP) gridMeasurementDescriptionDataUpdate(entity spineapi.EntityRemoteInterface) {
-	if measurement, err := client.NewMeasurement(e.LocalEntity, entity); err == nil {
-		// measurement descriptions received, now get the data
-		if _, err := measurement.RequestData(nil, nil); err != nil {
-			logging.Log().Error("Error getting measurement list values:", err)
 		}
 	}
 }

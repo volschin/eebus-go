@@ -4,10 +4,10 @@ import (
 	"testing"
 	"time"
 
-	features "github.com/enbility/eebus-go/features/client"
-	"github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/spine"
+	features "github.com/evcc-io/eebus-go/features/client"
+	"github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/spine"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 )

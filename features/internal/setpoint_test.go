@@ -3,11 +3,11 @@ package internal_test
 import (
 	"testing"
 
-	"github.com/enbility/eebus-go/features/internal"
-	shipmocks "github.com/enbility/ship-go/mocks"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/features/internal"
+	shipmocks "github.com/evcc-io/ship-go/mocks"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
@@ -158,6 +158,28 @@ func (s *SetpointSuite) Test_GetSetpointConstraints() {
 	constraints, err = s.remoteSut.GetSetpointConstraintsForId(model.SetpointIdType(10))
 	assert.NotNil(s.T(), err)
 	assert.Nil(s.T(), constraints)
+}
+
+func (s *SetpointSuite) Test_GetSetpointConstraints_PartialNotify() {
+	s.addConstraints()
+
+	partial := &model.SetpointConstraintsListDataType{
+		SetpointConstraintsData: []model.SetpointConstraintsDataType{
+			{
+				SetpointId:       util.Ptr(model.SetpointIdType(0)),
+				SetpointRangeMax: model.NewScaledNumberType(28),
+			},
+		},
+	}
+	_, err := s.remoteFeature.UpdateData(true, model.FunctionTypeSetpointConstraintsListData, partial, model.NewFilterTypePartial(), nil)
+	assert.Nil(s.T(), err)
+
+	constraints, err2 := s.remoteSut.GetSetpointConstraintsForId(model.SetpointIdType(0))
+	assert.Nil(s.T(), err2)
+	assert.NotNil(s.T(), constraints)
+	assert.Equal(s.T(), 16.0, constraints.SetpointRangeMin.GetValue())
+	assert.Equal(s.T(), 28.0, constraints.SetpointRangeMax.GetValue())
+	assert.Equal(s.T(), 0.5, constraints.SetpointStepSize.GetValue())
 }
 
 func (s *SetpointSuite) Test_CheckEventPayloadDataForFilter() {

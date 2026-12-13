@@ -3,11 +3,11 @@ package internal_test
 import (
 	"testing"
 
-	"github.com/enbility/eebus-go/features/internal"
-	shipmocks "github.com/enbility/ship-go/mocks"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/features/internal"
+	shipmocks "github.com/evcc-io/ship-go/mocks"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
@@ -116,6 +116,20 @@ func (s *IncentiveTableSuite) Test_GetDescriptionsForScope() {
 	data, err = s.remoteSut.GetDescriptionsForFilter(filter)
 	assert.Nil(s.T(), err)
 	assert.NotEqual(s.T(), nil, data)
+}
+
+func (s *IncentiveTableSuite) Test_GetDescriptions_WithoutTariffDescription() {
+	fData := &model.IncentiveTableDescriptionDataType{
+		IncentiveTableDescription: []model.IncentiveTableDescriptionType{
+			{},
+		},
+	}
+	_, fErr := s.remoteFeature.UpdateData(true, model.FunctionTypeIncentiveTableDescriptionData, fData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	data, err := s.remoteSut.GetDescriptionsForFilter(model.TariffDescriptionDataType{})
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 0, len(data))
 }
 
 func (s *IncentiveTableSuite) Test_GetConstraints() {

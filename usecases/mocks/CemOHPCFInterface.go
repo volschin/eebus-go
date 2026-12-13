@@ -7,10 +7,10 @@ package mocks
 import (
 	"time"
 
-	api1 "github.com/enbility/eebus-go/api"
-	api0 "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	api1 "github.com/evcc-io/eebus-go/api"
+	api0 "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -42,7 +42,7 @@ func (_m *CemOHPCFInterface) EXPECT() *CemOHPCFInterface_Expecter {
 }
 
 // AbortPowerConsumptionProcess provides a mock function for the type CemOHPCFInterface
-func (_mock *CemOHPCFInterface) AbortPowerConsumptionProcess(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType)) (*model.MsgCounterType, error) {
+func (_mock *CemOHPCFInterface) AbortPowerConsumptionProcess(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error) {
 	ret := _mock.Called(entity, resultCB)
 
 	if len(ret) == 0 {
@@ -51,17 +51,17 @@ func (_mock *CemOHPCFInterface) AbortPowerConsumptionProcess(entity api.EntityRe
 
 	var r0 *model.MsgCounterType
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, func(result model.ResultDataType)) (*model.MsgCounterType, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)); ok {
 		return returnFunc(entity, resultCB)
 	}
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, func(result model.ResultDataType)) *model.MsgCounterType); ok {
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, func(result model.ResultDataType, msgCounter model.MsgCounterType)) *model.MsgCounterType); ok {
 		r0 = returnFunc(entity, resultCB)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*model.MsgCounterType)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface, func(result model.ResultDataType)) error); ok {
+	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface, func(result model.ResultDataType, msgCounter model.MsgCounterType)) error); ok {
 		r1 = returnFunc(entity, resultCB)
 	} else {
 		r1 = ret.Error(1)
@@ -76,20 +76,20 @@ type CemOHPCFInterface_AbortPowerConsumptionProcess_Call struct {
 
 // AbortPowerConsumptionProcess is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-//   - resultCB func(result model.ResultDataType)
+//   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
 func (_e *CemOHPCFInterface_Expecter) AbortPowerConsumptionProcess(entity interface{}, resultCB interface{}) *CemOHPCFInterface_AbortPowerConsumptionProcess_Call {
 	return &CemOHPCFInterface_AbortPowerConsumptionProcess_Call{Call: _e.mock.On("AbortPowerConsumptionProcess", entity, resultCB)}
 }
 
-func (_c *CemOHPCFInterface_AbortPowerConsumptionProcess_Call) Run(run func(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType))) *CemOHPCFInterface_AbortPowerConsumptionProcess_Call {
+func (_c *CemOHPCFInterface_AbortPowerConsumptionProcess_Call) Run(run func(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType))) *CemOHPCFInterface_AbortPowerConsumptionProcess_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 api.EntityRemoteInterface
 		if args[0] != nil {
 			arg0 = args[0].(api.EntityRemoteInterface)
 		}
-		var arg1 func(result model.ResultDataType)
+		var arg1 func(result model.ResultDataType, msgCounter model.MsgCounterType)
 		if args[1] != nil {
-			arg1 = args[1].(func(result model.ResultDataType))
+			arg1 = args[1].(func(result model.ResultDataType, msgCounter model.MsgCounterType))
 		}
 		run(
 			arg0,
@@ -104,7 +104,7 @@ func (_c *CemOHPCFInterface_AbortPowerConsumptionProcess_Call) Return(msgCounter
 	return _c
 }
 
-func (_c *CemOHPCFInterface_AbortPowerConsumptionProcess_Call) RunAndReturn(run func(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType)) (*model.MsgCounterType, error)) *CemOHPCFInterface_AbortPowerConsumptionProcess_Call {
+func (_c *CemOHPCFInterface_AbortPowerConsumptionProcess_Call) RunAndReturn(run func(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)) *CemOHPCFInterface_AbortPowerConsumptionProcess_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -590,7 +590,7 @@ func (_c *CemOHPCFInterface_OptionalPowerConsumptionAvailable_Call) RunAndReturn
 }
 
 // PausePowerConsumptionProcess provides a mock function for the type CemOHPCFInterface
-func (_mock *CemOHPCFInterface) PausePowerConsumptionProcess(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType)) (*model.MsgCounterType, error) {
+func (_mock *CemOHPCFInterface) PausePowerConsumptionProcess(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error) {
 	ret := _mock.Called(entity, resultCB)
 
 	if len(ret) == 0 {
@@ -599,17 +599,17 @@ func (_mock *CemOHPCFInterface) PausePowerConsumptionProcess(entity api.EntityRe
 
 	var r0 *model.MsgCounterType
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, func(result model.ResultDataType)) (*model.MsgCounterType, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)); ok {
 		return returnFunc(entity, resultCB)
 	}
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, func(result model.ResultDataType)) *model.MsgCounterType); ok {
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, func(result model.ResultDataType, msgCounter model.MsgCounterType)) *model.MsgCounterType); ok {
 		r0 = returnFunc(entity, resultCB)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*model.MsgCounterType)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface, func(result model.ResultDataType)) error); ok {
+	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface, func(result model.ResultDataType, msgCounter model.MsgCounterType)) error); ok {
 		r1 = returnFunc(entity, resultCB)
 	} else {
 		r1 = ret.Error(1)
@@ -624,20 +624,20 @@ type CemOHPCFInterface_PausePowerConsumptionProcess_Call struct {
 
 // PausePowerConsumptionProcess is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-//   - resultCB func(result model.ResultDataType)
+//   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
 func (_e *CemOHPCFInterface_Expecter) PausePowerConsumptionProcess(entity interface{}, resultCB interface{}) *CemOHPCFInterface_PausePowerConsumptionProcess_Call {
 	return &CemOHPCFInterface_PausePowerConsumptionProcess_Call{Call: _e.mock.On("PausePowerConsumptionProcess", entity, resultCB)}
 }
 
-func (_c *CemOHPCFInterface_PausePowerConsumptionProcess_Call) Run(run func(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType))) *CemOHPCFInterface_PausePowerConsumptionProcess_Call {
+func (_c *CemOHPCFInterface_PausePowerConsumptionProcess_Call) Run(run func(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType))) *CemOHPCFInterface_PausePowerConsumptionProcess_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 api.EntityRemoteInterface
 		if args[0] != nil {
 			arg0 = args[0].(api.EntityRemoteInterface)
 		}
-		var arg1 func(result model.ResultDataType)
+		var arg1 func(result model.ResultDataType, msgCounter model.MsgCounterType)
 		if args[1] != nil {
-			arg1 = args[1].(func(result model.ResultDataType))
+			arg1 = args[1].(func(result model.ResultDataType, msgCounter model.MsgCounterType))
 		}
 		run(
 			arg0,
@@ -652,7 +652,7 @@ func (_c *CemOHPCFInterface_PausePowerConsumptionProcess_Call) Return(msgCounter
 	return _c
 }
 
-func (_c *CemOHPCFInterface_PausePowerConsumptionProcess_Call) RunAndReturn(run func(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType)) (*model.MsgCounterType, error)) *CemOHPCFInterface_PausePowerConsumptionProcess_Call {
+func (_c *CemOHPCFInterface_PausePowerConsumptionProcess_Call) RunAndReturn(run func(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)) *CemOHPCFInterface_PausePowerConsumptionProcess_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1097,7 +1097,7 @@ func (_c *CemOHPCFInterface_RequestedPowerMax_Call) RunAndReturn(run func(entity
 }
 
 // ResumePowerConsumptionProcess provides a mock function for the type CemOHPCFInterface
-func (_mock *CemOHPCFInterface) ResumePowerConsumptionProcess(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType)) (*model.MsgCounterType, error) {
+func (_mock *CemOHPCFInterface) ResumePowerConsumptionProcess(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error) {
 	ret := _mock.Called(entity, resultCB)
 
 	if len(ret) == 0 {
@@ -1106,17 +1106,17 @@ func (_mock *CemOHPCFInterface) ResumePowerConsumptionProcess(entity api.EntityR
 
 	var r0 *model.MsgCounterType
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, func(result model.ResultDataType)) (*model.MsgCounterType, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)); ok {
 		return returnFunc(entity, resultCB)
 	}
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, func(result model.ResultDataType)) *model.MsgCounterType); ok {
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, func(result model.ResultDataType, msgCounter model.MsgCounterType)) *model.MsgCounterType); ok {
 		r0 = returnFunc(entity, resultCB)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*model.MsgCounterType)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface, func(result model.ResultDataType)) error); ok {
+	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface, func(result model.ResultDataType, msgCounter model.MsgCounterType)) error); ok {
 		r1 = returnFunc(entity, resultCB)
 	} else {
 		r1 = ret.Error(1)
@@ -1131,20 +1131,20 @@ type CemOHPCFInterface_ResumePowerConsumptionProcess_Call struct {
 
 // ResumePowerConsumptionProcess is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-//   - resultCB func(result model.ResultDataType)
+//   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
 func (_e *CemOHPCFInterface_Expecter) ResumePowerConsumptionProcess(entity interface{}, resultCB interface{}) *CemOHPCFInterface_ResumePowerConsumptionProcess_Call {
 	return &CemOHPCFInterface_ResumePowerConsumptionProcess_Call{Call: _e.mock.On("ResumePowerConsumptionProcess", entity, resultCB)}
 }
 
-func (_c *CemOHPCFInterface_ResumePowerConsumptionProcess_Call) Run(run func(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType))) *CemOHPCFInterface_ResumePowerConsumptionProcess_Call {
+func (_c *CemOHPCFInterface_ResumePowerConsumptionProcess_Call) Run(run func(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType))) *CemOHPCFInterface_ResumePowerConsumptionProcess_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 api.EntityRemoteInterface
 		if args[0] != nil {
 			arg0 = args[0].(api.EntityRemoteInterface)
 		}
-		var arg1 func(result model.ResultDataType)
+		var arg1 func(result model.ResultDataType, msgCounter model.MsgCounterType)
 		if args[1] != nil {
-			arg1 = args[1].(func(result model.ResultDataType))
+			arg1 = args[1].(func(result model.ResultDataType, msgCounter model.MsgCounterType))
 		}
 		run(
 			arg0,
@@ -1159,13 +1159,13 @@ func (_c *CemOHPCFInterface_ResumePowerConsumptionProcess_Call) Return(msgCounte
 	return _c
 }
 
-func (_c *CemOHPCFInterface_ResumePowerConsumptionProcess_Call) RunAndReturn(run func(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType)) (*model.MsgCounterType, error)) *CemOHPCFInterface_ResumePowerConsumptionProcess_Call {
+func (_c *CemOHPCFInterface_ResumePowerConsumptionProcess_Call) RunAndReturn(run func(entity api.EntityRemoteInterface, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)) *CemOHPCFInterface_ResumePowerConsumptionProcess_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // SchedulePowerConsumptionProcess provides a mock function for the type CemOHPCFInterface
-func (_mock *CemOHPCFInterface) SchedulePowerConsumptionProcess(entity api.EntityRemoteInterface, startIn time.Duration, resultCB func(result model.ResultDataType)) (*model.MsgCounterType, error) {
+func (_mock *CemOHPCFInterface) SchedulePowerConsumptionProcess(entity api.EntityRemoteInterface, startIn time.Duration, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error) {
 	ret := _mock.Called(entity, startIn, resultCB)
 
 	if len(ret) == 0 {
@@ -1174,17 +1174,17 @@ func (_mock *CemOHPCFInterface) SchedulePowerConsumptionProcess(entity api.Entit
 
 	var r0 *model.MsgCounterType
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, time.Duration, func(result model.ResultDataType)) (*model.MsgCounterType, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, time.Duration, func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)); ok {
 		return returnFunc(entity, startIn, resultCB)
 	}
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, time.Duration, func(result model.ResultDataType)) *model.MsgCounterType); ok {
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, time.Duration, func(result model.ResultDataType, msgCounter model.MsgCounterType)) *model.MsgCounterType); ok {
 		r0 = returnFunc(entity, startIn, resultCB)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*model.MsgCounterType)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface, time.Duration, func(result model.ResultDataType)) error); ok {
+	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface, time.Duration, func(result model.ResultDataType, msgCounter model.MsgCounterType)) error); ok {
 		r1 = returnFunc(entity, startIn, resultCB)
 	} else {
 		r1 = ret.Error(1)
@@ -1200,12 +1200,12 @@ type CemOHPCFInterface_SchedulePowerConsumptionProcess_Call struct {
 // SchedulePowerConsumptionProcess is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
 //   - startIn time.Duration
-//   - resultCB func(result model.ResultDataType)
+//   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
 func (_e *CemOHPCFInterface_Expecter) SchedulePowerConsumptionProcess(entity interface{}, startIn interface{}, resultCB interface{}) *CemOHPCFInterface_SchedulePowerConsumptionProcess_Call {
 	return &CemOHPCFInterface_SchedulePowerConsumptionProcess_Call{Call: _e.mock.On("SchedulePowerConsumptionProcess", entity, startIn, resultCB)}
 }
 
-func (_c *CemOHPCFInterface_SchedulePowerConsumptionProcess_Call) Run(run func(entity api.EntityRemoteInterface, startIn time.Duration, resultCB func(result model.ResultDataType))) *CemOHPCFInterface_SchedulePowerConsumptionProcess_Call {
+func (_c *CemOHPCFInterface_SchedulePowerConsumptionProcess_Call) Run(run func(entity api.EntityRemoteInterface, startIn time.Duration, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType))) *CemOHPCFInterface_SchedulePowerConsumptionProcess_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 api.EntityRemoteInterface
 		if args[0] != nil {
@@ -1215,9 +1215,9 @@ func (_c *CemOHPCFInterface_SchedulePowerConsumptionProcess_Call) Run(run func(e
 		if args[1] != nil {
 			arg1 = args[1].(time.Duration)
 		}
-		var arg2 func(result model.ResultDataType)
+		var arg2 func(result model.ResultDataType, msgCounter model.MsgCounterType)
 		if args[2] != nil {
-			arg2 = args[2].(func(result model.ResultDataType))
+			arg2 = args[2].(func(result model.ResultDataType, msgCounter model.MsgCounterType))
 		}
 		run(
 			arg0,
@@ -1233,7 +1233,7 @@ func (_c *CemOHPCFInterface_SchedulePowerConsumptionProcess_Call) Return(msgCoun
 	return _c
 }
 
-func (_c *CemOHPCFInterface_SchedulePowerConsumptionProcess_Call) RunAndReturn(run func(entity api.EntityRemoteInterface, startIn time.Duration, resultCB func(result model.ResultDataType)) (*model.MsgCounterType, error)) *CemOHPCFInterface_SchedulePowerConsumptionProcess_Call {
+func (_c *CemOHPCFInterface_SchedulePowerConsumptionProcess_Call) RunAndReturn(run func(entity api.EntityRemoteInterface, startIn time.Duration, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)) *CemOHPCFInterface_SchedulePowerConsumptionProcess_Call {
 	_c.Call.Return(run)
 	return _c
 }

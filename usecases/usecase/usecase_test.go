@@ -1,8 +1,10 @@
 package usecase
 
 import (
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"sync"
+
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -94,6 +96,27 @@ func (s *UseCaseSuite) Test_RemoveDeviceScenarios() {
 
 	scenarios = s.uc.AvailableScenariosForEntity(entity2)
 	assert.Equal(s.T(), 0, len(scenarios))
+}
+
+func (s *UseCaseSuite) Test_ConcurrentUpdateAndRemoveScenarios() {
+	for round := 0; round < 2000; round++ {
+		s.uc.updateRemoteEntityScenarios(s.monitoredEntity, []model.UseCaseScenarioSupportType{1})
+
+		var wg sync.WaitGroup
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			s.uc.updateRemoteEntityScenarios(s.monitoredEntity, []model.UseCaseScenarioSupportType{2})
+		}()
+		go func() {
+			defer wg.Done()
+			s.uc.removeEntityFromAvailableEntityScenarios(s.monitoredEntity)
+		}()
+		wg.Wait()
+
+		s.uc.removeEntityFromAvailableEntityScenarios(s.monitoredEntity)
+		assert.Equal(s.T(), 0, len(s.uc.RemoteEntitiesScenarios()))
+	}
 }
 
 func (s *UseCaseSuite) Test_RemoteEntitiesScenariosIsCopy() {

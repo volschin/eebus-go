@@ -4,11 +4,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enbility/eebus-go/features/internal"
-	shipmocks "github.com/enbility/ship-go/mocks"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/features/internal"
+	shipmocks "github.com/evcc-io/ship-go/mocks"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
@@ -141,7 +141,16 @@ func (s *DeviceConfigurationSuite) Test_CheckEventPayloadDataForFilter() {
 	exists = s.remoteSut.CheckEventPayloadDataForFilter(keyData, filter)
 	assert.True(s.T(), exists)
 
-	keyData.DeviceConfigurationKeyValueData[0].KeyId = util.Ptr(model.DeviceConfigurationKeyIdType(1))
+	keyData = &model.DeviceConfigurationKeyValueListDataType{
+		DeviceConfigurationKeyValueData: []model.DeviceConfigurationKeyValueDataType{
+			{
+				KeyId: util.Ptr(model.DeviceConfigurationKeyIdType(1)),
+				Value: &model.DeviceConfigurationKeyValueValueType{
+					Duration: model.NewDurationType(2 * time.Hour),
+				},
+			},
+		},
+	}
 
 	exists = s.localSut.CheckEventPayloadDataForFilter(keyData, filter)
 	assert.False(s.T(), exists)
@@ -314,6 +323,25 @@ func (s *DeviceConfigurationSuite) Test_GetValueForKey() {
 	assert.NotNil(s.T(), err)
 	assert.Nil(s.T(), value)
 	value, err = s.remoteSut.GetKeyValueDataForFilter(filter)
+	assert.NotNil(s.T(), err)
+	assert.Nil(s.T(), value)
+}
+
+func (s *DeviceConfigurationSuite) Test_GetValueForKey_DescriptionWithoutKeyId() {
+	keyName := model.DeviceConfigurationKeyNameTypeFailsafeConsumptionActivePowerLimit
+	descData := &model.DeviceConfigurationKeyValueDescriptionListDataType{
+		DeviceConfigurationKeyValueDescriptionData: []model.DeviceConfigurationKeyValueDescriptionDataType{
+			{
+				KeyName:   util.Ptr(keyName),
+				ValueType: util.Ptr(model.DeviceConfigurationKeyValueTypeTypeScaledNumber),
+			},
+		},
+	}
+	_, fErr := s.remoteFeature.UpdateData(true, model.FunctionTypeDeviceConfigurationKeyValueDescriptionListData, descData, nil, nil)
+	assert.Nil(s.T(), fErr)
+	s.addData()
+
+	value, err := s.remoteSut.GetKeyValueDataForFilter(model.DeviceConfigurationKeyValueDescriptionDataType{KeyName: &keyName})
 	assert.NotNil(s.T(), err)
 	assert.Nil(s.T(), value)
 }

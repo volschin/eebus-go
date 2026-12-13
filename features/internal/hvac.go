@@ -1,10 +1,10 @@
 package internal
 
 import (
-	"github.com/enbility/eebus-go/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 type HvacCommon struct {
@@ -25,6 +25,8 @@ func NewRemoteHvac(featureRemote spineapi.FeatureRemoteInterface) *HvacCommon {
 		featureRemote: featureRemote,
 	}
 }
+
+var _ api.HvacCommonInterface = (*HvacCommon)(nil)
 
 // GetHvacSystemFunctionDescriptionsForFilter returns the system function descriptions for a given filter
 func (h *HvacCommon) GetHvacSystemFunctionDescriptionsForFilter(

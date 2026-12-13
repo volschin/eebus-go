@@ -4,16 +4,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/server"
-	"github.com/enbility/eebus-go/mocks"
-	"github.com/enbility/eebus-go/service"
-	shipapi "github.com/enbility/ship-go/api"
-	"github.com/enbility/ship-go/cert"
-	spineapi "github.com/enbility/spine-go/api"
-	spinemocks "github.com/enbility/spine-go/mocks"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/server"
+	"github.com/evcc-io/eebus-go/mocks"
+	"github.com/evcc-io/eebus-go/service"
+	shipapi "github.com/evcc-io/ship-go/api"
+	"github.com/evcc-io/ship-go/cert"
+	spineapi "github.com/evcc-io/spine-go/api"
+	spinemocks "github.com/evcc-io/spine-go/mocks"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/suite"
@@ -149,6 +149,15 @@ func (s *ElectricalConnectionSuite) Test_GetOrAddIdForDescription() {
 	assert.Equal(s.T(), model.ElectricalConnectionIdType(2), *eConnectionId2)
 
 	eConnectionId, err = s.sut.GetOrAddIdForDescription(desc1)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), model.ElectricalConnectionIdType(1), *eConnectionId)
+
+	// an equal description built from new pointers must match as well
+	desc1Copy := model.ElectricalConnectionDescriptionDataType{
+		PowerSupplyType: util.Ptr(model.ElectricalConnectionVoltageTypeTypeDc),
+		ScopeType:       util.Ptr(model.ScopeTypeTypeACPowerTotal),
+	}
+	eConnectionId, err = s.sut.GetOrAddIdForDescription(desc1Copy)
 	assert.Nil(s.T(), err)
 	assert.Equal(s.T(), model.ElectricalConnectionIdType(1), *eConnectionId)
 }

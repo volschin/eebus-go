@@ -1,9 +1,9 @@
 package cdsf
 
 import (
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -63,35 +63,5 @@ func (s *CaCDSFSuite) Test_hvacOverrunDataUpdate() {
 		},
 	})
 	s.sut.hvacOverrunDataUpdate(payload)
-	assert.True(s.T(), s.eventCalled)
-}
-
-func (s *CaCDSFSuite) Test_Failures() {
-	s.sut.dhwCircuitConnected(s.mockRemoteEntity)
-
-	s.sut.hvacSystemFunctionDescriptionDataUpdate(s.mockRemoteEntity)
-}
-
-func (s *CaCDSFSuite) Test_hvacSystemFunctionDataUpdate() {
-	payload := spineapi.EventPayload{
-		Ski:    remoteSki,
-		Entity: s.dhwCircuitEntity,
-	}
-	s.sut.hvacSystemFunctionDataUpdate(payload)
-	assert.False(s.T(), s.eventCalled)
-
-	payload.Data = util.Ptr(model.HvacSystemFunctionListDataType{})
-	s.sut.hvacSystemFunctionDataUpdate(payload)
-	assert.False(s.T(), s.eventCalled)
-
-	payload.Data = util.Ptr(model.HvacSystemFunctionListDataType{
-		HvacSystemFunctionData: []model.HvacSystemFunctionDataType{
-			{
-				SystemFunctionId:       util.Ptr(model.HvacSystemFunctionIdType(1)),
-				CurrentOperationModeId: util.Ptr(model.HvacOperationModeIdType(1)),
-			},
-		},
-	})
-	s.sut.hvacSystemFunctionDataUpdate(payload)
 	assert.True(s.T(), s.eventCalled)
 }

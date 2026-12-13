@@ -1,9 +1,9 @@
 package internal
 
 import (
-	"github.com/enbility/eebus-go/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 type IncentiveTableCommon struct {
@@ -37,6 +37,10 @@ func (i *IncentiveTableCommon) GetDescriptionsForFilter(
 
 	var result []model.IncentiveTableDescriptionType
 	for _, item := range data.IncentiveTableDescription {
+		if item.TariffDescription == nil {
+			continue
+		}
+
 		match := searchFilterInItem[model.TariffDescriptionDataType](*item.TariffDescription, filter)
 
 		if match {

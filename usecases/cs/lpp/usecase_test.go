@@ -1,171 +1,55 @@
 package lpp
 
 import (
+	"testing"
 	"time"
 
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/mocks"
+	"github.com/evcc-io/eebus-go/service"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	shipapi "github.com/evcc-io/ship-go/api"
+	"github.com/evcc-io/ship-go/cert"
+	"github.com/evcc-io/spine-go/model"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 )
 
-func (s *CsLPPSuite) Test_loadControlServerAndLimitId() {
-	lc, _, err := s.sut.loadControlServerAndLimitId()
-	assert.NotNil(s.T(), lc)
-	assert.Nil(s.T(), err)
+// the use case logic is tested in internal/powerlimit, this covers the delegation
+func TestLPP(t *testing.T) {
+	cert, _ := cert.CreateCertificate("test", "test", "DE", "test")
+	configuration, _ := api.NewConfiguration(
+		"test", "test", "test", "test",
+		[]shipapi.DeviceCategoryType{shipapi.DeviceCategoryTypeEnergyManagementSystem},
+		model.DeviceTypeTypeEnergyManagementSystem,
+		[]model.EntityTypeType{model.EntityTypeTypeCEM},
+		9999, cert, time.Second*4, nil, nil)
 
-	f := s.sut.LocalEntity.FeatureOfTypeAndRole(model.FeatureTypeTypeLoadControl, model.RoleTypeServer)
-	f.UpdateData(model.FunctionTypeLoadControlLimitDescriptionListData, &model.LoadControlLimitDescriptionListDataType{}, nil, nil)
-	lc, _, err = s.sut.loadControlServerAndLimitId()
-	assert.NotNil(s.T(), lc)
-	assert.NotNil(s.T(), err)
+	serviceHandler := mocks.NewServiceReaderInterface(t)
+	serviceHandler.EXPECT().ServicePairingDetailUpdate(mock.Anything, mock.Anything).Return().Maybe()
 
-	s.sut.LocalEntity = nil
-	lc, _, err = s.sut.loadControlServerAndLimitId()
-	assert.Nil(s.T(), lc)
-	assert.NotNil(s.T(), err)
-}
+	s := service.NewService(configuration, serviceHandler)
+	assert.Nil(t, s.Setup())
 
-func (s *CsLPPSuite) Test_loadControlWriteCB() {
-	msg := &spineapi.Message{}
+	sut := NewLPP(s.LocalDevice().EntityForType(model.EntityTypeTypeCEM), nil)
+	assert.Nil(t, sut.AddFeatures())
 
-	s.sut.loadControlWriteCB(msg)
+	limit := ucapi.LoadLimit{Value: 1000, IsChangeable: true, IsActive: true}
+	assert.Nil(t, sut.SetProductionLimit(limit))
+	value, err := sut.ProductionLimit()
+	assert.Nil(t, err)
+	assert.Equal(t, limit, value)
+	assert.Empty(t, sut.PendingProductionLimits())
+	sut.ApproveOrDenyProductionLimit(0, true, "")
 
-	msg = &spineapi.Message{
-		RequestHeader: &model.HeaderType{
-			MsgCounter: util.Ptr(model.MsgCounterType(500)),
-		},
-		Cmd: model.CmdType{
-			LoadControlLimitListData: &model.LoadControlLimitListDataType{},
-		},
-		DeviceRemote: s.remoteDevice,
-		EntityRemote: s.monitoredEntity,
-	}
+	assert.Nil(t, sut.SetFailsafeProductionActivePowerLimit(500, true))
+	failsafe, changeable, err := sut.FailsafeProductionActivePowerLimit()
+	assert.Nil(t, err)
+	assert.Equal(t, 500.0, failsafe)
+	assert.True(t, changeable)
 
-	s.sut.loadControlWriteCB(msg)
-
-	msg.Cmd = model.CmdType{
-		LoadControlLimitListData: &model.LoadControlLimitListDataType{
-			LoadControlLimitData: []model.LoadControlLimitDataType{},
-		},
-	}
-
-	s.sut.loadControlWriteCB(msg)
-
-	msg.Cmd = model.CmdType{
-		LoadControlLimitListData: &model.LoadControlLimitListDataType{
-			LoadControlLimitData: []model.LoadControlLimitDataType{
-				{},
-			},
-		},
-	}
-
-	s.sut.loadControlWriteCB(msg)
-
-	msg.Cmd = model.CmdType{
-		LoadControlLimitListData: &model.LoadControlLimitListDataType{
-			LoadControlLimitData: []model.LoadControlLimitDataType{
-				{
-					LimitId:       util.Ptr(model.LoadControlLimitIdType(0)),
-					IsLimitActive: util.Ptr(true),
-					Value:         model.NewScaledNumberType(1000),
-					TimePeriod:    model.NewTimePeriodTypeWithRelativeEndTime(time.Minute * 2),
-				},
-			},
-		},
-	}
-
-	s.sut.loadControlWriteCB(msg)
-}
-
-func (s *CsLPPSuite) Test_deviceConfigurationWriteCB() {
-	// Header missing
-	msg := &spineapi.Message{}
-	s.sut.deviceConfigurationWriteCB(msg)
-	assert.False(s.T(), s.eventCalled)
-
-	// MsgCounter missing
-	msg = &spineapi.Message{RequestHeader: &model.HeaderType{}}
-	s.sut.deviceConfigurationWriteCB(msg)
-	assert.False(s.T(), s.eventCalled)
-
-	// Message is invalid (DeviceConfigurationKeyValueData missing)
-	msg = &spineapi.Message{
-		RequestHeader: &model.HeaderType{
-			MsgCounter: util.Ptr(model.MsgCounterType(600)),
-		},
-		Cmd: model.CmdType{
-			DeviceConfigurationKeyValueListData: &model.DeviceConfigurationKeyValueListDataType{},
-		},
-		DeviceRemote: s.remoteDevice,
-		EntityRemote: s.monitoredEntity,
-	}
-	s.sut.deviceConfigurationWriteCB(msg)
-	assert.False(s.T(), s.eventCalled)
-
-	// Unrelated KeyId
-	msg = &spineapi.Message{
-		RequestHeader: &model.HeaderType{
-			MsgCounter: util.Ptr(model.MsgCounterType(603)),
-		},
-		Cmd: model.CmdType{
-			DeviceConfigurationKeyValueListData: &model.DeviceConfigurationKeyValueListDataType{
-				DeviceConfigurationKeyValueData: []model.DeviceConfigurationKeyValueDataType{
-					{
-						KeyId: util.Ptr(model.DeviceConfigurationKeyIdType(2)),
-					},
-				},
-			},
-		},
-		DeviceRemote: s.remoteDevice,
-		EntityRemote: s.monitoredEntity,
-	}
-	s.sut.deviceConfigurationWriteCB(msg)
-	assert.False(s.T(), s.eventCalled)
-
-	// Failsafe production active power limit write -> approval required.
-	msg = &spineapi.Message{
-		RequestHeader: &model.HeaderType{
-			MsgCounter: util.Ptr(model.MsgCounterType(603)),
-		},
-		Cmd: model.CmdType{
-			DeviceConfigurationKeyValueListData: &model.DeviceConfigurationKeyValueListDataType{
-				DeviceConfigurationKeyValueData: []model.DeviceConfigurationKeyValueDataType{
-					{
-						KeyId: util.Ptr(model.DeviceConfigurationKeyIdType(0)),
-					},
-				},
-			},
-		},
-		DeviceRemote: s.remoteDevice,
-		EntityRemote: s.monitoredEntity,
-	}
-	s.sut.deviceConfigurationWriteCB(msg)
-	assert.True(s.T(), s.eventCalled)
-	s.eventCalled = false
-
-	// Failsafe duration minimum write -> approval required.
-	msg = &spineapi.Message{
-		RequestHeader: &model.HeaderType{
-			MsgCounter: util.Ptr(model.MsgCounterType(604)),
-		},
-		Cmd: model.CmdType{
-			DeviceConfigurationKeyValueListData: &model.DeviceConfigurationKeyValueListDataType{
-				DeviceConfigurationKeyValueData: []model.DeviceConfigurationKeyValueDataType{
-					{
-						KeyId: util.Ptr(model.DeviceConfigurationKeyIdType(1)),
-					},
-				},
-			},
-		},
-		DeviceRemote: s.remoteDevice,
-		EntityRemote: s.monitoredEntity,
-	}
-	s.sut.deviceConfigurationWriteCB(msg)
-	assert.True(s.T(), s.eventCalled)
-	s.eventCalled = false
-}
-
-func (s *CsLPPSuite) Test_UpdateUseCaseAvailability() {
-	s.sut.UpdateUseCaseAvailability(true)
+	assert.Nil(t, sut.SetProductionNominalMax(10))
+	nominalMax, err := sut.ProductionNominalMax()
+	assert.Nil(t, err)
+	assert.Equal(t, 10.0, nominalMax)
 }

@@ -1,9 +1,9 @@
 package client
 
 import (
-	internal "github.com/enbility/eebus-go/features/internal"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	internal "github.com/evcc-io/eebus-go/features/internal"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 type Identification struct {

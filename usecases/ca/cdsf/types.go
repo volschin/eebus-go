@@ -1,6 +1,6 @@
 package cdsf
 
-import "github.com/enbility/eebus-go/api"
+import "github.com/evcc-io/eebus-go/api"
 
 const (
 	// Update of the list of remote entities supporting the Use Case
@@ -8,7 +8,7 @@ const (
 	// Use `RemoteEntities` to get the current data
 	UseCaseSupportUpdate api.EventType = "ca-cdsf-UseCaseSupportUpdate"
 
-	// Room DHW operation mode data updated
+	// DHW operation mode data updated
 	//
 	// Use `CurrentOperationMode` to get the current data
 	//

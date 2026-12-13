@@ -3,12 +3,12 @@ package cevc
 import (
 	"time"
 
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/client"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/client"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 // returns the current charging strategy
@@ -94,7 +94,7 @@ func (e *CEVC) EnergyDemand(entity spineapi.EntityRemoteInterface) (ucapi.Demand
 	}
 
 	// we need at least a time series slot
-	if data[0].TimeSeriesSlot == nil {
+	if len(data[0].TimeSeriesSlot) == 0 {
 		return demand, api.ErrDataNotAvailable
 	}
 

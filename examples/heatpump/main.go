@@ -14,15 +14,15 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/enbility/eebus-go/api"
-	features "github.com/enbility/eebus-go/features/client"
-	"github.com/enbility/eebus-go/service"
-	shipapi "github.com/enbility/ship-go/api"
-	"github.com/enbility/ship-go/cert"
-	"github.com/enbility/ship-go/logging"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/spine"
+	"github.com/evcc-io/eebus-go/api"
+	features "github.com/evcc-io/eebus-go/features/client"
+	"github.com/evcc-io/eebus-go/service"
+	shipapi "github.com/evcc-io/ship-go/api"
+	"github.com/evcc-io/ship-go/cert"
+	"github.com/evcc-io/ship-go/logging"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/spine"
 )
 
 type configuration struct {
@@ -115,7 +115,10 @@ func (h *heatpump) run() {
 	}
 
 	h.AddFeatures()
-	h.myService.LocalDevice().Events().Subscribe(h)
+	if err := h.myService.LocalDevice().Events().Subscribe(h); err != nil {
+		fmt.Println(err)
+		return
+	}
 
 	if len(config.remoteSKI) == 0 && pairingConfig == nil {
 		os.Exit(0)

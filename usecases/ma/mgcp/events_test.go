@@ -1,9 +1,10 @@
 package mgcp
 
 import (
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/usecases/ma/internal/measurement"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -47,7 +48,7 @@ func (s *GcpMGCPSuite) Test_Failures() {
 
 	s.sut.gridConfigurationDescriptionDataUpdate(s.mockRemoteEntity)
 
-	s.sut.gridMeasurementDescriptionDataUpdate(s.mockRemoteEntity)
+	measurement.DescriptionDataUpdate(s.sut.LocalEntity, s.mockRemoteEntity)
 }
 
 func (s *GcpMGCPSuite) Test_gridConfigurationDataUpdate() {

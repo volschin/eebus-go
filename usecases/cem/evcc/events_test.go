@@ -1,9 +1,10 @@
 package evcc
 
 import (
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -43,8 +44,7 @@ func (s *CemEVCCSuite) Test_Events() {
 	payload.Data = util.Ptr(model.DeviceConfigurationKeyValueListDataType{})
 	s.sut.HandleEvent(payload)
 
-	var value model.DeviceDiagnosisOperatingStateType
-	payload.Data = &value
+	payload.Data = util.Ptr(model.DeviceDiagnosisStateDataType{})
 	s.sut.HandleEvent(payload)
 
 	payload.Data = util.Ptr(model.DeviceClassificationManufacturerDataType{})
@@ -164,8 +164,11 @@ func (s *CemEVCCSuite) Test_evOperatingStateDataUpdate() {
 	_, fErr := rFeature.UpdateData(true, model.FunctionTypeDeviceDiagnosisStateData, data, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	s.sut.evOperatingStateDataUpdate(payload)
-	assert.True(s.T(), s.eventCalled)
+	payload.EventType = spineapi.EventTypeDataChange
+	payload.ChangeType = spineapi.ElementChangeUpdate
+	payload.Data = data
+	s.sut.HandleEvent(payload)
+	assert.Equal(s.T(), []api.EventType{DataUpdateChargeState, DataUpdateIsInSleepMode}, s.events)
 }
 
 func (s *CemEVCCSuite) Test_evIdentificationDataUpdate() {

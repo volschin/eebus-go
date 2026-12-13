@@ -2,11 +2,11 @@ package vapd
 
 import (
 	"errors"
-	"github.com/enbility/eebus-go/api"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/eebus-go/usecases/usecase"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/api"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/eebus-go/usecases/usecase"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 type VAPD struct {
@@ -56,7 +56,7 @@ func NewVAPD(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventC
 		localEntity,
 		model.UseCaseActorTypeCEM,
 		model.UseCaseNameTypeVisualizationOfAggregatedPhotovoltaicData,
-		"1.0.1",
+		"1.0.0",
 		"RC1",
 		useCaseScenarios,
 		eventCB,

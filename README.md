@@ -1,22 +1,43 @@
 # eebus-go
 
-[![Build Status](https://github.com/enbility/eebus-go/actions/workflows/default.yml/badge.svg?branch=dev)](https://github.com/enbility/eebus-go/actions/workflows/default.yml/badge.svg?branch=dev)
-[![GoDoc](https://img.shields.io/badge/godoc-reference-5272B4)](https://godoc.org/github.com/enbility/eebus-go)
-[![Coverage Status](https://coveralls.io/repos/github/enbility/eebus-go/badge.svg?branch=dev)](https://coveralls.io/github/enbility/eebus-go?branch=dev)
-[![Go report](https://goreportcard.com/badge/github.com/enbility/eebus-go)](https://goreportcard.com/report/github.com/enbility/eebus-go)
-[![CodeFactor](https://www.codefactor.io/repository/github/enbility/eebus-go/badge)](https://www.codefactor.io/repository/github/enbility/eebus-go)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/enbility/eebus-go)
+[![Go Reference](https://pkg.go.dev/badge/github.com/evcc-io/eebus-go.svg)](https://pkg.go.dev/github.com/evcc-io/eebus-go)
 
-This library provides a foundation for implementing [EEBUS](https://eebus.org) use cases in [go](https://golang.org). It uses the SHIP implementation [ship-go](https://github.com/enbility/ship-go) and the SPINE implementation [spine-go](https://github.com/enbility/spine-go). Both repositories started as part of this repository, before they were moved into their own separate repositories and go packages.
+> [!NOTE]
+> This is the [evcc-io](https://github.com/evcc-io) fork of [enbility/eebus-go](https://github.com/enbility/eebus-go). It is meant as a permanent replacement for the enbility library and is maintained by evcc-io for quicker development, bug fixes and more features. Use `go get github.com/evcc-io/eebus-go` to add it to your project.
+>
+> Many thanks to [enbility](https://github.com/enbility) for creating the original library.
 
-Basic understanding of the EEBUS concepts SHIP and SPINE to use this library is required. Please check the corresponding specifications on the [EEBUS downloads website](https://www.eebus.org/media-downloads/).
+## Changes compared to enbility/eebus-go
+
+### Additional use cases
+
+HVAC use cases for the configuration or monitoring appliance, e.g. a CEM, which reads and controls DHW circuits, rooms and outdoor temperature sensors of heat pumps and other HVAC devices:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| Configuration of DHW System Function (CDSF) | `usecases/ca/cdsf` | DHW Circuit | read the operation modes and the current mode, write the operation mode, start and stop a one-time DHW charge |
+| Configuration of Room Heating System Function (CRHSF) | `usecases/ca/crhsf` | HVAC Room | read the operation modes and the current mode, write the operation mode |
+| Configuration of Room Cooling System Function (CRCSF) | `usecases/ca/crcsf` | HVAC Room | read the operation modes and the current mode, write the operation mode |
+| Configuration of Room Heating Temperature (CRHT) | `usecases/ca/crht` | HVAC Room | read the temperature setpoints and their constraints, write a setpoint |
+| Configuration of Room Cooling Temperature (CRCT) | `usecases/ca/crct` | HVAC Room | read the temperature setpoints and their constraints, write a setpoint |
+| Monitoring of DHW System Function (MDSF) | `usecases/ma/mdsf` | DHW Circuit | read the operation modes, the current mode and the overrun status |
+| Monitoring of Room Heating System Function (MRHSF) | `usecases/ma/mrhsf` | HVAC Room | read the operation modes and the current mode |
+| Monitoring of Room Cooling System Function (MRCSF) | `usecases/ma/mrcsf` | HVAC Room | read the operation modes and the current mode |
+| Monitoring of Room Temperature (MRT) | `usecases/ma/mrt` | HVAC Room | read the room temperature |
+| Monitoring of Outdoor Temperature (MOT) | `usecases/ma/mot` | Outdoor Temperature Sensor | read the outdoor temperature |
+
+Writes follow the specification: an operation mode is only written when the remote device marks it changeable. `features/client` adds the `Hvac` and `Setpoint` client features used by these use cases.
 
 ## Introduction
 
+This library provides a foundation for implementing [EEBUS](https://eebus.org) use cases in [go](https://golang.org). It uses the SHIP implementation [ship-go](https://github.com/evcc-io/ship-go) and the SPINE implementation [spine-go](https://github.com/evcc-io/spine-go).
+
+Basic understanding of the EEBUS concepts SHIP and SPINE to use this library is required. Please check the corresponding specifications on the [EEBUS downloads website](https://www.eebus.org/media-downloads/).
+
 The supported functionality contains:
 
-- Support for SHIP 1.0.1 via [ship-go](https://github.com/enbility/ship-go)
-- Support for SPINE 1.3.0 via [spine-go](https://github.com/enbility/spine-go)
+- Support for SHIP 1.0.1 via [ship-go](https://github.com/evcc-io/ship-go)
+- Support for SPINE 1.3.0 via [spine-go](https://github.com/evcc-io/spine-go)
 - Certificate handling
 - mDNS Support, incl. avahi support
 - Connection (websocket) handling, including reconnection and double connections
@@ -135,7 +156,7 @@ This approach has been tested with:
 
 ### Verbose logging
 
-Use `SetLogger` on `Service` to set the logger which needs to conform to the `logging.Logging` interface of [ship-go](https://github.com/enbility/ship-go).
+Use `SetLogger` on `Service` to set the logger which needs to conform to the `logging.Logging` interface of [ship-go](https://github.com/evcc-io/ship-go).
 
 Example:
 

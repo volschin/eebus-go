@@ -3,12 +3,12 @@ package internal
 import (
 	"slices"
 
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/features/client"
-	"github.com/enbility/eebus-go/features/server"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/features/client"
+	"github.com/evcc-io/eebus-go/features/server"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 // According to the LPC Installation Guide, this value is relatively high to make sure it doesn't conflict with other IDs on this entity
@@ -72,7 +72,7 @@ func MeasurementPhaseSpecificDataForFilter(
 
 			// if energy direction is not consume
 			if desc.PositiveEnergyDirection == nil || *desc.PositiveEnergyDirection != energyDirection {
-				return nil, err
+				return nil, api.ErrDataNotAvailable
 			}
 		}
 

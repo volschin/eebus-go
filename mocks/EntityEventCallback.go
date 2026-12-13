@@ -3,8 +3,8 @@
 package mocks
 
 import (
-	eebus_goapi "github.com/enbility/eebus-go/api"
-	api "github.com/enbility/spine-go/api"
+	eebus_goapi "github.com/evcc-io/eebus-go/api"
+	api "github.com/evcc-io/spine-go/api"
 
 	mock "github.com/stretchr/testify/mock"
 )

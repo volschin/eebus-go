@@ -1,8 +1,8 @@
 package internal
 
 import (
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/mocks"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/mocks"
 	"github.com/stretchr/testify/assert"
 )
 

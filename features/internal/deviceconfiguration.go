@@ -1,9 +1,9 @@
 package internal
 
 import (
-	"github.com/enbility/eebus-go/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 type DeviceConfigurationCommon struct {
@@ -114,6 +114,9 @@ func (d *DeviceConfigurationCommon) GetKeyValueDataForFilter(filter model.Device
 	}
 
 	description := descriptions[0]
+	if description.KeyId == nil {
+		return nil, api.ErrDataNotAvailable
+	}
 
 	data, err := featureDataCopyOfType[model.DeviceConfigurationKeyValueListDataType](d.featureLocal, d.featureRemote, function)
 	if err != nil || data == nil || data.DeviceConfigurationKeyValueData == nil {

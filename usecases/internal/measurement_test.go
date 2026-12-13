@@ -3,10 +3,11 @@ package internal
 import (
 	"testing"
 
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/spine"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/api"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/spine"
+	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -247,6 +248,24 @@ func (s *InternalSuite) Test_MeasurementPhaseSpecificDataForFilter() {
 	)
 	assert.Nil(s.T(), err)
 	assert.Equal(s.T(), map[model.ElectricalConnectionPhaseNameType]float64{"a": 10, "b": 10, "c": 10}, data)
+
+	elDescData.ElectricalConnectionDescriptionData[0].PositiveEnergyDirection = util.Ptr(model.EnergyDirectionTypeProduce)
+	_, fErr = rElFeature.UpdateData(true, model.FunctionTypeElectricalConnectionDescriptionListData, elDescData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	data, err = MeasurementPhaseSpecificDataForFilter(
+		s.localEntity,
+		s.monitoredEntity,
+		filter,
+		energyDirection,
+		ucapi.PhaseNameMapping,
+	)
+	assert.Equal(s.T(), api.ErrDataNotAvailable, err)
+	assert.Nil(s.T(), data)
+
+	elDescData.ElectricalConnectionDescriptionData[0].PositiveEnergyDirection = util.Ptr(model.EnergyDirectionTypeConsume)
+	_, fErr = rElFeature.UpdateData(true, model.FunctionTypeElectricalConnectionDescriptionListData, elDescData, nil, nil)
+	assert.Nil(s.T(), fErr)
 
 	measData = &model.MeasurementListDataType{
 		MeasurementData: []model.MeasurementDataType{
@@ -521,7 +540,6 @@ func (s *InternalSuite) Test_MeasurementSinglePhaseSpecificDataForFilter() {
 	assert.Equal(s.T(), map[model.ElectricalConnectionPhaseNameType]float64{
 		model.ElectricalConnectionPhaseNameTypeNone: 10,
 	}, data)
-
 }
 
 func (s *InternalSuite) Test_MeasurementTotalPhaseSpecificDataForFilter() {
@@ -600,5 +618,4 @@ func (s *InternalSuite) Test_MeasurementTotalPhaseSpecificDataForFilter() {
 	)
 	assert.Nil(s.T(), err)
 	assert.Equal(s.T(), map[model.ElectricalConnectionPhaseNameType]float64{"abc": 10}, data)
-
 }

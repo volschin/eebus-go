@@ -1,12 +1,12 @@
 package vabd
 
 import (
-	"github.com/enbility/eebus-go/features/client"
-	"github.com/enbility/eebus-go/usecases/internal"
-	"github.com/enbility/ship-go/logging"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
-	"github.com/enbility/spine-go/util"
+	"github.com/evcc-io/eebus-go/features/client"
+	"github.com/evcc-io/eebus-go/usecases/cem/internal/inverter"
+	"github.com/evcc-io/eebus-go/usecases/internal"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
+	"github.com/evcc-io/spine-go/util"
 )
 
 // handle SPINE events
@@ -18,7 +18,7 @@ func (e *VABD) HandleEvent(payload spineapi.EventPayload) {
 	}
 
 	if internal.IsEntityAdded(payload) {
-		e.inverterConnected(payload.Entity)
+		inverter.Connected(e.LocalEntity, payload.Entity)
 		return
 	}
 
@@ -29,57 +29,10 @@ func (e *VABD) HandleEvent(payload spineapi.EventPayload) {
 
 	switch payload.Data.(type) {
 	case *model.MeasurementDescriptionListDataType:
-		e.inverterMeasurementDescriptionDataUpdate(payload.Entity)
+		inverter.MeasurementDescriptionDataUpdate(e.LocalEntity, payload.Entity)
 
 	case *model.MeasurementListDataType:
 		e.inverterMeasurementDataUpdate(payload)
-	}
-}
-
-// process required steps when a grid device is connected
-func (e *VABD) inverterConnected(entity spineapi.EntityRemoteInterface) {
-	if electricalConnection, err := client.NewElectricalConnection(e.LocalEntity, entity); err == nil {
-		if !electricalConnection.HasSubscription() {
-			if _, err := electricalConnection.Subscribe(); err != nil {
-				logging.Log().Error(err)
-			}
-		}
-
-		// get electrical connection parameter
-		if _, err := electricalConnection.RequestDescriptions(nil, nil); err != nil {
-			logging.Log().Error(err)
-		}
-
-		if _, err := electricalConnection.RequestParameterDescriptions(nil, nil); err != nil {
-			logging.Log().Error(err)
-		}
-	}
-
-	if measurement, err := client.NewMeasurement(e.LocalEntity, entity); err == nil {
-		if !measurement.HasSubscription() {
-			if _, err := measurement.Subscribe(); err != nil {
-				logging.Log().Error(err)
-			}
-		}
-
-		// get measurement parameters
-		if _, err := measurement.RequestDescriptions(nil, nil); err != nil {
-			logging.Log().Error(err)
-		}
-
-		if _, err := measurement.RequestConstraints(nil, nil); err != nil {
-			logging.Log().Error(err)
-		}
-	}
-}
-
-// the measurement descriptiondata of an SMGW was updated
-func (e *VABD) inverterMeasurementDescriptionDataUpdate(entity spineapi.EntityRemoteInterface) {
-	if measurement, err := client.NewMeasurement(e.LocalEntity, entity); err == nil {
-		// measurement descriptions received, now get the data
-		if _, err := measurement.RequestData(nil, nil); err != nil {
-			logging.Log().Error("Error getting measurement list values:", err)
-		}
 	}
 }
 
