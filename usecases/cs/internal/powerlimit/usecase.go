@@ -184,6 +184,14 @@ func (e *PowerLimit) loadControlWriteCB(msg *spineapi.Message) {
 			continue
 		}
 
+		// LPC TS and LPP TS 2.8.1: consumption limit >= 0, production limit <= 0
+		if item.Value != nil && e.wrongSign(item.Value.GetValue()) {
+			e.pendingMux.Unlock()
+			logging.Log().Debugf("%s loadControlWriteCB: limit with wrong sign", e.cfg.Name)
+			go e.approveOrDenyLimit(msg, false, "limit has the wrong sign")
+			return
+		}
+
 		if _, ok := e.pendingLimits[*msg.RequestHeader.MsgCounter]; !ok {
 			e.pendingLimits[*msg.RequestHeader.MsgCounter] = msg
 			internal.ExpirePendingWrite(&e.pendingMux, e.pendingLimits, msg)
@@ -203,6 +211,14 @@ func (e *PowerLimit) loadControlWriteCB(msg *spineapi.Message) {
 
 	// approve, because this is no request for this usecase
 	go e.approveOrDenyLimit(msg, true, "")
+}
+
+// wrongSign reports whether a limit value breaks the passive sign convention of the use case
+func (e *PowerLimit) wrongSign(value float64) bool {
+	if e.cfg.Direction == model.EnergyDirectionTypeProduce {
+		return value > 0
+	}
+	return value < 0
 }
 
 func (e *PowerLimit) approveOrDenyDeviceConfiguration(msg *spineapi.Message, approve bool, reason string) {

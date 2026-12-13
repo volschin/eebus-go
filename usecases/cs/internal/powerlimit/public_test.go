@@ -84,13 +84,13 @@ func (s *PowerLimitSuite) Test_PendingLimits() {
 					{
 						LimitId:       util.Ptr(model.LoadControlLimitIdType(0)),
 						IsLimitActive: util.Ptr(true),
-						Value:         model.NewScaledNumberType(1000),
+						Value:         model.NewScaledNumberType(s.sign() * 1000),
 						TimePeriod:    model.NewTimePeriodTypeWithRelativeEndTime(time.Minute * 2),
 					},
 					{
 						LimitId:       util.Ptr(model.LoadControlLimitIdType(1)),
 						IsLimitActive: util.Ptr(true),
-						Value:         model.NewScaledNumberType(1000),
+						Value:         model.NewScaledNumberType(s.sign() * 1000),
 						TimePeriod:    model.NewTimePeriodTypeWithRelativeEndTime(time.Minute * 2),
 					},
 				},
