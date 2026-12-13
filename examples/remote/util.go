@@ -49,6 +49,11 @@ func transformReturnValues(values []reflect.Value) []interface{} {
 				transformedValues[j] = *r.Address()
 			}
 			result[i] = transformedValues
+		case reflect.TypeFor[error]():
+			// json.Marshal encodes an error as {}, return its message instead
+			if err, ok := e.Interface().(error); ok {
+				result[i] = err.Error()
+			}
 		default:
 			result[i] = e.Interface()
 		}
