@@ -95,7 +95,14 @@ func (s *SystemFunctionSuite) BeforeTest(suiteName, testName string) {
 	mockRemoteFeature.EXPECT().Operations().Return(nil).Maybe()
 
 	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeCEM)
-	s.sut = New(localEntity, s.Event, model.UseCaseNameTypeConfigurationOfRoomCoolingSystemFunction, s.systemFunction, "support", "operationmode", s.ext)
+	name := model.UseCaseNameTypeConfigurationOfRoomCoolingSystemFunction
+	switch s.systemFunction {
+	case model.HvacSystemFunctionTypeTypeHeating:
+		name = model.UseCaseNameTypeConfigurationOfRoomHeatingSystemFunction
+	case model.HvacSystemFunctionTypeTypeDhw:
+		name = model.UseCaseNameTypeConfigurationOfDhwSystemFunction
+	}
+	s.sut = New(localEntity, s.Event, name, s.systemFunction, "support", "operationmode", s.ext)
 	_ = s.sut.AddFeatures()
 	s.sut.AddUseCase()
 

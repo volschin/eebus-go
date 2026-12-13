@@ -3,11 +3,53 @@ package cdsf
 import (
 	"github.com/evcc-io/eebus-go/api"
 	"github.com/evcc-io/eebus-go/features/client"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
 	"github.com/evcc-io/eebus-go/usecases/ca/internal/systemfunction"
 	spineapi "github.com/evcc-io/spine-go/api"
 	"github.com/evcc-io/spine-go/model"
 	"github.com/evcc-io/spine-go/util"
 )
+
+// WriteCapabilities returns the currently usable CDSF writes for the DHW
+// circuit. Missing or ambiguous cached metadata fails closed so callers never
+// advertise a write that WriteOperationMode, StartOneTimeDhw or StopOneTimeDhw
+// would predictably reject.
+func (e *CDSF) WriteCapabilities(
+	entity spineapi.EntityRemoteInterface,
+) (ucapi.DHWSystemFunctionWriteCapabilities, error) {
+	if !e.IsCompatibleEntityType(entity) {
+		return ucapi.DHWSystemFunctionWriteCapabilities{}, api.ErrNoCompatibleEntity
+	}
+
+	hvac, err := client.NewHvac(e.LocalEntity, entity)
+	if err != nil {
+		return ucapi.DHWSystemFunctionWriteCapabilities{}, err
+	}
+
+	capabilities := ucapi.DHWSystemFunctionWriteCapabilities{}
+	if e.IsScenarioAvailableAtEntity(entity, 1) {
+		systemFunctionId, idErr := e.SystemFunctionId(entity)
+		systemFunction, dataErr := hvac.GetHvacSystemFunctionForId(systemFunctionId)
+		modes, modesErr := e.OperationModes(entity)
+		capabilities.OperationMode = idErr == nil && dataErr == nil && systemFunction != nil &&
+			modesErr == nil && len(modes) > 0 &&
+			hvac.IsHvacSystemFunctionListDataWritable() &&
+			(systemFunction.IsOperationModeIdChangeable == nil || *systemFunction.IsOperationModeIdChangeable)
+	}
+
+	startAvailable := e.IsScenarioAvailableAtEntity(entity, 2)
+	stopAvailable := e.IsScenarioAvailableAtEntity(entity, 3)
+	if startAvailable || stopAvailable {
+		overrunId, idErr := e.overrunId(entity)
+		overrun, dataErr := hvac.GetHvacOverrunForId(overrunId)
+		overrunWritable := idErr == nil && dataErr == nil && overrun != nil && hvac.IsHvacOverrunListDataWritable() &&
+			(overrun.IsOverrunStatusChangeable == nil || *overrun.IsOverrunStatusChangeable)
+		capabilities.StartOneTimeDhw = startAvailable && overrunWritable
+		capabilities.StopOneTimeDhw = stopAvailable && overrunWritable
+	}
+
+	return capabilities, nil
+}
 
 // Scenario 2
 
@@ -70,9 +112,12 @@ func (e *CDSF) writeOverrunStatus(
 	}
 
 	msgCounter, err := hvac.WriteHvacOverrunListData(writeData)
-	systemfunction.RegisterResultCallback(hvac, msgCounter, resultCB)
-
-	return msgCounter, err
+	if err != nil {
+		return msgCounter, err
+	}
+	return msgCounter, systemfunction.RegisterResultCallback(hvac, msgCounter, resultCB, func() {
+		_, _ = hvac.RequestHvacOverruns(nil, nil)
+	})
 }
 
 // return the id of the one-time DHW overrun affecting the DHW system function,

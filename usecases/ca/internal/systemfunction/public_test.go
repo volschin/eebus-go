@@ -33,11 +33,14 @@ func (s *SystemFunctionSuite) Test_WriteOperationMode_NotChangeable() {
 }
 
 func (s *SystemFunctionSuite) Test_WriteOperationMode_ChangeabilityOmitted() {
-	// an absent changeability flag forbids the write
 	s.addHvacData(nil)
 
 	_, err := s.sut.WriteOperationMode(s.remoteEntity, ucapi.HvacOperationModeTypeOn, nil)
-	assert.ErrorIs(s.T(), err, api.ErrNotSupported)
+	if s.systemFunction == model.HvacSystemFunctionTypeTypeCooling {
+		assert.ErrorIs(s.T(), err, api.ErrNotSupported)
+	} else {
+		assert.NoError(s.T(), err)
+	}
 }
 
 func (s *SystemFunctionSuite) Test_WriteOperationMode_UnrelatedMode() {

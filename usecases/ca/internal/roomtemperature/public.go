@@ -6,7 +6,6 @@ import (
 	"github.com/evcc-io/eebus-go/api"
 	"github.com/evcc-io/eebus-go/features/client"
 	ucapi "github.com/evcc-io/eebus-go/usecases/api"
-	"github.com/evcc-io/ship-go/logging"
 	spineapi "github.com/evcc-io/spine-go/api"
 	"github.com/evcc-io/spine-go/model"
 	"github.com/evcc-io/spine-go/util"
@@ -38,7 +37,7 @@ func (e *RoomTemperature) Setpoints(entity spineapi.EntityRemoteInterface) ([]uc
 			continue
 		}
 
-		unit, err := setpointUnit(sp, id)
+		unit, err := e.setpointUnit(sp, id)
 		if err != nil {
 			continue
 		}
@@ -94,7 +93,7 @@ func (e *RoomTemperature) SetpointConstraints(entity spineapi.EntityRemoteInterf
 			continue
 		}
 
-		unit, err := setpointUnit(sp, id)
+		unit, err := e.setpointUnit(sp, id)
 		if err != nil {
 			continue
 		}
@@ -191,7 +190,7 @@ func (e *RoomTemperature) writeSetpoint(
 		return nil, api.ErrNotSupported
 	}
 
-	unit, err := setpointUnit(sp, setpointId)
+	unit, err := e.setpointUnit(sp, setpointId)
 	if err != nil {
 		return nil, err
 	}
@@ -215,30 +214,42 @@ func (e *RoomTemperature) writeSetpoint(
 	}
 
 	msgCounter, err := sp.WriteSetpointListData(data)
-	registerResultCallback(sp, msgCounter, resultCB)
-
-	return msgCounter, err
+	if err != nil {
+		return msgCounter, err
+	}
+	return msgCounter, registerSetpointResultCallback(sp, msgCounter, resultCB)
 }
 
-// register a response callback that surfaces the device result of a write to
-// the caller, so a non-zero ResultData.ErrorNumber can be treated as a rejection
-func registerResultCallback(
-	sp *client.Setpoint,
+type setpointResultHandler interface {
+	AddResponseCallback(model.MsgCounterType, func(spineapi.ResponseMessage)) error
+	RequestSetpoints(
+		*model.SetpointListDataSelectorsType,
+		*model.SetpointDataElementsType,
+	) (*model.MsgCounterType, error)
+}
+
+// registerSetpointResultCallback refreshes the setpoint cache after an
+// accepted result and before forwarding that result to the caller.
+func registerSetpointResultCallback(
+	sp setpointResultHandler,
 	msgCounter *model.MsgCounterType,
 	resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType),
-) {
-	if resultCB == nil || msgCounter == nil {
-		return
+) error {
+	if sp == nil || msgCounter == nil {
+		return api.ErrDataInvalid
 	}
 
 	cb := func(msg spineapi.ResponseMessage) {
 		if response, ok := msg.Data.(*model.ResultDataType); ok {
-			resultCB(*response, *msgCounter)
+			if response.ErrorNumber == nil || *response.ErrorNumber == model.ErrorNumberTypeNoError {
+				_, _ = sp.RequestSetpoints(nil, nil)
+			}
+			if resultCB != nil {
+				resultCB(*response, *msgCounter)
+			}
 		}
 	}
-	if err := sp.AddResponseCallback(*msgCounter, cb); err != nil {
-		logging.Log().Debugf("failed to add response callback for msgCounter %v: %v", *msgCounter, err)
-	}
+	return sp.AddResponseCallback(*msgCounter, cb)
 }
 
 // return the ids of the setpoints related to the system function
@@ -363,12 +374,19 @@ func (e *RoomTemperature) setpointRelations(
 }
 
 // return the announced unit of a setpoint, one of degC, degF or K
-func setpointUnit(sp *client.Setpoint, id model.SetpointIdType) (model.UnitOfMeasurementType, error) {
+func (e *RoomTemperature) setpointUnit(sp *client.Setpoint, id model.SetpointIdType) (model.UnitOfMeasurementType, error) {
 	desc, err := sp.GetSetpointDescriptionForId(id)
-	if err != nil || desc.Unit == nil {
+	if err != nil || desc == nil {
 		return "", api.ErrDataNotAvailable
 	}
 
+	// Some heating gateways omit the unit on room-air setpoints.
+	if desc.Unit == nil {
+		if e.systemFunction == model.HvacSystemFunctionTypeTypeHeating && desc.ScopeType != nil && *desc.ScopeType == model.ScopeTypeTypeRoomAirTemperature {
+			return model.UnitOfMeasurementTypedegC, nil
+		}
+		return "", api.ErrDataNotAvailable
+	}
 	switch *desc.Unit {
 	case model.UnitOfMeasurementTypedegC, model.UnitOfMeasurementTypedegF, model.UnitOfMeasurementTypeK:
 		return *desc.Unit, nil

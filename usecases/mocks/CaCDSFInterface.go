@@ -142,7 +142,7 @@ type CaCDSFInterface_AvailableScenariosForEntity_Call struct {
 
 // AvailableScenariosForEntity is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCDSFInterface_Expecter) AvailableScenariosForEntity(entity interface{}) *CaCDSFInterface_AvailableScenariosForEntity_Call {
+func (_e *CaCDSFInterface_Expecter) AvailableScenariosForEntity(entity any) *CaCDSFInterface_AvailableScenariosForEntity_Call {
 	return &CaCDSFInterface_AvailableScenariosForEntity_Call{Call: _e.mock.On("AvailableScenariosForEntity", entity)}
 }
 
@@ -202,7 +202,7 @@ type CaCDSFInterface_CurrentOperationMode_Call struct {
 
 // CurrentOperationMode is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCDSFInterface_Expecter) CurrentOperationMode(entity interface{}) *CaCDSFInterface_CurrentOperationMode_Call {
+func (_e *CaCDSFInterface_Expecter) CurrentOperationMode(entity any) *CaCDSFInterface_CurrentOperationMode_Call {
 	return &CaCDSFInterface_CurrentOperationMode_Call{Call: _e.mock.On("CurrentOperationMode", entity)}
 }
 
@@ -253,7 +253,7 @@ type CaCDSFInterface_IsCompatibleEntityType_Call struct {
 
 // IsCompatibleEntityType is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCDSFInterface_Expecter) IsCompatibleEntityType(entity interface{}) *CaCDSFInterface_IsCompatibleEntityType_Call {
+func (_e *CaCDSFInterface_Expecter) IsCompatibleEntityType(entity any) *CaCDSFInterface_IsCompatibleEntityType_Call {
 	return &CaCDSFInterface_IsCompatibleEntityType_Call{Call: _e.mock.On("IsCompatibleEntityType", entity)}
 }
 
@@ -305,7 +305,7 @@ type CaCDSFInterface_IsScenarioAvailableAtEntity_Call struct {
 // IsScenarioAvailableAtEntity is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
 //   - scenario uint
-func (_e *CaCDSFInterface_Expecter) IsScenarioAvailableAtEntity(entity interface{}, scenario interface{}) *CaCDSFInterface_IsScenarioAvailableAtEntity_Call {
+func (_e *CaCDSFInterface_Expecter) IsScenarioAvailableAtEntity(entity any, scenario any) *CaCDSFInterface_IsScenarioAvailableAtEntity_Call {
 	return &CaCDSFInterface_IsScenarioAvailableAtEntity_Call{Call: _e.mock.On("IsScenarioAvailableAtEntity", entity, scenario)}
 }
 
@@ -372,7 +372,7 @@ type CaCDSFInterface_OperationModes_Call struct {
 
 // OperationModes is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
-func (_e *CaCDSFInterface_Expecter) OperationModes(entity interface{}) *CaCDSFInterface_OperationModes_Call {
+func (_e *CaCDSFInterface_Expecter) OperationModes(entity any) *CaCDSFInterface_OperationModes_Call {
 	return &CaCDSFInterface_OperationModes_Call{Call: _e.mock.On("OperationModes", entity)}
 }
 
@@ -514,7 +514,7 @@ type CaCDSFInterface_StartOneTimeDhw_Call struct {
 // StartOneTimeDhw is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
 //   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
-func (_e *CaCDSFInterface_Expecter) StartOneTimeDhw(entity interface{}, resultCB interface{}) *CaCDSFInterface_StartOneTimeDhw_Call {
+func (_e *CaCDSFInterface_Expecter) StartOneTimeDhw(entity any, resultCB any) *CaCDSFInterface_StartOneTimeDhw_Call {
 	return &CaCDSFInterface_StartOneTimeDhw_Call{Call: _e.mock.On("StartOneTimeDhw", entity, resultCB)}
 }
 
@@ -582,7 +582,7 @@ type CaCDSFInterface_StopOneTimeDhw_Call struct {
 // StopOneTimeDhw is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
 //   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
-func (_e *CaCDSFInterface_Expecter) StopOneTimeDhw(entity interface{}, resultCB interface{}) *CaCDSFInterface_StopOneTimeDhw_Call {
+func (_e *CaCDSFInterface_Expecter) StopOneTimeDhw(entity any, resultCB any) *CaCDSFInterface_StopOneTimeDhw_Call {
 	return &CaCDSFInterface_StopOneTimeDhw_Call{Call: _e.mock.On("StopOneTimeDhw", entity, resultCB)}
 }
 
@@ -627,7 +627,7 @@ type CaCDSFInterface_UpdateUseCaseAvailability_Call struct {
 
 // UpdateUseCaseAvailability is a helper method to define mock.On call
 //   - available bool
-func (_e *CaCDSFInterface_Expecter) UpdateUseCaseAvailability(available interface{}) *CaCDSFInterface_UpdateUseCaseAvailability_Call {
+func (_e *CaCDSFInterface_Expecter) UpdateUseCaseAvailability(available any) *CaCDSFInterface_UpdateUseCaseAvailability_Call {
 	return &CaCDSFInterface_UpdateUseCaseAvailability_Call{Call: _e.mock.On("UpdateUseCaseAvailability", available)}
 }
 
@@ -651,6 +651,66 @@ func (_c *CaCDSFInterface_UpdateUseCaseAvailability_Call) Return() *CaCDSFInterf
 
 func (_c *CaCDSFInterface_UpdateUseCaseAvailability_Call) RunAndReturn(run func(available bool)) *CaCDSFInterface_UpdateUseCaseAvailability_Call {
 	_c.Run(run)
+	return _c
+}
+
+// WriteCapabilities provides a mock function for the type CaCDSFInterface
+func (_mock *CaCDSFInterface) WriteCapabilities(entity api.EntityRemoteInterface) (api0.DHWSystemFunctionWriteCapabilities, error) {
+	ret := _mock.Called(entity)
+
+	if len(ret) == 0 {
+		panic("no return value specified for WriteCapabilities")
+	}
+
+	var r0 api0.DHWSystemFunctionWriteCapabilities
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) (api0.DHWSystemFunctionWriteCapabilities, error)); ok {
+		return returnFunc(entity)
+	}
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) api0.DHWSystemFunctionWriteCapabilities); ok {
+		r0 = returnFunc(entity)
+	} else {
+		r0 = ret.Get(0).(api0.DHWSystemFunctionWriteCapabilities)
+	}
+	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface) error); ok {
+		r1 = returnFunc(entity)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// CaCDSFInterface_WriteCapabilities_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'WriteCapabilities'
+type CaCDSFInterface_WriteCapabilities_Call struct {
+	*mock.Call
+}
+
+// WriteCapabilities is a helper method to define mock.On call
+//   - entity api.EntityRemoteInterface
+func (_e *CaCDSFInterface_Expecter) WriteCapabilities(entity any) *CaCDSFInterface_WriteCapabilities_Call {
+	return &CaCDSFInterface_WriteCapabilities_Call{Call: _e.mock.On("WriteCapabilities", entity)}
+}
+
+func (_c *CaCDSFInterface_WriteCapabilities_Call) Run(run func(entity api.EntityRemoteInterface)) *CaCDSFInterface_WriteCapabilities_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 api.EntityRemoteInterface
+		if args[0] != nil {
+			arg0 = args[0].(api.EntityRemoteInterface)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *CaCDSFInterface_WriteCapabilities_Call) Return(dHWSystemFunctionWriteCapabilities api0.DHWSystemFunctionWriteCapabilities, err error) *CaCDSFInterface_WriteCapabilities_Call {
+	_c.Call.Return(dHWSystemFunctionWriteCapabilities, err)
+	return _c
+}
+
+func (_c *CaCDSFInterface_WriteCapabilities_Call) RunAndReturn(run func(entity api.EntityRemoteInterface) (api0.DHWSystemFunctionWriteCapabilities, error)) *CaCDSFInterface_WriteCapabilities_Call {
+	_c.Call.Return(run)
 	return _c
 }
 
@@ -691,7 +751,7 @@ type CaCDSFInterface_WriteOperationMode_Call struct {
 //   - entity api.EntityRemoteInterface
 //   - mode api0.HvacOperationModeType
 //   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
-func (_e *CaCDSFInterface_Expecter) WriteOperationMode(entity interface{}, mode interface{}, resultCB interface{}) *CaCDSFInterface_WriteOperationMode_Call {
+func (_e *CaCDSFInterface_Expecter) WriteOperationMode(entity any, mode any, resultCB any) *CaCDSFInterface_WriteOperationMode_Call {
 	return &CaCDSFInterface_WriteOperationMode_Call{Call: _e.mock.On("WriteOperationMode", entity, mode, resultCB)}
 }
 

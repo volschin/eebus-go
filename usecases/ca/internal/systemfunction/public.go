@@ -4,7 +4,6 @@ import (
 	"github.com/evcc-io/eebus-go/api"
 	"github.com/evcc-io/eebus-go/features/client"
 	ucapi "github.com/evcc-io/eebus-go/usecases/api"
-	"github.com/evcc-io/ship-go/logging"
 	spineapi "github.com/evcc-io/spine-go/api"
 	"github.com/evcc-io/spine-go/model"
 	"github.com/evcc-io/spine-go/util"
@@ -39,8 +38,10 @@ func (e *SystemFunction) WriteOperationMode(
 		return nil, api.ErrDataNotAvailable
 	}
 
-	// an absent or false changeability flag forbids the write
-	if data.IsOperationModeIdChangeable == nil || !*data.IsOperationModeIdChangeable {
+	// Heating and DHW gateways may omit the flag despite accepting writes.
+	// Keep the stricter evcc rule for cooling.
+	if (data.IsOperationModeIdChangeable == nil && e.UseCaseName == model.UseCaseNameTypeConfigurationOfRoomCoolingSystemFunction) ||
+		(data.IsOperationModeIdChangeable != nil && !*data.IsOperationModeIdChangeable) {
 		return nil, api.ErrNotSupported
 	}
 
@@ -62,12 +63,11 @@ func (e *SystemFunction) WriteOperationMode(
 				continue
 			}
 			if ucapi.HvacOperationModeType(*description.OperationModeType) == mode {
+				if modeId != nil && *modeId != id {
+					return nil, api.ErrDataNotAvailable
+				}
 				modeId = util.Ptr(id)
-				break
 			}
-		}
-		if modeId != nil {
-			break
 		}
 	}
 	if modeId == nil {
@@ -82,28 +82,39 @@ func (e *SystemFunction) WriteOperationMode(
 	}
 
 	msgCounter, err := hvac.WriteHvacSystemFunctionListData(writeData)
-	RegisterResultCallback(hvac, msgCounter, resultCB)
+	if err != nil {
+		return msgCounter, err
+	}
+	return msgCounter, RegisterResultCallback(hvac, msgCounter, resultCB, func() {
+		_, _ = hvac.RequestHvacSystemFunctions(nil, nil)
+	})
+}
 
-	return msgCounter, err
+type responseCallbackRegistrar interface {
+	AddResponseCallback(model.MsgCounterType, func(spineapi.ResponseMessage)) error
 }
 
 // register a response callback that surfaces the device result of a write to
 // the caller, so a non-zero ResultData.ErrorNumber can be treated as a rejection
 func RegisterResultCallback(
-	hvac *client.Hvac,
+	registrar responseCallbackRegistrar,
 	msgCounter *model.MsgCounterType,
 	resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType),
-) {
-	if resultCB == nil || msgCounter == nil {
-		return
+	refresh func(),
+) error {
+	if msgCounter == nil {
+		return nil
 	}
 
 	cb := func(msg spineapi.ResponseMessage) {
 		if response, ok := msg.Data.(*model.ResultDataType); ok {
-			resultCB(*response, *msgCounter)
+			if (response.ErrorNumber == nil || *response.ErrorNumber == model.ErrorNumberTypeNoError) && refresh != nil {
+				refresh()
+			}
+			if resultCB != nil {
+				resultCB(*response, *msgCounter)
+			}
 		}
 	}
-	if err := hvac.AddResponseCallback(*msgCounter, cb); err != nil {
-		logging.Log().Debugf("failed to add response callback for msgCounter %v: %v", *msgCounter, err)
-	}
+	return registrar.AddResponseCallback(*msgCounter, cb)
 }

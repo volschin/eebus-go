@@ -13,6 +13,20 @@ type CaCRHTInterface interface {
 
 	// Scenario 1
 
+	// State returns the complete room-air temperature setpoint selected for
+	// room heating. Duplicate relation references to the same setpoint are
+	// deduplicated. Missing fields or multiple distinct candidates fail closed.
+	State(entity spineapi.EntityRemoteInterface) (RoomHeatingSetpointState, error)
+
+	// WriteRoomAirTemperatureSetpoint writes the single relation-safe room-air
+	// temperature setpoint selected by State, independent of operation mode.
+	// Accepted device results trigger a setpoint refresh before resultCB runs.
+	WriteRoomAirTemperatureSetpoint(
+		entity spineapi.EntityRemoteInterface,
+		degC float64,
+		resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType),
+	) (*model.MsgCounterType, error)
+
 	// return the current room heating temperature setpoints, values in degC
 	//
 	// parameters:
