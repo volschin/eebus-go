@@ -7,6 +7,7 @@ import (
 
 // Fails to compile when a mock drifts from its interface; regenerate with mockery.
 var (
+	_ api.CaCDTInterface          = (*mocks.CaCDTInterface)(nil)
 	_ api.CaCDSFInterface         = (*mocks.CaCDSFInterface)(nil)
 	_ api.CaCRCSFInterface        = (*mocks.CaCRCSFInterface)(nil)
 	_ api.CaCRCTInterface         = (*mocks.CaCRCTInterface)(nil)
