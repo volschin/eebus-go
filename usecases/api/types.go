@@ -197,6 +197,14 @@ type IncentiveTariffDescription struct {
 	Tiers []IncentiveTableDescriptionTier
 }
 
+// Contains a measured value and its evaluation period
+type PeriodValue struct {
+	Timestamp time.Time // timestamp of the value
+	Start     time.Time // start of the evaluation period, zero if not provided
+	End       time.Time // end of the evaluation period, zero if not provided
+	Value     float64
+}
+
 // Contains details about power limits or incentives for a defined timeframe
 type DurationSlotValue struct {
 	Duration time.Duration // Duration of this slot

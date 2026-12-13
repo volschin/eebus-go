@@ -65,6 +65,14 @@ Inverter use cases for the monitoring appliance, e.g. a CEM, which reads the dat
 |---|---|---|---|
 | Monitoring of Battery (MOB) | `usecases/ma/mob` | Battery | read the identification, operating state, state of charge, health and energy, usable capacity, DC power, current, voltage and energy, load cycle count, battery type, nominal capacity and charge/discharge power, maximum cycles per day and internal temperature |
 
+Inverter use case for the monitoring appliance, e.g. a CEM, which reads data of PV, battery and hybrid inverters:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| Monitoring of Inverter (MOI) | `usecases/ma/moi` | Inverter | read identification, grid code, operating and detailed states, apparent and reactive power, AC yields incl. history, power factor, nominal and battery power limits, internal temperature |
+
+`features/client` adds the `StateInformation` client feature and measurement series requests used by this use case.
+
 ## Introduction
 
 This library provides a foundation for implementing [EEBUS](https://eebus.org) use cases in [go](https://golang.org). It uses the SHIP implementation [ship-go](https://github.com/evcc-io/ship-go) and the SPINE implementation [spine-go](https://github.com/evcc-io/spine-go).

@@ -45,6 +45,7 @@ func (s *MeasurementSuite) BeforeTest(suiteName, testName string) {
 					model.FunctionTypeMeasurementDescriptionListData,
 					model.FunctionTypeMeasurementConstraintsListData,
 					model.FunctionTypeMeasurementListData,
+					model.FunctionTypeMeasurementSeriesListData,
 				},
 			},
 			{
@@ -133,6 +134,50 @@ func (s *MeasurementSuite) Test_MeasurementCheckPayloadDataForScope() {
 	assert.True(s.T(), exists)
 	exists = s.remoteSut.CheckEventPayloadDataForFilter(data, filter)
 	assert.True(s.T(), exists)
+
+	seriesData := &model.MeasurementSeriesListDataType{
+		MeasurementSeriesData: []model.MeasurementSeriesDataType{
+			{
+				MeasurementId: util.Ptr(model.MeasurementIdType(1)),
+				Value:         model.NewScaledNumberType(80),
+			},
+		},
+	}
+
+	exists = s.remoteSut.CheckEventPayloadDataForFilter(seriesData, filter)
+	assert.True(s.T(), exists)
+	exists = s.remoteSut.CheckEventPayloadDataForFilter(seriesData, model.MeasurementDescriptionDataType{
+		ScopeType: util.Ptr(model.ScopeTypeTypeACYieldDay),
+	})
+	assert.False(s.T(), exists)
+}
+
+func (s *MeasurementSuite) Test_GetSeriesValues() {
+	filter := model.MeasurementDescriptionDataType{}
+	data, err := s.remoteSut.GetSeriesDataForFilter(filter)
+	assert.NotNil(s.T(), err)
+	assert.Nil(s.T(), data)
+
+	s.addDescription()
+
+	data, err = s.remoteSut.GetSeriesDataForFilter(filter)
+	assert.NotNil(s.T(), err)
+	assert.Nil(s.T(), data)
+
+	fData := &model.MeasurementSeriesListDataType{
+		MeasurementSeriesData: []model.MeasurementSeriesDataType{
+			{
+				MeasurementId: util.Ptr(model.MeasurementIdType(0)),
+				Value:         model.NewScaledNumberType(9),
+				Timestamp:     model.NewAbsoluteOrRelativeTimeTypeFromTime(time.Now().UTC()),
+			},
+		},
+	}
+	_, _ = s.remoteFeature.UpdateData(true, model.FunctionTypeMeasurementSeriesListData, fData, nil, nil)
+
+	data, err = s.remoteSut.GetSeriesDataForFilter(filter)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 1, len(data))
 }
 
 func (s *MeasurementSuite) Test_GetValueForMeasurementId() {

@@ -212,6 +212,12 @@ type MeasurementClientInterface interface {
 		selector *model.MeasurementListDataSelectorsType,
 		elements *model.MeasurementDataElementsType,
 	) (*model.MsgCounterType, error)
+
+	// request FunctionTypeMeasurementSeriesListData from a remote entity
+	RequestSeries(
+		selector *model.MeasurementSeriesListDataSelectorsType,
+		elements *model.MeasurementSeriesDataElementsType,
+	) (*model.MsgCounterType, error)
 }
 
 type SetpointClientInterface interface {
@@ -249,6 +255,14 @@ type SmartEnergyManagementPsClientInterface interface {
 	// write SmartEnergyManagementPsData
 	// returns an error if this failed
 	WriteData(data *model.SmartEnergyManagementPsDataType) (*model.MsgCounterType, error)
+}
+
+type StateInformationClientInterface interface {
+	// request FunctionTypeStateInformationListData from a remote entity
+	RequestData(
+		selector *model.StateInformationListDataSelectorsType,
+		elements *model.StateInformationDataElementsType,
+	) (*model.MsgCounterType, error)
 }
 
 type TimeSeriesClientInterface interface {

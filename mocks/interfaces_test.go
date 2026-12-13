@@ -42,6 +42,8 @@ var (
 	_ api.SmartEnergyManagementPsClientInterface = (*mocks.SmartEnergyManagementPsClientInterface)(nil)
 	_ api.SmartEnergyManagementPsCommonInterface = (*mocks.SmartEnergyManagementPsCommonInterface)(nil)
 	_ api.SmartEnergyManagementPsServerInterface = (*mocks.SmartEnergyManagementPsServerInterface)(nil)
+	_ api.StateInformationClientInterface        = (*mocks.StateInformationClientInterface)(nil)
+	_ api.StateInformationCommonInterface        = (*mocks.StateInformationCommonInterface)(nil)
 	_ api.TimeSeriesClientInterface              = (*mocks.TimeSeriesClientInterface)(nil)
 	_ api.TimeSeriesCommonInterface              = (*mocks.TimeSeriesCommonInterface)(nil)
 	_ api.TimeSeriesServerInterface              = (*mocks.TimeSeriesServerInterface)(nil)

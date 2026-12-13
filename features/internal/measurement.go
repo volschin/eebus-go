@@ -1,6 +1,8 @@
 package internal
 
 import (
+	"slices"
+
 	"github.com/evcc-io/eebus-go/api"
 	spineapi "github.com/evcc-io/spine-go/api"
 	"github.com/evcc-io/spine-go/model"
@@ -27,16 +29,33 @@ var _ api.MeasurementCommonInterface = (*MeasurementCommon)(nil)
 
 // check if spine.EventPayload Data contains data for a given filter
 //
-// data type will be checked for model.MeasurementListDataType,
+// data type will be checked for model.MeasurementListDataType or model.MeasurementSeriesListDataType,
 // filter type will be checked for model.MeasurementDescriptionDataType
 func (m *MeasurementCommon) CheckEventPayloadDataForFilter(payloadData any, filter any) bool {
 	if payloadData == nil {
 		return false
 	}
 
-	data, ok := payloadData.(*model.MeasurementListDataType)
-	filterData, ok2 := filter.(model.MeasurementDescriptionDataType)
-	if !ok || !ok2 {
+	var ids []model.MeasurementIdType
+	switch data := payloadData.(type) {
+	case *model.MeasurementListDataType:
+		for _, item := range data.MeasurementData {
+			if item.MeasurementId != nil && item.Value != nil {
+				ids = append(ids, *item.MeasurementId)
+			}
+		}
+	case *model.MeasurementSeriesListDataType:
+		for _, item := range data.MeasurementSeriesData {
+			if item.MeasurementId != nil && item.Value != nil {
+				ids = append(ids, *item.MeasurementId)
+			}
+		}
+	default:
+		return false
+	}
+
+	filterData, ok := filter.(model.MeasurementDescriptionDataType)
+	if !ok {
 		return false
 	}
 
@@ -45,16 +64,8 @@ func (m *MeasurementCommon) CheckEventPayloadDataForFilter(payloadData any, filt
 		return false
 	}
 	for _, desc := range descs {
-		if desc.MeasurementId == nil {
-			continue
-		}
-
-		for _, item := range data.MeasurementData {
-			if item.MeasurementId != nil &&
-				*item.MeasurementId == *desc.MeasurementId &&
-				item.Value != nil {
-				return true
-			}
+		if desc.MeasurementId != nil && slices.Contains(ids, *desc.MeasurementId) {
+			return true
 		}
 	}
 
@@ -152,6 +163,38 @@ func (m *MeasurementCommon) GetDataForFilter(filter model.MeasurementDescription
 		}
 
 		elements := searchFilterInList[model.MeasurementDataType](data.MeasurementData, filter2)
+		result = append(result, elements...)
+	}
+	return result, nil
+}
+
+// Get measurement series data for a given filter; returns an error if no data is available
+func (m *MeasurementCommon) GetSeriesDataForFilter(filter model.MeasurementDescriptionDataType) (
+	[]model.MeasurementSeriesDataType, error) {
+	function := model.FunctionTypeMeasurementSeriesListData
+
+	descriptions, err := m.GetDescriptionsForFilter(filter)
+	if err != nil || len(descriptions) == 0 {
+		return nil, api.ErrDataNotAvailable
+	}
+
+	data, err := featureDataCopyOfType[model.MeasurementSeriesListDataType](m.featureLocal, m.featureRemote, function)
+	if err != nil || data == nil || data.MeasurementSeriesData == nil {
+		return nil, api.ErrDataNotAvailable
+	}
+
+	var result []model.MeasurementSeriesDataType
+
+	for _, desc := range descriptions {
+		if desc.MeasurementId == nil {
+			continue
+		}
+
+		filter2 := model.MeasurementSeriesDataType{
+			MeasurementId: desc.MeasurementId,
+		}
+
+		elements := searchFilterInList[model.MeasurementSeriesDataType](data.MeasurementSeriesData, filter2)
 		result = append(result, elements...)
 	}
 	return result, nil
