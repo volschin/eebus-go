@@ -137,6 +137,7 @@ Actor-based implementations of specific EEBUS use cases following the EEBUS spec
 
 - `mpc`: Monitoring of Power Consumption
 - `mgcp`: Monitoring of Grid Connection Point
+- `mps`: Monitoring of PV String
 
 **Visualization Appliance (VA) — `usecases/va/`:**
 
