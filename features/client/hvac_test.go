@@ -3,6 +3,8 @@ package client
 import (
 	"testing"
 
+	"github.com/evcc-io/eebus-go/api"
+
 	shipapi "github.com/evcc-io/ship-go/api"
 	spineapi "github.com/evcc-io/spine-go/api"
 	"github.com/evcc-io/spine-go/model"
@@ -108,8 +110,23 @@ func (s *HvacSuite) Test_WriteHvacSystemFunctionListData() {
 		},
 	}
 	counter, err = s.hvac.WriteHvacSystemFunctionListData(data)
+	// without partial writes the list of the remote has to be known
+	assert.ErrorIs(s.T(), err, api.ErrDataNotAvailable)
+	assert.Nil(s.T(), counter)
+
+	rFeature := s.remoteEntity.Device().FeatureByEntityTypeAndRole(s.remoteEntity, model.FeatureTypeTypeHvac, model.RoleTypeServer)
+	_, fErr := rFeature.UpdateData(true, model.FunctionTypeHvacSystemFunctionListData, &model.HvacSystemFunctionListDataType{
+		HvacSystemFunctionData: []model.HvacSystemFunctionDataType{
+			{SystemFunctionId: util.Ptr(model.HvacSystemFunctionIdType(7))},
+		},
+	}, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	// the full list keeps the other system functions
+	counter, err = s.hvac.WriteHvacSystemFunctionListData(data)
 	assert.Nil(s.T(), err)
 	assert.NotNil(s.T(), counter)
+	assert.Contains(s.T(), string(s.sentMessage), `"systemFunctionId":7`)
 }
 
 func (s *HvacSuite) Test_RequestHvacOverrunDescriptions() {
@@ -136,8 +153,21 @@ func (s *HvacSuite) Test_WriteHvacOverrunListData() {
 		},
 	}
 	counter, err = s.hvac.WriteHvacOverrunListData(data)
+	assert.ErrorIs(s.T(), err, api.ErrDataNotAvailable)
+	assert.Nil(s.T(), counter)
+
+	rFeature := s.remoteEntity.Device().FeatureByEntityTypeAndRole(s.remoteEntity, model.FeatureTypeTypeHvac, model.RoleTypeServer)
+	_, fErr := rFeature.UpdateData(true, model.FunctionTypeHvacOverrunListData, &model.HvacOverrunListDataType{
+		HvacOverrunData: []model.HvacOverrunDataType{
+			{OverrunId: util.Ptr(model.HvacOverrunIdType(7))},
+		},
+	}, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	counter, err = s.hvac.WriteHvacOverrunListData(data)
 	assert.Nil(s.T(), err)
 	assert.NotNil(s.T(), counter)
+	assert.Contains(s.T(), string(s.sentMessage), `"overrunId":7`)
 }
 
 func (s *HvacSuite) Test_WriteHvacSystemFunctionListData_Partial() {

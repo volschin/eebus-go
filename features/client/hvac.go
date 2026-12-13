@@ -117,9 +117,11 @@ func (h *Hvac) WriteHvacOverrunListData(
 		updateData := &model.HvacOverrunListDataType{
 			HvacOverrunData: data,
 		}
-		if mergedData, err := h.featureRemote.UpdateData(false, model.FunctionTypeHvacOverrunListData, updateData, nil, nil); err == nil {
-			data = mergedData.([]model.HvacOverrunDataType)
+		mergedData, err := h.mergeFullList(model.FunctionTypeHvacOverrunListData, updateData, nil, nil)
+		if err != nil {
+			return nil, err
 		}
+		data = mergedData.([]model.HvacOverrunDataType)
 	}
 
 	cmd := model.CmdType{
@@ -160,9 +162,11 @@ func (h *Hvac) WriteHvacSystemFunctionListData(
 		updateData := &model.HvacSystemFunctionListDataType{
 			HvacSystemFunctionData: data,
 		}
-		if mergedData, err := h.featureRemote.UpdateData(false, model.FunctionTypeHvacSystemFunctionListData, updateData, nil, nil); err == nil {
-			data = mergedData.([]model.HvacSystemFunctionDataType)
+		mergedData, err := h.mergeFullList(model.FunctionTypeHvacSystemFunctionListData, updateData, nil, nil)
+		if err != nil {
+			return nil, err
 		}
+		data = mergedData.([]model.HvacSystemFunctionDataType)
 	}
 
 	cmd := model.CmdType{

@@ -123,6 +123,21 @@ func (f *Feature) AddResultCallback(function func(msg spineapi.ResponseMessage))
 	f.featureLocal.AddResultCallback(function)
 }
 
+// mergeFullList merges data into the remote's cached list for a write replacing the complete list.
+// It fails if the list is unknown or the merge fails, as writing data alone would drop the remote's other entries.
+func (f *Feature) mergeFullList(function model.FunctionType, data any, filterPartial, filterDelete *model.FilterType) (any, error) {
+	if cached := reflect.ValueOf(f.featureRemote.DataCopy(function)); !cached.IsValid() || cached.IsNil() {
+		return nil, api.ErrDataNotAvailable
+	}
+
+	merged, err := f.featureRemote.UpdateData(false, function, data, filterPartial, filterDelete)
+	if err != nil {
+		return nil, errors.New(err.String())
+	}
+
+	return merged, nil
+}
+
 // writeFullList sends a write replacing the remote's complete list data and persists it
 // as the remote's state right away, restoring the previous state if the write is rejected.
 func (f *Feature) writeFullList(function model.FunctionType, data any, cmd model.CmdType) (*model.MsgCounterType, error) {

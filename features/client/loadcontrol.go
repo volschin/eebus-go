@@ -100,9 +100,11 @@ func (l *LoadControl) WriteLimitData(
 			LoadControlLimitData: data,
 		}
 
-		if mergedData, err := l.featureRemote.UpdateData(false, model.FunctionTypeLoadControlLimitListData, updateData, partialFilter, delFilter); err == nil {
-			data = mergedData.([]model.LoadControlLimitDataType)
+		mergedData, err := l.mergeFullList(model.FunctionTypeLoadControlLimitListData, updateData, partialFilter, delFilter)
+		if err != nil {
+			return nil, err
 		}
+		data = mergedData.([]model.LoadControlLimitDataType)
 	}
 
 	cmd := model.CmdType{
