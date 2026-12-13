@@ -59,6 +59,12 @@ Battery use case for the CEM, which controls the battery of an inverter:
 |---|---|---|---|
 | Control of Battery (COB) | `usecases/cem/cob` | Inverter | read and write the battery AC/DC and PCC power setpoints, the max (dis)charge powers, the active control mode, the failsafe setpoints and failsafe duration minimum, read the default powers, heartbeat |
 
+Inverter use cases for the monitoring appliance, e.g. a CEM, which reads the data of a battery behind a hybrid or battery inverter:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| Monitoring of Battery (MOB) | `usecases/ma/mob` | Battery | read the identification, operating state, state of charge, health and energy, usable capacity, DC power, current, voltage and energy, load cycle count, battery type, nominal capacity and charge/discharge power, maximum cycles per day and internal temperature |
+
 ## Introduction
 
 This library provides a foundation for implementing [EEBUS](https://eebus.org) use cases in [go](https://golang.org). It uses the SHIP implementation [ship-go](https://github.com/evcc-io/ship-go) and the SPINE implementation [spine-go](https://github.com/evcc-io/spine-go).

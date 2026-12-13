@@ -1,4 +1,4 @@
-// Package measurement holds the measurement handling shared by the MGCP and MPC use cases
+// Package measurement holds the measurement handling shared by the MGCP, MOB and MPC use cases
 package measurement
 
 import (
@@ -112,16 +112,25 @@ func Value(
 	measurementType model.MeasurementTypeType,
 	scope model.ScopeTypeType,
 ) (float64, error) {
-	measurement, err := client.NewMeasurement(localEntity, entity)
-	if err != nil || measurement == nil {
-		return 0, err
-	}
-
 	filter := model.MeasurementDescriptionDataType{
 		MeasurementType: util.Ptr(measurementType),
 		CommodityType:   util.Ptr(model.CommodityTypeTypeElectricity),
 		ScopeType:       util.Ptr(scope),
 	}
+	return ValueForFilter(localEntity, entity, filter)
+}
+
+// return the first value matching the measurement description filter
+func ValueForFilter(
+	localEntity spineapi.EntityLocalInterface,
+	entity spineapi.EntityRemoteInterface,
+	filter model.MeasurementDescriptionDataType,
+) (float64, error) {
+	measurement, err := client.NewMeasurement(localEntity, entity)
+	if err != nil || measurement == nil {
+		return 0, err
+	}
+
 	result, err := measurement.GetDataForFilter(filter)
 	if err != nil || len(result) == 0 || result[0].Value == nil {
 		return 0, api.ErrDataNotAvailable

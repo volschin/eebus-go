@@ -33,6 +33,7 @@ var (
 	_ api.MaMDSFInterface         = (*mocks.MaMDSFInterface)(nil)
 	_ api.MaMDTInterface          = (*mocks.MaMDTInterface)(nil)
 	_ api.MaMGCPInterface         = (*mocks.MaMGCPInterface)(nil)
+	_ api.MaMOBInterface          = (*mocks.MaMOBInterface)(nil)
 	_ api.MaMOTInterface          = (*mocks.MaMOTInterface)(nil)
 	_ api.MaMPCInterface          = (*mocks.MaMPCInterface)(nil)
 	_ api.MaMRCSFInterface        = (*mocks.MaMRCSFInterface)(nil)
