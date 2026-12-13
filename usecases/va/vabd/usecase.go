@@ -56,7 +56,6 @@ func NewVABD(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventC
 			Mandatory: true,
 			ServerFeatures: []model.FeatureTypeType{
 				model.FeatureTypeTypeMeasurement,
-				model.FeatureTypeTypeElectricalConnection,
 			},
 		},
 	}

@@ -24,12 +24,14 @@ func NewOHPCF(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEvent
 	}
 	useCaseScenarios := []api.UseCaseScenario{
 		{
-			Scenario:  model.UseCaseScenarioSupportType(1),
-			Mandatory: true,
+			Scenario:       model.UseCaseScenarioSupportType(1),
+			Mandatory:      true,
+			ServerFeatures: []model.FeatureTypeType{model.FeatureTypeTypeSmartEnergyManagementPs},
 		},
 		{
-			Scenario:  model.UseCaseScenarioSupportType(2),
-			Mandatory: true,
+			Scenario:       model.UseCaseScenarioSupportType(2),
+			Mandatory:      true,
+			ServerFeatures: []model.FeatureTypeType{model.FeatureTypeTypeSmartEnergyManagementPs},
 		},
 	}
 

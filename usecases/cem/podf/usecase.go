@@ -28,13 +28,11 @@ func NewPODF(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventC
 	}
 	useCaseScenarios := []api.UseCaseScenario{
 		{
-			Scenario:       model.UseCaseScenarioSupportType(1),
-			Mandatory:      true,
-			ServerFeatures: []model.FeatureTypeType{model.FeatureTypeTypeTimeSeries},
+			Scenario:  model.UseCaseScenarioSupportType(1),
+			Mandatory: true,
 		},
 		{
-			Scenario:       model.UseCaseScenarioSupportType(2),
-			ServerFeatures: []model.FeatureTypeType{model.FeatureTypeTypeElectricalConnection},
+			Scenario: model.UseCaseScenarioSupportType(2),
 		},
 	}
 
