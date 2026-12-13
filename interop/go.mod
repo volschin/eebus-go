@@ -8,7 +8,7 @@ require (
 	github.com/enbility/spine-go v0.8.0
 	github.com/evcc-io/eebus-go v0.0.0
 	github.com/evcc-io/ship-go v0.6.1-0.20261211124400-465cecb4bca6
-	github.com/evcc-io/spine-go v0.7.1-0.20261211141534-7c8fb96d72ea
+	github.com/evcc-io/spine-go v0.7.1-0.20261212193530-eb4f485f35df
 	github.com/stretchr/testify v1.11.1
 )
 

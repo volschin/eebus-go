@@ -12,8 +12,8 @@ github.com/enbility/zeroconf/v3 v3.0.0 h1:g+9pjasPOwrk2A5pBMHyg9aCaomAaG/ONf6Ir3
 github.com/enbility/zeroconf/v3 v3.0.0/go.mod h1:BUMIPiTdomsxyy5DASr5siS4/NIbpOyGo3fU8q4tlYk=
 github.com/evcc-io/ship-go v0.6.1-0.20261211124400-465cecb4bca6 h1:+LBvpG1Wo5UXAglP3mBkcG0UrGzUdS/lR2dxMXcDnrs=
 github.com/evcc-io/ship-go v0.6.1-0.20261211124400-465cecb4bca6/go.mod h1:v3Sq5baNL27vUa70DuCksNBSPBHcX+d5+KAZ4KKwVn4=
-github.com/evcc-io/spine-go v0.7.1-0.20261211141534-7c8fb96d72ea h1:zF4P4c/q4+6R/Iic4GhU+2B/MGdQFj51L6vl6/oQkaA=
-github.com/evcc-io/spine-go v0.7.1-0.20261211141534-7c8fb96d72ea/go.mod h1:EvvlSfk3RwiJU1YrNVErjM50/Sd9JYkxZT8Oyf4uHu8=
+github.com/evcc-io/spine-go v0.7.1-0.20261212193530-eb4f485f35df h1:tSPYHSAsfq+XP4jEVJpDh9Sk1PahoKrZq0Bf4pJ3dPA=
+github.com/evcc-io/spine-go v0.7.1-0.20261212193530-eb4f485f35df/go.mod h1:EvvlSfk3RwiJU1YrNVErjM50/Sd9JYkxZT8Oyf4uHu8=
 github.com/evcc-io/zeroconf/v3 v3.0.1-0.20261211124215-7a9cc31f7b82 h1:XHcUr8YQv8Wvc12w1TjI/x1G2YHGsGsz8AUyX7n5BWc=
 github.com/evcc-io/zeroconf/v3 v3.0.1-0.20261211124215-7a9cc31f7b82/go.mod h1:J0wv+NJQM5/k+f3yec0la4iOGpkK+93NRaN0dh7di1k=
 github.com/godbus/dbus/v5 v5.2.2 h1:TUR3TgtSVDmjiXOgAAyaZbYmIeP3DPkld3jgKGV8mXQ=
