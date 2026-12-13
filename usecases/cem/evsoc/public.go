@@ -15,6 +15,7 @@ import (
 //
 // possible errors:
 //   - ErrDataNotAvailable if no such measurement is (yet) available
+//   - ErrDataInvalid if the measurement is marked as not usable
 //   - and others
 func (e *EVSOC) StateOfCharge(entity spineapi.EntityRemoteInterface) (float64, error) {
 	if !e.IsCompatibleEntityType(entity) {
@@ -35,5 +36,10 @@ func (e *EVSOC) StateOfCharge(entity spineapi.EntityRemoteInterface) (float64, e
 	if err != nil || len(result) == 0 || result[0].Value == nil {
 		return 0, api.ErrDataNotAvailable
 	}
+	// a value state other than normal marks the value as not usable
+	if result[0].ValueState != nil && *result[0].ValueState != model.MeasurementValueStateTypeNormal {
+		return 0, api.ErrDataInvalid
+	}
+
 	return result[0].Value.GetValue(), nil
 }

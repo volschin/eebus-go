@@ -1,6 +1,7 @@
 package vabd
 
 import (
+	"github.com/evcc-io/eebus-go/api"
 	"github.com/evcc-io/spine-go/model"
 	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
@@ -49,6 +50,21 @@ func (s *VaVABDSuite) Test_CurrentChargePower() {
 	data, err = s.sut.Power(s.batteryEntity)
 	assert.Nil(s.T(), err)
 	assert.Equal(s.T(), 10.0, data)
+
+	// a value state other than normal marks the stored value as not usable
+	stateData := &model.MeasurementListDataType{
+		MeasurementData: []model.MeasurementDataType{
+			{
+				MeasurementId: util.Ptr(model.MeasurementIdType(0)),
+				ValueState:    util.Ptr(model.MeasurementValueStateTypeError),
+			},
+		},
+	}
+	_, fErr = measurementFeature.UpdateData(true, model.FunctionTypeMeasurementListData, stateData, model.NewFilterTypePartial(), nil)
+	assert.Nil(s.T(), fErr)
+
+	_, err = s.sut.Power(s.batteryEntity)
+	assert.ErrorIs(s.T(), err, api.ErrDataInvalid)
 }
 
 func (s *VaVABDSuite) Test_TotalChargeEnergy() {

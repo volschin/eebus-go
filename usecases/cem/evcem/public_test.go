@@ -3,6 +3,7 @@ package evcem
 import (
 	"time"
 
+	"github.com/evcc-io/eebus-go/api"
 	"github.com/evcc-io/spine-go/model"
 	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
@@ -168,6 +169,21 @@ func (s *CemEVCEMSuite) Test_EVCurrentPerPhase() {
 	data, err = s.sut.CurrentPerPhase(s.evEntity)
 	assert.Nil(s.T(), err)
 	assert.Equal(s.T(), 10.0, data[model.ElectricalConnectionPhaseNameTypeA])
+
+	// a value state other than normal marks the stored value as not usable
+	stateData := &model.MeasurementListDataType{
+		MeasurementData: []model.MeasurementDataType{
+			{
+				MeasurementId: util.Ptr(model.MeasurementIdType(0)),
+				ValueState:    util.Ptr(model.MeasurementValueStateTypeError),
+			},
+		},
+	}
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeMeasurementListData, stateData, model.NewFilterTypePartial(), nil)
+	assert.Nil(s.T(), fErr)
+
+	_, err = s.sut.CurrentPerPhase(s.evEntity)
+	assert.ErrorIs(s.T(), err, api.ErrDataInvalid)
 }
 
 func (s *CemEVCEMSuite) Test_EVCurrentPerPhase_AudiConnect() {
@@ -374,6 +390,21 @@ func (s *CemEVCEMSuite) Test_EVPowerPerPhase_Power() {
 	data, err = s.sut.PowerPerPhase(s.evEntity)
 	assert.Nil(s.T(), err)
 	assert.Equal(s.T(), 80.0, data[model.ElectricalConnectionPhaseNameTypeA])
+
+	// a value state other than normal marks the stored value as not usable
+	stateData := &model.MeasurementListDataType{
+		MeasurementData: []model.MeasurementDataType{
+			{
+				MeasurementId: util.Ptr(model.MeasurementIdType(0)),
+				ValueState:    util.Ptr(model.MeasurementValueStateTypeError),
+			},
+		},
+	}
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeMeasurementListData, stateData, model.NewFilterTypePartial(), nil)
+	assert.Nil(s.T(), fErr)
+
+	_, err = s.sut.PowerPerPhase(s.evEntity)
+	assert.ErrorIs(s.T(), err, api.ErrDataInvalid)
 }
 
 func (s *CemEVCEMSuite) Test_EVPowerPerPhase_Current() {
@@ -850,4 +881,20 @@ func (s *CemEVCEMSuite) Test_EVChargedEnergy_ElliGen1() {
 	data, err = s.sut.EnergyCharged(s.evEntity)
 	assert.NotNil(s.T(), err)
 	assert.Equal(s.T(), 0.0, data)
+
+	measData.MeasurementData[6].Value = model.NewScaledNumberType(100)
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeMeasurementListData, measData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	data, err = s.sut.EnergyCharged(s.evEntity)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 100.0, data)
+
+	// a value state other than normal marks the value as not usable
+	measData.MeasurementData[6].ValueState = util.Ptr(model.MeasurementValueStateTypeError)
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeMeasurementListData, measData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	_, err = s.sut.EnergyCharged(s.evEntity)
+	assert.ErrorIs(s.T(), err, api.ErrDataInvalid)
 }

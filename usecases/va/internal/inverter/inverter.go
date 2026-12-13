@@ -75,5 +75,10 @@ func MeasurementValue(
 	if err != nil || len(result) == 0 || result[0].Value == nil {
 		return 0, api.ErrDataNotAvailable
 	}
+	// a value state other than normal marks the value as not usable
+	if result[0].ValueState != nil && *result[0].ValueState != model.MeasurementValueStateTypeNormal {
+		return 0, api.ErrDataInvalid
+	}
+
 	return result[0].Value.GetValue(), nil
 }

@@ -39,6 +39,7 @@ func (e *EVCEM) PhasesConnected(entity spineapi.EntityRemoteInterface) (uint, er
 //
 // possible errors:
 //   - ErrDataNotAvailable if no such measurement is (yet) available
+//   - ErrDataInvalid if the measurement is marked as not usable
 //   - and others
 func (e *EVCEM) CurrentPerPhase(entity spineapi.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error) {
 	if !e.IsCompatibleEntityType(entity) {
@@ -77,6 +78,11 @@ func (e *EVCEM) CurrentPerPhase(entity spineapi.EntityRemoteInterface) (map[mode
 				continue
 			}
 
+			// a value state other than normal marks the value as not usable
+			if item.ValueState != nil && *item.ValueState != model.MeasurementValueStateTypeNormal {
+				return nil, api.ErrDataInvalid
+			}
+
 			result[phase] = item.Value.GetValue()
 		}
 	}
@@ -88,6 +94,7 @@ func (e *EVCEM) CurrentPerPhase(entity spineapi.EntityRemoteInterface) (map[mode
 //
 // possible errors:
 //   - ErrDataNotAvailable if no such measurement is (yet) available
+//   - ErrDataInvalid if the measurement is marked as not usable
 //   - and others
 func (e *EVCEM) PowerPerPhase(entity spineapi.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error) {
 	if !e.IsCompatibleEntityType(entity) {
@@ -131,6 +138,11 @@ func (e *EVCEM) PowerPerPhase(entity spineapi.EntityRemoteInterface) (map[model.
 				continue
 			}
 
+			// a value state other than normal marks the value as not usable
+			if item.ValueState != nil && *item.ValueState != model.MeasurementValueStateTypeNormal {
+				return nil, api.ErrDataInvalid
+			}
+
 			result[phase] = item.Value.GetValue()
 		}
 	}
@@ -142,6 +154,7 @@ func (e *EVCEM) PowerPerPhase(entity spineapi.EntityRemoteInterface) (map[model.
 //
 // possible errors:
 //   - ErrDataNotAvailable if no such measurement is (yet) available
+//   - ErrDataInvalid if the measurement is marked as not usable
 //   - and others
 func (e *EVCEM) EnergyCharged(entity spineapi.EntityRemoteInterface) (float64, error) {
 	if !e.IsCompatibleEntityType(entity) {
@@ -167,6 +180,11 @@ func (e *EVCEM) EnergyCharged(entity spineapi.EntityRemoteInterface) (float64, e
 	value := data[0].Value
 	if value == nil {
 		return 0, api.ErrDataNotAvailable
+	}
+
+	// a value state other than normal marks the value as not usable
+	if data[0].ValueState != nil && *data[0].ValueState != model.MeasurementValueStateTypeNormal {
+		return 0, api.ErrDataInvalid
 	}
 
 	return value.GetValue(), err
