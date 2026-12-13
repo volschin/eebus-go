@@ -47,14 +47,14 @@ var (
 		dataUpdate:   DataUpdateProductionLimitCurve,
 	}
 	fallbackConsumptionCurve = curve{
-		typ:          fallbackConsumptionLimitCurve,
+		typ:          model.TimeSeriesTypeTypeFallbackConsumptionLimitCurve,
 		fallback:     true,
 		slotCountMax: 96,
 		dataUpdate:   DataUpdateFallbackConsumptionLimitCurve,
 		removed:      FallbackConsumptionLimitCurveRemoved,
 	}
 	fallbackProductionCurve = curve{
-		typ:          fallbackProductionLimitCurve,
+		typ:          model.TimeSeriesTypeTypeFallbackProductionLimitCurve,
 		production:   true,
 		fallback:     true,
 		slotCountMax: 96,
@@ -74,7 +74,7 @@ var _ ucapi.CemPOENInterface = (*POEN)(nil)
 // Add support for the Power Envelope (POEN) use case as a CEM actor, eventCB is optional;
 // production enables scenario 2, only when appliances capable of producing energy are connected
 func NewPOEN(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventCallback, production bool) *POEN {
-	validActorTypes := []model.UseCaseActorType{transmissionBrokerActor}
+	validActorTypes := []model.UseCaseActorType{model.UseCaseActorTypeTransmissionBroker}
 	useCaseScenarios := []api.UseCaseScenario{
 		{
 			Scenario:  model.UseCaseScenarioSupportType(1),
@@ -95,7 +95,7 @@ func NewPOEN(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventC
 	usecase := usecase.NewUseCaseBase(
 		localEntity,
 		model.UseCaseActorTypeCEM,
-		useCaseName,
+		model.UseCaseNameTypePowerEnvelope,
 		"1.0.0",
 		"release",
 		useCaseScenarios,

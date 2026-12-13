@@ -26,7 +26,7 @@ func (s *VaNIDSuite) Test_UseCaseAnnouncement() {
 			continue
 		}
 		for _, support := range info.UseCaseSupport {
-			if support.UseCaseName == nil || *support.UseCaseName != useCaseName {
+			if support.UseCaseName == nil || *support.UseCaseName != model.UseCaseNameTypeNodeIdentification {
 				continue
 			}
 			found = true

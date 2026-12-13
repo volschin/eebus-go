@@ -2,20 +2,7 @@ package poen
 
 import (
 	"github.com/evcc-io/eebus-go/api"
-	"github.com/evcc-io/spine-go/model"
 )
-
-// shortcut: not in the spine-go model yet, move there when it is added
-const useCaseName model.UseCaseNameType = "powerEnvelope"
-
-// shortcut: not in the spine-go model yet, move there when it is added
-const transmissionBrokerActor model.UseCaseActorType = "TransmissionBroker"
-
-// shortcut: not in the spine-go model yet, move there when it is added
-const fallbackConsumptionLimitCurve model.TimeSeriesTypeType = "fallbackConsumptionLimitCurve"
-
-// shortcut: not in the spine-go model yet, move there when it is added
-const fallbackProductionLimitCurve model.TimeSeriesTypeType = "fallbackProductionLimitCurve"
 
 const (
 	// Update of the list of remote entities supporting the Use Case

@@ -20,7 +20,7 @@ var _ ucapi.VaNIDInterface = (*NID)(nil)
 // as a Visualization Appliance actor
 func NewNID(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventCallback) *NID {
 	validActorTypes := []model.UseCaseActorType{
-		actorIdentifiableNode,
+		model.UseCaseActorTypeIdentifiableNode,
 	}
 	validEntityTypes := []model.EntityTypeType{
 		model.EntityTypeTypeDHWCircuit,
@@ -41,7 +41,7 @@ func NewNID(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventCa
 	usecase := usecase.NewUseCaseBase(
 		localEntity,
 		model.UseCaseActorTypeVisualizationAppliance,
-		useCaseName,
+		model.UseCaseNameTypeNodeIdentification,
 		"1.0.0",
 		"release",
 		useCaseScenarios,

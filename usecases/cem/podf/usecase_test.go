@@ -11,7 +11,7 @@ import (
 func (s *CemPODFSuite) Test_UseCaseAnnouncement() {
 	filter := model.UseCaseFilterType{
 		Actor:       model.UseCaseActorTypeCEM,
-		UseCaseName: useCaseName,
+		UseCaseName: model.UseCaseNameTypePowerDemandForecast,
 	}
 	assert.True(s.T(), s.localEntity.HasUseCaseSupport(filter))
 
@@ -21,7 +21,7 @@ func (s *CemPODFSuite) Test_UseCaseAnnouncement() {
 	var support *model.UseCaseSupportType
 	for _, info := range data.UseCaseInformation {
 		for index, item := range info.UseCaseSupport {
-			if info.Actor != nil && *info.Actor == model.UseCaseActorTypeCEM && item.UseCaseName != nil && *item.UseCaseName == useCaseName {
+			if info.Actor != nil && *info.Actor == model.UseCaseActorTypeCEM && item.UseCaseName != nil && *item.UseCaseName == model.UseCaseNameTypePowerDemandForecast {
 				support = &info.UseCaseSupport[index]
 			}
 		}

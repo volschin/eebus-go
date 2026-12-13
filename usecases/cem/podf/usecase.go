@@ -24,7 +24,7 @@ var _ ucapi.CemPODFInterface = (*PODF)(nil)
 func NewPODF(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventCallback) *PODF {
 	validActorTypes := []model.UseCaseActorType{
 		model.UseCaseActorTypeEnergyBroker,
-		useCaseActorTypeTransmissionBroker,
+		model.UseCaseActorTypeTransmissionBroker,
 	}
 	useCaseScenarios := []api.UseCaseScenario{
 		{
@@ -41,7 +41,7 @@ func NewPODF(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventC
 	usecase := usecase.NewUseCaseBase(
 		localEntity,
 		model.UseCaseActorTypeCEM,
-		useCaseName,
+		model.UseCaseNameTypePowerDemandForecast,
 		"1.0.0",
 		"release",
 		useCaseScenarios,
