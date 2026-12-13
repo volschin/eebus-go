@@ -5,9 +5,9 @@ import (
 	spineapi "github.com/evcc-io/spine-go/api"
 )
 
-// Actor: Customer Energy Management
+// Actor: Visualization Appliance
 // UseCase: Visualization of Aggregated Battery Data
-type CemVABDInterface interface {
+type VaVABDInterface interface {
 	api.UseCaseInterface
 
 	// Scenario 1

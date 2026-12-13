@@ -20,11 +20,11 @@ import (
 	"github.com/stretchr/testify/suite"
 )
 
-func TestCemVABDSuite(t *testing.T) {
-	suite.Run(t, new(CemVABDSuite))
+func TestVaVABDSuite(t *testing.T) {
+	suite.Run(t, new(VaVABDSuite))
 }
 
-type CemVABDSuite struct {
+type VaVABDSuite struct {
 	suite.Suite
 
 	sut *VABD
@@ -38,11 +38,11 @@ type CemVABDSuite struct {
 	eventCalled bool
 }
 
-func (s *CemVABDSuite) Event(ski string, device spineapi.DeviceRemoteInterface, entity spineapi.EntityRemoteInterface, event api.EventType) {
+func (s *VaVABDSuite) Event(ski string, device spineapi.DeviceRemoteInterface, entity spineapi.EntityRemoteInterface, event api.EventType) {
 	s.eventCalled = true
 }
 
-func (s *CemVABDSuite) BeforeTest(suiteName, testName string) {
+func (s *VaVABDSuite) BeforeTest(suiteName, testName string) {
 	s.eventCalled = false
 	cert, _ := cert.CreateCertificate("test", "test", "DE", "test")
 	configuration, _ := api.NewConfiguration(

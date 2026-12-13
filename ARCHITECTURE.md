@@ -123,8 +123,6 @@ Actor-based implementations of specific EEBUS use cases following the EEBUS spec
 - `opev`: Overload Protection by EV Charging Current Curtailment
 - `oscev`: Optimization of Self-Consumption During EV Charging
 - `podf`: Power Demand Forecast
-- `vabd`: Visualization of Aggregated Battery Data
-- `vapd`: Visualization of Aggregated Photovoltaic Data
 
 **Controllable System (CS) — `usecases/cs/`:**
 
@@ -146,6 +144,8 @@ Actor-based implementations of specific EEBUS use cases following the EEBUS spec
 
 **Visualization Appliance (VA) — `usecases/va/`:**
 
+- `vabd`: Visualization of Aggregated Battery Data
+- `vapd`: Visualization of Aggregated Photovoltaic Data
 - `vhan`: Visualization of Heating Area Name
 
 ### 5. Use Case Base (`usecases/usecase/`)

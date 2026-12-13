@@ -19,8 +19,6 @@ Actors:
   - `oscev`: Optimization of Self-Consumption During EV Charging
   - `poen`: Power Envelope
   - `podf`: Power Demand Forecast
-  - `vabd`: Visualization of Aggregated Battery Data
-  - `vapd`: Visualization of Aggregated Photovoltaic Data
 
 - `cs`: Controllable System
 
@@ -56,4 +54,6 @@ Actors:
 
   Use Cases:
   - `nid`: Node Identification
+  - `vabd`: Visualization of Aggregated Battery Data
+  - `vapd`: Visualization of Aggregated Photovoltaic Data
   - `vhan`: Visualization of Heating Area Name

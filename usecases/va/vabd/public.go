@@ -2,7 +2,7 @@ package vabd
 
 import (
 	"github.com/evcc-io/eebus-go/api"
-	"github.com/evcc-io/eebus-go/usecases/cem/internal/inverter"
+	"github.com/evcc-io/eebus-go/usecases/va/internal/inverter"
 	spineapi "github.com/evcc-io/spine-go/api"
 	"github.com/evcc-io/spine-go/model"
 	"github.com/evcc-io/spine-go/util"

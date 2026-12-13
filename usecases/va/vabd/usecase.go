@@ -1,4 +1,4 @@
-package vapd
+package vabd
 
 import (
 	"errors"
@@ -9,33 +9,28 @@ import (
 	"github.com/evcc-io/spine-go/model"
 )
 
-type VAPD struct {
+type VABD struct {
 	*usecase.UseCaseBase
 }
 
-var _ ucapi.CemVAPDInterface = (*VAPD)(nil)
+var _ ucapi.VaVABDInterface = (*VABD)(nil)
 
-// Add support for the Visualization of Aggregated Photovoltaic Data (VAPD) use case
-// as a CEM actor
+// Add support for the Visualization of Aggregated Battery Data (VABD) use case
+// as a Visualization Appliance actor
 //
 // Parameters:
 //   - localEntity: The local entity which should support the use case
 //   - eventCB: The callback to be called when an event is triggered (optional, can be nil)
-func NewVAPD(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventCallback) *VAPD {
+func NewVABD(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventCallback) *VABD {
 	validActorTypes := []model.UseCaseActorType{
-		model.UseCaseActorTypePVSystem,
+		model.UseCaseActorTypeBatterySystem,
 	}
 	validEntityTypes := []model.EntityTypeType{
-		model.EntityTypeTypePVSystem,
+		model.EntityTypeTypeBatterySystem,
 	}
 	useCaseScenarios := []api.UseCaseScenario{
 		{
-			Scenario:       model.UseCaseScenarioSupportType(1),
-			Mandatory:      true,
-			ServerFeatures: []model.FeatureTypeType{model.FeatureTypeTypeDeviceConfiguration},
-		},
-		{
-			Scenario:  model.UseCaseScenarioSupportType(2),
+			Scenario:  model.UseCaseScenarioSupportType(1),
 			Mandatory: true,
 			ServerFeatures: []model.FeatureTypeType{
 				model.FeatureTypeTypeMeasurement,
@@ -43,7 +38,21 @@ func NewVAPD(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventC
 			},
 		},
 		{
-			Scenario:  model.UseCaseScenarioSupportType(3),
+			Scenario: model.UseCaseScenarioSupportType(2),
+			ServerFeatures: []model.FeatureTypeType{
+				model.FeatureTypeTypeMeasurement,
+				model.FeatureTypeTypeElectricalConnection,
+			},
+		},
+		{
+			Scenario: model.UseCaseScenarioSupportType(3),
+			ServerFeatures: []model.FeatureTypeType{
+				model.FeatureTypeTypeMeasurement,
+				model.FeatureTypeTypeElectricalConnection,
+			},
+		},
+		{
+			Scenario:  model.UseCaseScenarioSupportType(4),
 			Mandatory: true,
 			ServerFeatures: []model.FeatureTypeType{
 				model.FeatureTypeTypeMeasurement,
@@ -54,8 +63,8 @@ func NewVAPD(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventC
 
 	usecase := usecase.NewUseCaseBase(
 		localEntity,
-		model.UseCaseActorTypeCEM,
-		model.UseCaseNameTypeVisualizationOfAggregatedPhotovoltaicData,
+		model.UseCaseActorTypeVisualizationAppliance,
+		model.UseCaseNameTypeVisualizationOfAggregatedBatteryData,
 		"1.0.0",
 		"RC1",
 		useCaseScenarios,
@@ -66,7 +75,7 @@ func NewVAPD(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventC
 		false,
 	)
 
-	uc := &VAPD{
+	uc := &VABD{
 		UseCaseBase: usecase,
 	}
 
@@ -75,7 +84,7 @@ func NewVAPD(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventC
 	return uc
 }
 
-func (e *VAPD) AddFeatures() error {
+func (e *VABD) AddFeatures() error {
 	// client features
 	var clientFeatures = []model.FeatureTypeType{
 		model.FeatureTypeTypeGeneric,

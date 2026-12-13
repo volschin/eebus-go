@@ -1,14 +1,14 @@
 package vapd
 
 import (
-	"github.com/evcc-io/eebus-go/usecases/cem/internal/inverter"
+	"github.com/evcc-io/eebus-go/usecases/va/internal/inverter"
 	spineapi "github.com/evcc-io/spine-go/api"
 	"github.com/evcc-io/spine-go/model"
 	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 )
 
-func (s *CemVAPDSuite) Test_Events() {
+func (s *VaVAPDSuite) Test_Events() {
 	payload := spineapi.EventPayload{
 		Entity: s.mockRemoteEntity,
 	}
@@ -46,7 +46,7 @@ func (s *CemVAPDSuite) Test_Events() {
 	s.sut.HandleEvent(payload)
 }
 
-func (s *CemVAPDSuite) Test_Failures() {
+func (s *VaVAPDSuite) Test_Failures() {
 	s.sut.inverterConnected(s.mockRemoteEntity)
 
 	s.sut.inverterConfigurationDescriptionDataUpdate(s.mockRemoteEntity)
@@ -54,7 +54,7 @@ func (s *CemVAPDSuite) Test_Failures() {
 	inverter.MeasurementDescriptionDataUpdate(s.sut.LocalEntity, s.mockRemoteEntity)
 }
 
-func (s *CemVAPDSuite) Test_inverterConfigurationDataUpdate() {
+func (s *VaVAPDSuite) Test_inverterConfigurationDataUpdate() {
 	payload := spineapi.EventPayload{
 		Ski:    remoteSki,
 		Device: s.remoteDevice,
@@ -97,7 +97,7 @@ func (s *CemVAPDSuite) Test_inverterConfigurationDataUpdate() {
 	assert.True(s.T(), s.eventCalled)
 }
 
-func (s *CemVAPDSuite) Test_inverterMeasurementDataUpdate() {
+func (s *VaVAPDSuite) Test_inverterMeasurementDataUpdate() {
 	payload := spineapi.EventPayload{
 		Ski:    remoteSki,
 		Device: s.remoteDevice,

@@ -1,14 +1,14 @@
 package vabd
 
 import (
-	"github.com/evcc-io/eebus-go/usecases/cem/internal/inverter"
+	"github.com/evcc-io/eebus-go/usecases/va/internal/inverter"
 	spineapi "github.com/evcc-io/spine-go/api"
 	"github.com/evcc-io/spine-go/model"
 	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 )
 
-func (s *CemVABDSuite) Test_Events() {
+func (s *VaVABDSuite) Test_Events() {
 	payload := spineapi.EventPayload{
 		Entity: s.mockRemoteEntity,
 	}
@@ -46,13 +46,13 @@ func (s *CemVABDSuite) Test_Events() {
 	s.sut.HandleEvent(payload)
 }
 
-func (s *CemVABDSuite) Test_Failures() {
+func (s *VaVABDSuite) Test_Failures() {
 	inverter.Connected(s.sut.LocalEntity, s.mockRemoteEntity)
 
 	inverter.MeasurementDescriptionDataUpdate(s.sut.LocalEntity, s.mockRemoteEntity)
 }
 
-func (s *CemVABDSuite) Test_inverterMeasurementDataUpdate() {
+func (s *VaVABDSuite) Test_inverterMeasurementDataUpdate() {
 	payload := spineapi.EventPayload{
 		Ski:    remoteSki,
 		Device: s.remoteDevice,

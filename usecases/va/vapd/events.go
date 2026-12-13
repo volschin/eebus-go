@@ -2,8 +2,8 @@ package vapd
 
 import (
 	"github.com/evcc-io/eebus-go/features/client"
-	"github.com/evcc-io/eebus-go/usecases/cem/internal/inverter"
 	"github.com/evcc-io/eebus-go/usecases/internal"
+	"github.com/evcc-io/eebus-go/usecases/va/internal/inverter"
 	"github.com/evcc-io/ship-go/logging"
 	spineapi "github.com/evcc-io/spine-go/api"
 	"github.com/evcc-io/spine-go/model"
