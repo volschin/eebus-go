@@ -31,7 +31,7 @@ func TestLPC(t *testing.T) {
 	s := service.NewService(configuration, serviceHandler)
 	assert.Nil(t, s.Setup())
 
-	sut := NewLPC(s.LocalDevice().EntityForType(model.EntityTypeTypeCEM), nil)
+	sut := NewLPC(s.LocalDevice().EntityForType(model.EntityTypeTypeCEM), nil, true)
 	assert.Nil(t, sut.AddFeatures())
 
 	limit := ucapi.LoadLimit{Value: 1000, IsChangeable: true, IsActive: true}
@@ -52,4 +52,38 @@ func TestLPC(t *testing.T) {
 	nominalMax, err := sut.ConsumptionNominalMax()
 	assert.Nil(t, err)
 	assert.Equal(t, 10.0, nominalMax)
+}
+
+// scenario 4 is only recommended for a Controllable System
+func TestLPCWithoutNominalMax(t *testing.T) {
+	cert, _ := cert.CreateCertificate("test", "test", "DE", "test")
+	configuration, _ := api.NewConfiguration(
+		"test", "test", "test", "test",
+		[]shipapi.DeviceCategoryType{shipapi.DeviceCategoryTypeEnergyManagementSystem},
+		model.DeviceTypeTypeEnergyManagementSystem,
+		[]model.EntityTypeType{model.EntityTypeTypeCEM},
+		9999, cert, time.Second*4, nil, nil)
+
+	serviceHandler := mocks.NewServiceReaderInterface(t)
+	serviceHandler.EXPECT().ServicePairingDetailUpdate(mock.Anything, mock.Anything).Return().Maybe()
+
+	s := service.NewService(configuration, serviceHandler)
+	assert.Nil(t, s.Setup())
+
+	localEntity := s.LocalDevice().EntityForType(model.EntityTypeTypeCEM)
+	sut := NewLPC(localEntity, nil, false)
+	assert.Nil(t, sut.AddFeatures())
+	sut.AddUseCase()
+
+	data, ok := s.LocalDevice().NodeManagement().DataCopy(model.FunctionTypeNodeManagementUseCaseData).(*model.NodeManagementUseCaseDataType)
+	assert.True(t, ok)
+	assert.Equal(t,
+		[]model.UseCaseScenarioSupportType{1, 2, 3},
+		data.UseCaseInformation[0].UseCaseSupport[0].ScenarioSupport)
+
+	assert.Nil(t, localEntity.FeatureOfTypeAndRole(model.FeatureTypeTypeElectricalConnection, model.RoleTypeServer))
+
+	assert.NotNil(t, sut.SetConsumptionNominalMax(10))
+	_, err := sut.ConsumptionNominalMax()
+	assert.NotNil(t, err)
 }

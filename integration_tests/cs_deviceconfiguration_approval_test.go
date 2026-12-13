@@ -111,9 +111,9 @@ func newCSDeviceConfigurationApprovalSetup(t *testing.T) *csDeviceConfigurationA
 	localDevice.AddEntity(localEntity)
 
 	events := &deviceConfigurationApprovalEvents{}
-	lpc := cslpc.NewLPC(localEntity, events.add)
+	lpc := cslpc.NewLPC(localEntity, events.add, true)
 	lpc.AddFeatures()
-	lpp := cslpp.NewLPP(localEntity, events.add)
+	lpp := cslpp.NewLPP(localEntity, events.add, true)
 	lpp.AddFeatures()
 
 	localFeature := localEntity.FeatureOfTypeAndRole(model.FeatureTypeTypeDeviceConfiguration, model.RoleTypeServer)

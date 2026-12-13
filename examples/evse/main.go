@@ -118,7 +118,7 @@ func (h *evse) run() {
 	}
 
 	localEntity := h.myService.LocalDevice().EntityForType(model.EntityTypeTypeEVSE)
-	h.uclpc = lpc.NewLPC(localEntity, h.OnLPCEvent)
+	h.uclpc = lpc.NewLPC(localEntity, h.OnLPCEvent, true)
 	err = h.myService.AddUseCase(h.uclpc)
 	if err != nil {
 		log.Fatal(err)

@@ -27,7 +27,9 @@ var _ ucapi.CsLPCInterface = (*LPC)(nil)
 // Parameters:
 //   - localEntity: The local entity which should support the use case
 //   - eventCB: The callback to be called when an event is triggered (optional, can be nil)
-func NewLPC(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventCallback) *LPC {
+//   - nominalMax: Support the recommended scenario 4. Without it only scenarios 1 to 3 are announced
+//     and ConsumptionNominalMax and SetConsumptionNominalMax return an error
+func NewLPC(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventCallback, nominalMax bool) *LPC {
 	pl := powerlimit.New(localEntity, eventCB, powerlimit.Config{
 		Name:                               "LPC",
 		UseCase:                            model.UseCaseNameTypeLimitationOfPowerConsumption,
@@ -35,6 +37,7 @@ func NewLPC(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventCa
 		FailsafeLimitKey:                   model.DeviceConfigurationKeyNameTypeFailsafeConsumptionActivePowerLimit,
 		PowerNominalMax:                    model.ElectricalConnectionCharacteristicTypeTypePowerConsumptionNominalMax,
 		ContractualNominalMax:              model.ElectricalConnectionCharacteristicTypeTypeContractualConsumptionNominalMax,
+		NoNominalMax:                       !nominalMax,
 		UseCaseSupportUpdate:               UseCaseSupportUpdate,
 		DataUpdateLimit:                    DataUpdateLimit,
 		LimitWriteApprovalRequired:         LimitWriteApprovalRequired,

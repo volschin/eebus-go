@@ -128,13 +128,13 @@ func (h *hems) run() {
 	}
 
 	localEntity := h.myService.LocalDevice().EntityForType(model.EntityTypeTypeCEM)
-	h.uccslpc = cslpc.NewLPC(localEntity, h.OnLPCEvent)
+	h.uccslpc = cslpc.NewLPC(localEntity, h.OnLPCEvent, true)
 	err = h.myService.AddUseCase(h.uccslpc)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	h.uccslpp = cslpp.NewLPP(localEntity, h.OnLPPEvent)
+	h.uccslpp = cslpp.NewLPP(localEntity, h.OnLPPEvent, true)
 	err = h.myService.AddUseCase(h.uccslpp)
 	if err != nil {
 		log.Fatal(err)

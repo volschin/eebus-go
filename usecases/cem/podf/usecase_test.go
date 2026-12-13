@@ -67,7 +67,7 @@ func (s *CemPODFSuite) Test_Features() {
 func (s *CemPODFSuite) Test_SharedWithLPC() {
 	localEntity := s.newService().LocalDevice().EntityForType(model.EntityTypeTypeCEM)
 
-	cs := lpc.NewLPC(localEntity, nil)
+	cs := lpc.NewLPC(localEntity, nil, true)
 	assert.Nil(s.T(), cs.AddFeatures())
 
 	uc := NewPODF(localEntity, nil)
