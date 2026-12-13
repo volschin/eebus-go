@@ -3,6 +3,7 @@ package powerlimit
 import (
 	"time"
 
+	"github.com/evcc-io/eebus-go/api"
 	"github.com/evcc-io/eebus-go/features/client"
 	ucapi "github.com/evcc-io/eebus-go/usecases/api"
 	"github.com/evcc-io/spine-go/model"
@@ -86,7 +87,7 @@ func (s *PowerLimitSuite) Test_LimitWithoutValue() {
 	_, fErr := rFeature.UpdateData(true, model.FunctionTypeLoadControlLimitDescriptionListData, descData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	// an inactive limit is not required to carry a value
+	// Missing watts must never become an actionable zero, even when inactive.
 	limitData := &model.LoadControlLimitListDataType{
 		LoadControlLimitData: []model.LoadControlLimitDataType{
 			{
@@ -101,12 +102,20 @@ func (s *PowerLimitSuite) Test_LimitWithoutValue() {
 	assert.Nil(s.T(), fErr)
 
 	data, err := s.sut.Limit(s.monitoredEntity)
-	assert.Nil(s.T(), err)
-	assert.Equal(s.T(), 0.0, data.Value)
-	assert.Equal(s.T(), true, data.IsChangeable)
-	assert.Equal(s.T(), false, data.IsActive)
+	assert.ErrorIs(s.T(), err, api.ErrDataNotAvailable)
+	assert.Zero(s.T(), data)
+
+	// An explicit zero remains valid.
+	limitData.LoadControlLimitData[0].Value = model.NewScaledNumberType(0)
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeLoadControlLimitListData, limitData, nil, nil)
+	assert.Nil(s.T(), fErr)
+	data, err = s.sut.Limit(s.monitoredEntity)
+	assert.NoError(s.T(), err)
+	assert.True(s.T(), data.IsChangeable)
+	assert.Zero(s.T(), data.Value)
 
 	// an active limit without value is not usable
+	limitData.LoadControlLimitData[0].Value = nil
 	limitData.LoadControlLimitData[0].IsLimitActive = util.Ptr(true)
 
 	_, fErr = rFeature.UpdateData(true, model.FunctionTypeLoadControlLimitListData, limitData, nil, nil)

@@ -56,21 +56,14 @@ func (e *PowerLimit) Limit(entity spineapi.EntityRemoteInterface) (
 	}
 
 	value, err := loadControl.GetLimitDataForId(*limitDescriptions[0].LimitId)
-	if err != nil {
+	// LoadLimit cannot distinguish missing watts from an explicit zero.
+	// Callers may reactivate an inactive limit using the returned value.
+	if err != nil || value == nil || value.Value == nil {
 		return
 	}
-
-	// an inactive limit is not required to carry a value
-	isActive := value.IsLimitActive != nil && *value.IsLimitActive
-	if value.Value == nil && isActive {
-		return
-	}
-
-	if value.Value != nil {
-		limit.Value = value.Value.GetValue()
-	}
+	limit.Value = value.Value.GetValue()
 	limit.IsChangeable = (value.IsLimitChangeable != nil && *value.IsLimitChangeable)
-	limit.IsActive = isActive
+	limit.IsActive = value.IsLimitActive != nil && *value.IsLimitActive
 	if value.TimePeriod != nil && value.TimePeriod.EndTime != nil {
 		if duration, err := value.TimePeriod.GetDuration(); err == nil {
 			limit.Duration = duration
