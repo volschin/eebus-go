@@ -147,12 +147,6 @@ func (e *TOUT) tariffForId(id *model.TariffIdType) (tariff, bool) {
 	return tariff{}, false
 }
 
-func indexOf(descriptions []model.IncentiveTableDescriptionType, id model.TariffIdType) int {
-	return slices.IndexFunc(descriptions, func(d model.IncentiveTableDescriptionType) bool {
-		return d.TariffDescription.TariffId != nil && *d.TariffDescription.TariffId == id
-	})
-}
-
 // set updateRequired on a copy, the tariff description is shared with the feature data
 func setUpdateRequired(description *model.IncentiveTableDescriptionType, value bool) {
 	td := *description.TariffDescription
@@ -259,7 +253,9 @@ func (e *TOUT) mergeWrite(msg *spineapi.Message, now time.Time) error {
 
 		for i, d := range descriptions {
 			t, _ := e.tariffForId(d.TariffDescription.TariffId)
-			index := indexOf(merged, t.id)
+			index := slices.IndexFunc(merged, func(m model.IncentiveTableDescriptionType) bool {
+				return *m.TariffDescription.TariffId == t.id
+			})
 			if index < 0 && !partial {
 				continue
 			}

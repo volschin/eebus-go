@@ -1,6 +1,8 @@
 package tout
 
 import (
+	"slices"
+
 	"github.com/evcc-io/eebus-go/api"
 	"github.com/evcc-io/eebus-go/features/server"
 	"github.com/evcc-io/spine-go/model"
@@ -69,7 +71,9 @@ func (e *TOUT) RequestIncentiveTableUpdate(scope model.ScopeTypeType) error {
 		return err
 	}
 
-	index := indexOf(descriptions, t.id)
+	index := slices.IndexFunc(descriptions, func(d model.IncentiveTableDescriptionType) bool {
+		return *d.TariffDescription.TariffId == t.id
+	})
 	if index < 0 {
 		return api.ErrDataNotAvailable
 	}
