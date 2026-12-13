@@ -239,3 +239,71 @@ func (_c *MeasurementClientInterface_RequestDescriptions_Call) RunAndReturn(run 
 	_c.Call.Return(run)
 	return _c
 }
+
+// RequestSeries provides a mock function for the type MeasurementClientInterface
+func (_mock *MeasurementClientInterface) RequestSeries(selector *model.MeasurementSeriesListDataSelectorsType, elements *model.MeasurementSeriesDataElementsType) (*model.MsgCounterType, error) {
+	ret := _mock.Called(selector, elements)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RequestSeries")
+	}
+
+	var r0 *model.MsgCounterType
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(*model.MeasurementSeriesListDataSelectorsType, *model.MeasurementSeriesDataElementsType) (*model.MsgCounterType, error)); ok {
+		return returnFunc(selector, elements)
+	}
+	if returnFunc, ok := ret.Get(0).(func(*model.MeasurementSeriesListDataSelectorsType, *model.MeasurementSeriesDataElementsType) *model.MsgCounterType); ok {
+		r0 = returnFunc(selector, elements)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*model.MsgCounterType)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(*model.MeasurementSeriesListDataSelectorsType, *model.MeasurementSeriesDataElementsType) error); ok {
+		r1 = returnFunc(selector, elements)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MeasurementClientInterface_RequestSeries_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'RequestSeries'
+type MeasurementClientInterface_RequestSeries_Call struct {
+	*mock.Call
+}
+
+// RequestSeries is a helper method to define mock.On call
+//   - selector *model.MeasurementSeriesListDataSelectorsType
+//   - elements *model.MeasurementSeriesDataElementsType
+func (_e *MeasurementClientInterface_Expecter) RequestSeries(selector interface{}, elements interface{}) *MeasurementClientInterface_RequestSeries_Call {
+	return &MeasurementClientInterface_RequestSeries_Call{Call: _e.mock.On("RequestSeries", selector, elements)}
+}
+
+func (_c *MeasurementClientInterface_RequestSeries_Call) Run(run func(selector *model.MeasurementSeriesListDataSelectorsType, elements *model.MeasurementSeriesDataElementsType)) *MeasurementClientInterface_RequestSeries_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 *model.MeasurementSeriesListDataSelectorsType
+		if args[0] != nil {
+			arg0 = args[0].(*model.MeasurementSeriesListDataSelectorsType)
+		}
+		var arg1 *model.MeasurementSeriesDataElementsType
+		if args[1] != nil {
+			arg1 = args[1].(*model.MeasurementSeriesDataElementsType)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MeasurementClientInterface_RequestSeries_Call) Return(msgCounterType *model.MsgCounterType, err error) *MeasurementClientInterface_RequestSeries_Call {
+	_c.Call.Return(msgCounterType, err)
+	return _c
+}
+
+func (_c *MeasurementClientInterface_RequestSeries_Call) RunAndReturn(run func(selector *model.MeasurementSeriesListDataSelectorsType, elements *model.MeasurementSeriesDataElementsType) (*model.MsgCounterType, error)) *MeasurementClientInterface_RequestSeries_Call {
+	_c.Call.Return(run)
+	return _c
+}

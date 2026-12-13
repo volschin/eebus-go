@@ -76,7 +76,7 @@ func (s *CemCEVCSuite) BeforeTest(suiteName, testName string) {
 	mockRemoteFeature.EXPECT().Operations().Return(nil).Maybe()
 
 	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeCEM)
-	s.sut = NewCEVC(localEntity, s.Event)
+	s.sut = NewCEVC(localEntity, s.Event, false)
 	_ = s.sut.AddFeatures()
 	s.sut.AddUseCase()
 
@@ -142,7 +142,7 @@ func setupDevices(
 				Function: util.Ptr(fct),
 				PossibleOperations: &model.PossibleOperationsType{
 					Read:  &model.PossibleOperationsReadType{},
-					Write: &model.PossibleOperationsWriteType{},
+					Write: &model.PossibleOperationsWriteType{Partial: &model.ElementTagType{}},
 				},
 			}
 			supportedFcts = append(supportedFcts, supportedFct)

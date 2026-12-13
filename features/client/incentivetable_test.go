@@ -126,6 +126,52 @@ func (s *IncentiveTableSuite) Test_WriteValues() {
 	assert.NotNil(s.T(), counter)
 }
 
+func (s *IncentiveTableSuite) Test_WriteTariff() {
+	description := model.IncentiveTableDescriptionType{}
+	values := model.IncentiveTableType{}
+
+	_, err := s.incentiveTable.WriteTariffDescription(description)
+	assert.NotNil(s.T(), err)
+	_, err = s.incentiveTable.WriteTariffValues(values)
+	assert.NotNil(s.T(), err)
+
+	description.TariffDescription = &model.TariffDescriptionDataType{TariffId: util.Ptr(model.TariffIdType(1))}
+	values.Tariff = &model.TariffDataType{TariffId: util.Ptr(model.TariffIdType(1))}
+
+	// the remote feature does not support partial writes
+	_, err = s.incentiveTable.WriteTariffDescription(description)
+	assert.NotNil(s.T(), err)
+	_, err = s.incentiveTable.WriteTariffValues(values)
+	assert.NotNil(s.T(), err)
+
+	localEntity, remoteEntity := setupFeatures(s.T(), s, []featureFunctions{
+		{
+			featureType: model.FeatureTypeTypeIncentiveTable,
+			functions: []model.FunctionType{
+				model.FunctionTypeIncentiveTableDescriptionData,
+				model.FunctionTypeIncentiveTableData,
+			},
+			partial: true,
+		},
+	})
+	incentiveTable, err := NewIncentiveTable(localEntity, remoteEntity)
+	assert.Nil(s.T(), err)
+
+	counter, err := incentiveTable.WriteTariffDescription(description)
+	assert.Nil(s.T(), err)
+	assert.NotNil(s.T(), counter)
+	for _, item := range []string{`"incentiveTableDescriptionData"`, `"delete"`, `"partial"`, `"tariffId":1`} {
+		assert.Contains(s.T(), string(s.sentMessage), item)
+	}
+
+	counter, err = incentiveTable.WriteTariffValues(values)
+	assert.Nil(s.T(), err)
+	assert.NotNil(s.T(), counter)
+	for _, item := range []string{`"incentiveTableData"`, `"delete"`, `"partial"`, `"tariffId":1`} {
+		assert.Contains(s.T(), string(s.sentMessage), item)
+	}
+}
+
 func (s *IncentiveTableSuite) Test_WriteDescriptions() {
 	counter, err := s.incentiveTable.WriteDescriptions(nil)
 	assert.NotNil(s.T(), err)

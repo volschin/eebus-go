@@ -402,3 +402,65 @@ func (_c *MeasurementCommonInterface_GetDescriptionsForFilter_Call) RunAndReturn
 	_c.Call.Return(run)
 	return _c
 }
+
+// GetSeriesDataForFilter provides a mock function for the type MeasurementCommonInterface
+func (_mock *MeasurementCommonInterface) GetSeriesDataForFilter(filter model.MeasurementDescriptionDataType) ([]model.MeasurementSeriesDataType, error) {
+	ret := _mock.Called(filter)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetSeriesDataForFilter")
+	}
+
+	var r0 []model.MeasurementSeriesDataType
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(model.MeasurementDescriptionDataType) ([]model.MeasurementSeriesDataType, error)); ok {
+		return returnFunc(filter)
+	}
+	if returnFunc, ok := ret.Get(0).(func(model.MeasurementDescriptionDataType) []model.MeasurementSeriesDataType); ok {
+		r0 = returnFunc(filter)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]model.MeasurementSeriesDataType)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(model.MeasurementDescriptionDataType) error); ok {
+		r1 = returnFunc(filter)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MeasurementCommonInterface_GetSeriesDataForFilter_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetSeriesDataForFilter'
+type MeasurementCommonInterface_GetSeriesDataForFilter_Call struct {
+	*mock.Call
+}
+
+// GetSeriesDataForFilter is a helper method to define mock.On call
+//   - filter model.MeasurementDescriptionDataType
+func (_e *MeasurementCommonInterface_Expecter) GetSeriesDataForFilter(filter interface{}) *MeasurementCommonInterface_GetSeriesDataForFilter_Call {
+	return &MeasurementCommonInterface_GetSeriesDataForFilter_Call{Call: _e.mock.On("GetSeriesDataForFilter", filter)}
+}
+
+func (_c *MeasurementCommonInterface_GetSeriesDataForFilter_Call) Run(run func(filter model.MeasurementDescriptionDataType)) *MeasurementCommonInterface_GetSeriesDataForFilter_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 model.MeasurementDescriptionDataType
+		if args[0] != nil {
+			arg0 = args[0].(model.MeasurementDescriptionDataType)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MeasurementCommonInterface_GetSeriesDataForFilter_Call) Return(measurementSeriesDataTypes []model.MeasurementSeriesDataType, err error) *MeasurementCommonInterface_GetSeriesDataForFilter_Call {
+	_c.Call.Return(measurementSeriesDataTypes, err)
+	return _c
+}
+
+func (_c *MeasurementCommonInterface_GetSeriesDataForFilter_Call) RunAndReturn(run func(filter model.MeasurementDescriptionDataType) ([]model.MeasurementSeriesDataType, error)) *MeasurementCommonInterface_GetSeriesDataForFilter_Call {
+	_c.Call.Return(run)
+	return _c
+}

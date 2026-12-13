@@ -48,7 +48,7 @@ func (s *MonitoringSuite) Test_Temperature() {
 	_, fErr = rFeature.UpdateData(true, model.FunctionTypeMeasurementListData, measData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	// announced in degC, requested in degC (conversion math covered by Test_convertTemperature)
+	// announced in degC, requested in degC (conversion math covered by Test_ConvertTemperature)
 	data, err = s.sut.Temperature(s.monitoredEntity, model.UnitOfMeasurementTypedegC)
 	assert.Nil(s.T(), err)
 	assert.Equal(s.T(), 50.0, data)
@@ -106,7 +106,7 @@ func (s *MonitoringSuite) Test_Temperature() {
 	assert.Equal(s.T(), 50.0, data)
 }
 
-func (s *MonitoringSuite) Test_convertTemperature() {
+func (s *MonitoringSuite) Test_ConvertTemperature() {
 	tc := []struct {
 		from, to model.UnitOfMeasurementType
 		in, out  float64
@@ -122,7 +122,7 @@ func (s *MonitoringSuite) Test_convertTemperature() {
 	}
 
 	for _, tc := range tc {
-		out, err := convertTemperature(tc.in, tc.from, tc.to)
+		out, err := ConvertTemperature(tc.in, tc.from, tc.to)
 		if tc.err != nil {
 			assert.ErrorIs(s.T(), err, tc.err)
 			continue

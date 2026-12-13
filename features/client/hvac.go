@@ -104,7 +104,7 @@ func (h *Hvac) WriteHvacOverrunListData(
 
 	updateData := &model.HvacOverrunListDataType{HvacOverrunData: data}
 	data, filters, err := prepareListWrite(
-		h.featureRemote, model.FunctionTypeHvacOverrunListData, updateData, data,
+		h.Feature, model.FunctionTypeHvacOverrunListData, updateData, data,
 	)
 	if err != nil {
 		return nil, err
@@ -135,7 +135,7 @@ func (h *Hvac) WriteHvacSystemFunctionListData(
 
 	updateData := &model.HvacSystemFunctionListDataType{HvacSystemFunctionData: data}
 	data, filters, err := prepareListWrite(
-		h.featureRemote, model.FunctionTypeHvacSystemFunctionListData, updateData, data,
+		h.Feature, model.FunctionTypeHvacSystemFunctionListData, updateData, data,
 	)
 	if err != nil {
 		return nil, err

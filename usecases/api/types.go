@@ -107,6 +107,15 @@ type ChargePlanSlotValue struct {
 	MaxValue float64   // maximum power value
 }
 
+// Contains details about a power forecast slot, positive values are consumption, negative production
+type PowerForecastSlot struct {
+	Start    time.Time     // the start time of the slot
+	Duration time.Duration // the duration of the slot
+	Value    float64       // expected power in W
+	MinValue *float64      // minimum power in W, optional
+	MaxValue *float64      // maximum power in W, optional
+}
+
 // Details about the time slot constraints
 type TimeSlotConstraints struct {
 	MinSlots             uint          // the minimum number of slots, no minimum if 0
@@ -120,6 +129,23 @@ type TimeSlotConstraints struct {
 type IncentiveSlotConstraints struct {
 	MinSlots uint // the minimum number of slots, no minimum if 0
 	MaxSlots uint // the maximum number of slots, unlimited if 0
+}
+
+// Contains the charging summary of a charging session
+type ChargingSummary struct {
+	Start     time.Time                 // start of the charging session, the time period is omitted if zero
+	End       time.Time                 // end of the charging session, now if zero
+	Energy    float64                   // charged energy in Wh
+	Cost      float64                   // total cost of the charged energy
+	Currency  model.CurrencyType        // currency of the cost, e.g. EUR
+	Positions []ChargingSummaryPosition // optional shares of grid and self-produced energy
+}
+
+// Contains the share of an energy source in a charging summary
+type ChargingSummaryPosition struct {
+	Type             model.BillPositionTypeType // gridElectricEnergy or selfProducedElectricEnergy
+	EnergyPercentage float64                    // share of the charged energy in percent
+	CostPercentage   float64                    // share of the total cost in percent
 }
 
 // details about the boundary
@@ -154,6 +180,9 @@ type IncentiveTableDescriptionTier struct {
 	// the tiers type
 	Type model.TierTypeType
 
+	// optional human readable description of the tier, e.g. "Photovoltaic power"
+	Label string
+
 	// each tear has 1 to 3 boundaries
 	// used for different power limits, e.g. 0-1kW x€, 1-3kW y€, ...
 	Boundaries []TierBoundaryDescription
@@ -171,10 +200,54 @@ type IncentiveTariffDescription struct {
 	Tiers []IncentiveTableDescriptionTier
 }
 
+// Details about the incentive table constraints, 0 means unlimited
+type IncentiveTableConstraints struct {
+	MaxTiers             uint // the maximum number of tiers
+	MaxBoundariesPerTier uint // the maximum number of boundaries per tier
+	MaxIncentivesPerTier uint // the maximum number of incentives per tier
+	MaxSlots             uint // the maximum number of slots
+}
+
+// Contains the tiers of an incentive table slot, a slot ends where the next one starts
+type IncentiveTableSlot struct {
+	Start time.Time // The start time of the slot
+	End   time.Time // The end time of the slot, required for the last slot only
+	Tiers []IncentiveTableTier
+}
+
+// Contains the power boundary and incentives of a tier within a slot
+type IncentiveTableTier struct {
+	Id            uint             // the id of the tier description
+	LowerBoundary float64          // the power in W from which the tier applies
+	Incentives    []IncentiveValue // one value per incentive description of the tier
+}
+
+// Contains the value of an incentive
+type IncentiveValue struct {
+	Id    uint    // the id of the incentive description
+	Value float64 // e.g. price per Wh, renewable energy percentage or CO2 emission in kg/Wh
+}
+
+// Contains a measured value and its evaluation period
+type PeriodValue struct {
+	Timestamp time.Time // timestamp of the value
+	Start     time.Time // start of the evaluation period, zero if not provided
+	End       time.Time // end of the evaluation period, zero if not provided
+	Value     float64
+}
+
 // Contains details about power limits or incentives for a defined timeframe
 type DurationSlotValue struct {
 	Duration time.Duration // Duration of this slot
 	Value    float64       // Energy Cost or Power Limit
+}
+
+// Contains a slot of a Power Envelope limit curve, values in W with the passive sign convention
+type PowerLimitCurveSlot struct {
+	Start    time.Time     // UTC start of the slot, fallback curves only use the time of day
+	Duration time.Duration // duration of the slot
+	MinValue float64       // logical minimum, not used by fallback curves
+	MaxValue float64       // logical maximum
 }
 
 type CompressorPowerConsumptionStateType string
@@ -229,18 +302,18 @@ type Setpoint struct {
 	OperationModes []HvacOperationModeType
 }
 
-// constraints for an HVAC temperature setpoint
+// constraints for a setpoint, e.g. an HVAC temperature or a battery power setpoint
 type SetpointConstraints struct {
 	// the setpoint identifier
 	Id uint
 
-	// the minimum allowed temperature value
+	// the minimum allowed setpoint value
 	MinValue float64
 
-	// the maximum allowed temperature value
+	// the maximum allowed setpoint value
 	MaxValue float64
 
-	// the step size for temperature value changes
+	// the step size for setpoint value changes
 	StepSize float64
 }
 
@@ -283,3 +356,12 @@ type RoomHeatingSetpointState struct {
 	// whether the remote feature advertises SetpointListData writes
 	IsWritable bool
 }
+
+// active control mode of a battery inverter
+type BatteryControlModeType string
+
+const (
+	BatteryControlModeTypePower BatteryControlModeType = "power"
+	BatteryControlModeTypePcc   BatteryControlModeType = "pcc"
+	BatteryControlModeTypeAuto  BatteryControlModeType = "auto"
+)

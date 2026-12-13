@@ -41,6 +41,7 @@ func (s *MeasurementSuite) BeforeTest(suiteName, testName string) {
 					model.FunctionTypeMeasurementDescriptionListData,
 					model.FunctionTypeMeasurementConstraintsListData,
 					model.FunctionTypeMeasurementListData,
+					model.FunctionTypeMeasurementSeriesListData,
 				},
 			},
 			{
@@ -99,6 +100,12 @@ func (s *MeasurementSuite) Test_RequestData() {
 		&model.MeasurementListDataSelectorsType{},
 		&model.MeasurementDataElementsType{},
 	)
+	assert.Nil(s.T(), err)
+	assert.NotNil(s.T(), counter)
+}
+
+func (s *MeasurementSuite) Test_RequestSeries() {
+	counter, err := s.measurement.RequestSeries(nil, nil)
 	assert.Nil(s.T(), err)
 	assert.NotNil(s.T(), counter)
 }

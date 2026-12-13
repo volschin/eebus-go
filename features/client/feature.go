@@ -32,15 +32,15 @@ type Feature struct {
 // write: sending the caller's partial input as an unfiltered replacement could
 // otherwise remove unrelated remote entries.
 func prepareListWrite[T any](
-	featureRemote spineapi.FeatureRemoteInterface,
+	feature *Feature,
 	function model.FunctionType,
 	updateData any,
 	data []T,
 ) ([]T, []model.FilterType, error) {
-	if featureRemote == nil {
+	if feature.featureRemote == nil {
 		return nil, nil, api.ErrDataNotAvailable
 	}
-	operation := featureRemote.Operations()[function]
+	operation := feature.featureRemote.Operations()[function]
 	if operation == nil || !operation.Write() {
 		return nil, nil, api.ErrOperationOnFunctionNotSupported
 	}
@@ -48,9 +48,9 @@ func prepareListWrite[T any](
 		return data, []model.FilterType{*model.NewFilterTypePartial()}, nil
 	}
 
-	mergedData, errType := featureRemote.UpdateData(false, function, updateData, nil, nil)
-	if errType != nil {
-		return nil, nil, fmt.Errorf("%w: could not merge cached %s: %s", api.ErrDataNotAvailable, function, errType.String())
+	mergedData, err := feature.mergeFullList(function, updateData, nil, nil)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%w: could not merge cached %s: %s", api.ErrDataNotAvailable, function, err)
 	}
 	merged, ok := mergedData.([]T)
 	if !ok {
@@ -154,6 +154,21 @@ func (f *Feature) AddResponseCallback(
 // add a callback function to be invoked once a result came in
 func (f *Feature) AddResultCallback(function func(msg spineapi.ResponseMessage)) {
 	f.featureLocal.AddResultCallback(function)
+}
+
+// mergeFullList merges data into the remote's cached list for a write replacing the complete list.
+// It fails if the list is unknown or the merge fails, as writing data alone would drop the remote's other entries.
+func (f *Feature) mergeFullList(function model.FunctionType, data any, filterPartial, filterDelete *model.FilterType) (any, error) {
+	if cached := reflect.ValueOf(f.featureRemote.DataCopy(function)); !cached.IsValid() || cached.IsNil() {
+		return nil, api.ErrDataNotAvailable
+	}
+
+	merged, err := f.featureRemote.UpdateData(false, function, data, filterPartial, filterDelete)
+	if err != nil {
+		return nil, errors.New(err.String())
+	}
+
+	return merged, nil
 }
 
 // writeFullList sends a write replacing the remote's complete list data and persists it

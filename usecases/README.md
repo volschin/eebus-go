@@ -8,14 +8,18 @@ Actors:
 
   Use Cases:
   - `cevc`: Coordinated EV Charging
+  - `cob`: Control of Battery
   - `evcc`: EV Commissioning and Configuration
   - `evcem`: EV Charging Electricity Measurement
+  - `evcs`: EV Charging Summary
   - `evsecc`: EVSE Commissioning and Configuration
   - `evsoc`: EV State Of Charge
+  - `itpcm`: Incentive Table based Power Consumption Management
   - `opev`: Overload Protection by EV Charging Current Curtailment
   - `oscev`: Optimization of Self-Consumption During EV Charging
-  - `vabd`: Visualization of Aggregated Battery Data
-  - `vapd`: Visualization of Aggregated Photovoltaic Data
+  - `poen`: Power Envelope
+  - `podf`: Power Demand Forecast
+  - `tout`: Time of Use Tariff
 
 - `cs`: Controllable System
 
@@ -39,8 +43,18 @@ Actors:
   Use Cases:
   - `mpc`: Monitoring of Power Consumption
   - `mgcp`: Monitoring of Grid Connection Point
+  - `moi`: Monitoring of Inverter
+  - `mob`: Monitoring of Battery
 
 - `mu`: Monitored Unit
 
   Use Cases:
   - `mpc`: Monitoring of Power Consumption
+
+- `va`: Visualization Appliance
+
+  Use Cases:
+  - `nid`: Node Identification
+  - `vabd`: Visualization of Aggregated Battery Data
+  - `vapd`: Visualization of Aggregated Photovoltaic Data
+  - `vhan`: Visualization of Heating Area Name

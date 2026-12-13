@@ -268,7 +268,8 @@ func (s *PowerLimitSuite) Test_WriteFailsafeActivePowerLimit() {
 	assert.Nil(s.T(), fErr)
 
 	_, err = s.sut.WriteFailsafeActivePowerLimit(s.monitoredEntity, 6000)
-	assert.Nil(s.T(), err)
+	// the key values are unknown and the remote has no partial writes
+	assert.ErrorIs(s.T(), err, api.ErrDataNotAvailable)
 
 	keyData := &model.DeviceConfigurationKeyValueListDataType{
 		DeviceConfigurationKeyValueData: []model.DeviceConfigurationKeyValueDataType{

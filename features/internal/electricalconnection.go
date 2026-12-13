@@ -85,6 +85,8 @@ func (e *ElectricalConnectionCommon) CheckEventPayloadDataForFilterDescriptionLi
 			if item.ParameterId != nil &&
 				desc.ParameterId != nil &&
 				*item.ParameterId == *desc.ParameterId &&
+				(item.ElectricalConnectionId == nil || desc.ElectricalConnectionId == nil ||
+					*item.ElectricalConnectionId == *desc.ElectricalConnectionId) &&
 				(item.CharacteristicId == nil || desc.CharacteristicId == nil ||
 					*item.CharacteristicId == *desc.CharacteristicId) {
 				return true

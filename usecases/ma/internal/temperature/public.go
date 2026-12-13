@@ -50,13 +50,13 @@ func (e *Monitoring) Temperature(entity spineapi.EntityRemoteInterface, unit mod
 		return 0, api.ErrDataNotAvailable
 	}
 
-	return convertTemperature(data[0].Value.GetValue(), *description.Unit, unit)
+	return ConvertTemperature(data[0].Value.GetValue(), *description.Unit, unit)
 }
 
-// convertTemperature converts a temperature value between degC, degF and K.
+// ConvertTemperature converts a temperature value between degC, degF and K.
 // It returns ErrDataInvalid if the announced unit is not a supported temperature
 // unit, and ErrNotSupported if the requested unit is not.
-func convertTemperature(value float64, from, to model.UnitOfMeasurementType) (float64, error) {
+func ConvertTemperature(value float64, from, to model.UnitOfMeasurementType) (float64, error) {
 	var celsius float64
 	switch from {
 	case model.UnitOfMeasurementTypedegC:

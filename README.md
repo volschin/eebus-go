@@ -11,11 +11,12 @@
 
 ### Additional use cases
 
-HVAC use cases for the configuration or monitoring appliance, e.g. a CEM, which reads and controls DHW circuits, rooms and outdoor temperature sensors of heat pumps and other HVAC devices:
+HVAC use cases for the configuration, monitoring or visualization appliance, e.g. a CEM, which reads and controls DHW circuits, heating circuits, rooms and outdoor temperature sensors of heat pumps and other HVAC devices:
 
 | Use case | Package | Remote actor | Functionality |
 |---|---|---|---|
 | Configuration of DHW System Function (CDSF) | `usecases/ca/cdsf` | DHW Circuit | read the operation modes and the current mode, write the operation mode, start and stop a one-time DHW charge |
+| Configuration of DHW Temperature (CDT) | `usecases/ca/cdt` | DHW Circuit | read the DHW temperature setpoints and their constraints, write a setpoint |
 | Configuration of Room Heating System Function (CRHSF) | `usecases/ca/crhsf` | HVAC Room | read the operation modes and the current mode, write the operation mode |
 | Configuration of Room Cooling System Function (CRCSF) | `usecases/ca/crcsf` | HVAC Room | read the operation modes and the current mode, write the operation mode |
 | Configuration of Room Heating Temperature (CRHT) | `usecases/ca/crht` | HVAC Room | read the temperature setpoints and their constraints, write a setpoint |
@@ -25,8 +26,74 @@ HVAC use cases for the configuration or monitoring appliance, e.g. a CEM, which 
 | Monitoring of Room Cooling System Function (MRCSF) | `usecases/ma/mrcsf` | HVAC Room | read the operation modes and the current mode |
 | Monitoring of Room Temperature (MRT) | `usecases/ma/mrt` | HVAC Room | read the room temperature |
 | Monitoring of Outdoor Temperature (MOT) | `usecases/ma/mot` | Outdoor Temperature Sensor | read the outdoor temperature |
+| Node Identification (NID) | `usecases/va/nid` | Identifiable Node | read the manufacturer data (device name, brand, serial number, vendor, device code, node identification) |
+| Visualization of Heating Area Name (VHAN) | `usecases/va/vhan` | Heating Circuit, Heating Zone, HVAC Room | read the heating area name |
 
-Writes follow the specification: an operation mode is only written when the remote device marks it changeable. `features/client` adds the `Hvac` and `Setpoint` client features used by these use cases.
+Writes follow the specification: an operation mode is only written when the remote device marks it changeable. `features/client` adds the `Hvac` and `Setpoint` client features used by these use cases and user data support to the `DeviceClassification` client feature.
+
+Inverter use cases for the monitoring appliance:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| Monitoring of PV String (MPS) | `usecases/ma/mps` | PV String | read the DC power, current, voltage and energy, the insulation resistance, tilt, azimuth and internal temperature |
+
+E-Mobility use cases for the Energy Broker, e.g. a CEM:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| EV Charging Summary (EVCS) | `usecases/cem/evcs` | EVSE | report a charging summary request, write the charged energy, its cost and the grid and self-produced shares |
+
+`features/client` adds the `Bill` client feature used by this use case.
+
+Grid use case for the CEM, which informs an Energy Broker or Transmission Broker:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| Power Demand Forecast (PODF) | `usecases/cem/podf` | Energy Broker, Transmission Broker | provide the building's active power forecast and its contractual consumption and production nominal max |
+
+`features/server` adds the `TimeSeries` server feature used by this use case.
+
+Battery use case for the CEM, which controls the battery of an inverter:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| Control of Battery (COB) | `usecases/cem/cob` | Inverter | read and write the battery AC/DC and PCC power setpoints, the max (dis)charge powers, the active control mode, the failsafe setpoints and failsafe duration minimum, read the default powers, heartbeat |
+
+Inverter use cases for the monitoring appliance, e.g. a CEM, which reads the data of a battery behind a hybrid or battery inverter:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| Monitoring of Battery (MOB) | `usecases/ma/mob` | Battery | read the identification, operating state, state of charge, health and energy, usable capacity, DC power, current, voltage and energy, load cycle count, battery type, nominal capacity and charge/discharge power, maximum cycles per day and internal temperature |
+
+Inverter use case for the monitoring appliance, e.g. a CEM, which reads data of PV, battery and hybrid inverters:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| Monitoring of Inverter (MOI) | `usecases/ma/moi` | Inverter | read identification, grid code, operating and detailed states, apparent and reactive power, AC yields incl. history, power factor, nominal and battery power limits, internal temperature |
+
+`features/client` adds the `StateInformation` client feature and measurement series requests used by this use case.
+
+Energy management use cases for the CEM:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| Incentive Table based Power Consumption Management (ITPCM) | `usecases/cem/itpcm` | Energy Consumer (heat pump) | read the negotiation options, write the committed and preliminary incentive tables when requested or writeable, read the committed and preliminary power plans |
+
+Grid use cases for the CEM, which receives limits from the grid operator:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| Power Envelope (POEN) | `usecases/cem/poen` | Transmission Broker | receive and validate consumption, production and fallback limit curves, provide the curve constraints and the default fallback curves |
+
+`features/server` adds the `TimeSeries` server feature used by this use case.
+
+Grid use cases for the CEM, which receives tariffs from the energy service provider and the grid operator:
+
+| Use case | Package | Remote actor | Functionality |
+|---|---|---|---|
+| Time of Use Tariff (TOUT) | `usecases/cem/tout` | Energy Broker, Transmission Broker | receive and validate incentive tables with the price of energy and the transmission fee for consumption and production, request a tariff update |
+
+`features/server` adds the `IncentiveTable` server feature used by this use case.
 
 ## Introduction
 

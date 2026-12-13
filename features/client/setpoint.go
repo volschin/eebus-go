@@ -61,21 +61,52 @@ func (s *Setpoint) RequestSetpoints(
 	return s.requestData(model.FunctionTypeSetpointListData, selector, elements)
 }
 
-// write the given setpoint data to the remote device,
+// write the given setpoint data to the remote device, optionally deleting elements first,
 // returns the message counter of the sent message
 func (s *Setpoint) WriteSetpointListData(
 	data []model.SetpointDataType,
+	deleteSelectors *model.SetpointListDataSelectorsType,
+	deleteElements *model.SetpointDataElementsType,
 ) (*model.MsgCounterType, error) {
 	if len(data) == 0 {
 		return nil, api.ErrMissingData
 	}
 
-	updateData := &model.SetpointListDataType{SetpointData: data}
-	data, filters, err := prepareListWrite(
-		s.featureRemote, model.FunctionTypeSetpointListData, updateData, data,
-	)
-	if err != nil {
-		return nil, err
+	// the remote server has to advertise the write operation for this function
+	operation := s.featureRemote.Operations()[model.FunctionTypeSetpointListData]
+	if operation == nil || !operation.Write() {
+		return nil, api.ErrOperationOnFunctionNotSupported
+	}
+
+	var filters []model.FilterType
+	var delFilter *model.FilterType
+	if deleteSelectors != nil && deleteElements != nil {
+		delFilter = &model.FilterType{
+			CmdControl:                &model.CmdControlType{Delete: &model.ElementTagType{}},
+			SetpointListDataSelectors: deleteSelectors,
+			SetpointDataElements:      deleteElements,
+		}
+		filters = append(filters, *delFilter)
+	}
+	filters = append(filters, *model.NewFilterTypePartial())
+
+	// use a partial write when the server supports it, otherwise merge the
+	// modified entries into the cached list and write the complete list, so
+	// unrelated setpoints are not dropped by a full replacement
+	if !operation.WritePartial() {
+		filters = nil
+		updateData := &model.SetpointListDataType{
+			SetpointData: data,
+		}
+		mergedData, err := s.mergeFullList(model.FunctionTypeSetpointListData, updateData, nil, delFilter)
+		if err != nil {
+			return nil, err
+		}
+		merged, ok := mergedData.([]model.SetpointDataType)
+		if !ok || len(merged) == 0 {
+			return nil, api.ErrDataInvalid
+		}
+		data = merged
 	}
 
 	cmd := model.CmdType{

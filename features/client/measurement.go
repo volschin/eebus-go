@@ -58,3 +58,11 @@ func (m *Measurement) RequestData(
 ) (*model.MsgCounterType, error) {
 	return m.requestData(model.FunctionTypeMeasurementListData, selector, elements)
 }
+
+// request FunctionTypeMeasurementSeriesListData from a remote entity
+func (m *Measurement) RequestSeries(
+	selector *model.MeasurementSeriesListDataSelectorsType,
+	elements *model.MeasurementSeriesDataElementsType,
+) (*model.MsgCounterType, error) {
+	return m.requestData(model.FunctionTypeMeasurementSeriesListData, selector, elements)
+}

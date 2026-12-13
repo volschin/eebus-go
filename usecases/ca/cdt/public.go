@@ -147,7 +147,7 @@ func (e *CDT) WriteSetpoint(
 		SetpointId: &setpointID,
 		Value:      model.NewScaledNumberType(degC),
 	}}
-	msgCounter, err := sp.WriteSetpointListData(writeData)
+	msgCounter, err := sp.WriteSetpointListData(writeData, nil, nil)
 	if err != nil || msgCounter == nil {
 		if err != nil {
 			return nil, err

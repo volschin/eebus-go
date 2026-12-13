@@ -241,8 +241,8 @@ func (_c *SetpointClientInterface_RequestSetpoints_Call) RunAndReturn(run func(s
 }
 
 // WriteSetpointListData provides a mock function for the type SetpointClientInterface
-func (_mock *SetpointClientInterface) WriteSetpointListData(data []model.SetpointDataType) (*model.MsgCounterType, error) {
-	ret := _mock.Called(data)
+func (_mock *SetpointClientInterface) WriteSetpointListData(data []model.SetpointDataType, deleteSelectors *model.SetpointListDataSelectorsType, deleteElements *model.SetpointDataElementsType) (*model.MsgCounterType, error) {
+	ret := _mock.Called(data, deleteSelectors, deleteElements)
 
 	if len(ret) == 0 {
 		panic("no return value specified for WriteSetpointListData")
@@ -250,18 +250,18 @@ func (_mock *SetpointClientInterface) WriteSetpointListData(data []model.Setpoin
 
 	var r0 *model.MsgCounterType
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func([]model.SetpointDataType) (*model.MsgCounterType, error)); ok {
-		return returnFunc(data)
+	if returnFunc, ok := ret.Get(0).(func([]model.SetpointDataType, *model.SetpointListDataSelectorsType, *model.SetpointDataElementsType) (*model.MsgCounterType, error)); ok {
+		return returnFunc(data, deleteSelectors, deleteElements)
 	}
-	if returnFunc, ok := ret.Get(0).(func([]model.SetpointDataType) *model.MsgCounterType); ok {
-		r0 = returnFunc(data)
+	if returnFunc, ok := ret.Get(0).(func([]model.SetpointDataType, *model.SetpointListDataSelectorsType, *model.SetpointDataElementsType) *model.MsgCounterType); ok {
+		r0 = returnFunc(data, deleteSelectors, deleteElements)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*model.MsgCounterType)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func([]model.SetpointDataType) error); ok {
-		r1 = returnFunc(data)
+	if returnFunc, ok := ret.Get(1).(func([]model.SetpointDataType, *model.SetpointListDataSelectorsType, *model.SetpointDataElementsType) error); ok {
+		r1 = returnFunc(data, deleteSelectors, deleteElements)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -275,18 +275,30 @@ type SetpointClientInterface_WriteSetpointListData_Call struct {
 
 // WriteSetpointListData is a helper method to define mock.On call
 //   - data []model.SetpointDataType
-func (_e *SetpointClientInterface_Expecter) WriteSetpointListData(data any) *SetpointClientInterface_WriteSetpointListData_Call {
-	return &SetpointClientInterface_WriteSetpointListData_Call{Call: _e.mock.On("WriteSetpointListData", data)}
+//   - deleteSelectors *model.SetpointListDataSelectorsType
+//   - deleteElements *model.SetpointDataElementsType
+func (_e *SetpointClientInterface_Expecter) WriteSetpointListData(data any, deleteSelectors any, deleteElements any) *SetpointClientInterface_WriteSetpointListData_Call {
+	return &SetpointClientInterface_WriteSetpointListData_Call{Call: _e.mock.On("WriteSetpointListData", data, deleteSelectors, deleteElements)}
 }
 
-func (_c *SetpointClientInterface_WriteSetpointListData_Call) Run(run func(data []model.SetpointDataType)) *SetpointClientInterface_WriteSetpointListData_Call {
+func (_c *SetpointClientInterface_WriteSetpointListData_Call) Run(run func(data []model.SetpointDataType, deleteSelectors *model.SetpointListDataSelectorsType, deleteElements *model.SetpointDataElementsType)) *SetpointClientInterface_WriteSetpointListData_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 []model.SetpointDataType
 		if args[0] != nil {
 			arg0 = args[0].([]model.SetpointDataType)
 		}
+		var arg1 *model.SetpointListDataSelectorsType
+		if args[1] != nil {
+			arg1 = args[1].(*model.SetpointListDataSelectorsType)
+		}
+		var arg2 *model.SetpointDataElementsType
+		if args[2] != nil {
+			arg2 = args[2].(*model.SetpointDataElementsType)
+		}
 		run(
 			arg0,
+			arg1,
+			arg2,
 		)
 	})
 	return _c
@@ -297,7 +309,7 @@ func (_c *SetpointClientInterface_WriteSetpointListData_Call) Return(msgCounterT
 	return _c
 }
 
-func (_c *SetpointClientInterface_WriteSetpointListData_Call) RunAndReturn(run func(data []model.SetpointDataType) (*model.MsgCounterType, error)) *SetpointClientInterface_WriteSetpointListData_Call {
+func (_c *SetpointClientInterface_WriteSetpointListData_Call) RunAndReturn(run func(data []model.SetpointDataType, deleteSelectors *model.SetpointListDataSelectorsType, deleteElements *model.SetpointDataElementsType) (*model.MsgCounterType, error)) *SetpointClientInterface_WriteSetpointListData_Call {
 	_c.Call.Return(run)
 	return _c
 }

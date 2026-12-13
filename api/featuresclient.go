@@ -2,9 +2,38 @@ package api
 
 import "github.com/evcc-io/spine-go/model"
 
+type BillClientInterface interface {
+	BillCommonInterface
+
+	// request FunctionTypeBillDescriptionListData from a remote entity
+	RequestBillDescriptions(
+		selector *model.BillDescriptionListDataSelectorsType,
+		elements *model.BillDescriptionDataElementsType,
+	) (*model.MsgCounterType, error)
+
+	// request FunctionTypeBillConstraintsListData from a remote entity
+	RequestBillConstraints(
+		selector *model.BillConstraintsListDataSelectorsType,
+		elements *model.BillConstraintsDataElementsType,
+	) (*model.MsgCounterType, error)
+
+	// request FunctionTypeBillListData from a remote entity
+	RequestBillData(
+		selector *model.BillListDataSelectorsType,
+		elements *model.BillDataElementsType,
+	) (*model.MsgCounterType, error)
+
+	// write bill data with a partial write
+	// returns an error if this failed
+	WriteBillData(data []model.BillDataType) (*model.MsgCounterType, error)
+}
+
 type DeviceClassificationClientInterface interface {
 	// request DeviceClassificationManufacturerData from a remote device entity
 	RequestManufacturerDetails() (*model.MsgCounterType, error)
+
+	// request DeviceClassificationUserData from a remote device entity
+	RequestUserData() (*model.MsgCounterType, error)
 }
 
 type DeviceConfigurationClientInterface interface {
@@ -132,6 +161,12 @@ type IncentiveTableClientInterface interface {
 	// returns an error if this failed
 	WriteDescriptions(data []model.IncentiveTableDescriptionType) (*model.MsgCounterType, error)
 
+	// write the description of a single tariff, replacing its previous tiers with a delete-add partial write
+	WriteTariffDescription(data model.IncentiveTableDescriptionType) (*model.MsgCounterType, error)
+
+	// write the slots of a single tariff, replacing its previous slots with a delete-add partial write
+	WriteTariffValues(data model.IncentiveTableType) (*model.MsgCounterType, error)
+
 	// write incentivetable descriptions
 	// returns an error if this failed
 	WriteValues(data []model.IncentiveTableType) (*model.MsgCounterType, error)
@@ -183,6 +218,12 @@ type MeasurementClientInterface interface {
 		selector *model.MeasurementListDataSelectorsType,
 		elements *model.MeasurementDataElementsType,
 	) (*model.MsgCounterType, error)
+
+	// request FunctionTypeMeasurementSeriesListData from a remote entity
+	RequestSeries(
+		selector *model.MeasurementSeriesListDataSelectorsType,
+		elements *model.MeasurementSeriesDataElementsType,
+	) (*model.MsgCounterType, error)
 }
 
 type SetpointClientInterface interface {
@@ -204,9 +245,13 @@ type SetpointClientInterface interface {
 		elements *model.SetpointDataElementsType,
 	) (*model.MsgCounterType, error)
 
-	// write setpoint data
+	// write setpoint data, optionally deleting the given elements first
 	// returns an error if this failed
-	WriteSetpointListData(data []model.SetpointDataType) (*model.MsgCounterType, error)
+	WriteSetpointListData(
+		data []model.SetpointDataType,
+		deleteSelectors *model.SetpointListDataSelectorsType,
+		deleteElements *model.SetpointDataElementsType,
+	) (*model.MsgCounterType, error)
 }
 
 type SmartEnergyManagementPsClientInterface interface {
@@ -216,6 +261,14 @@ type SmartEnergyManagementPsClientInterface interface {
 	// write SmartEnergyManagementPsData
 	// returns an error if this failed
 	WriteData(data *model.SmartEnergyManagementPsDataType) (*model.MsgCounterType, error)
+}
+
+type StateInformationClientInterface interface {
+	// request FunctionTypeStateInformationListData from a remote entity
+	RequestData(
+		selector *model.StateInformationListDataSelectorsType,
+		elements *model.StateInformationDataElementsType,
+	) (*model.MsgCounterType, error)
 }
 
 type TimeSeriesClientInterface interface {

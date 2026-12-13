@@ -114,14 +114,15 @@ Actor-based implementations of specific EEBUS use cases following the EEBUS spec
 **Customer Energy Management (CEM) — `usecases/cem/`:**
 
 - `cevc`: Coordinated EV Charging
+- `cob`: Control of Battery
 - `evcc`: EV Commissioning and Configuration
 - `evcem`: EV Charging Electricity Measurement
+- `evcs`: EV Charging Summary
 - `evsecc`: EVSE Commissioning and Configuration
 - `evsoc`: EV State Of Charge
 - `opev`: Overload Protection by EV Charging Current Curtailment
 - `oscev`: Optimization of Self-Consumption During EV Charging
-- `vabd`: Visualization of Aggregated Battery Data
-- `vapd`: Visualization of Aggregated Photovoltaic Data
+- `podf`: Power Demand Forecast
 
 **Controllable System (CS) — `usecases/cs/`:**
 
@@ -137,6 +138,15 @@ Actor-based implementations of specific EEBUS use cases following the EEBUS spec
 
 - `mpc`: Monitoring of Power Consumption
 - `mgcp`: Monitoring of Grid Connection Point
+- `moi`: Monitoring of Inverter
+- `mob`: Monitoring of Battery
+- `mps`: Monitoring of PV String
+
+**Visualization Appliance (VA) — `usecases/va/`:**
+
+- `vabd`: Visualization of Aggregated Battery Data
+- `vapd`: Visualization of Aggregated Photovoltaic Data
+- `vhan`: Visualization of Heating Area Name
 
 ### 5. Use Case Base (`usecases/usecase/`)
 
