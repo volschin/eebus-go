@@ -16,12 +16,14 @@ type CEVC struct {
 var _ ucapi.CemCEVCInterface = (*CEVC)(nil)
 
 // Add support for the Coordinated EV Charging (CEVC) use case
-// as a CEM actor
+// as an Energy Broker or CEM actor
 //
 // Parameters:
 //   - localEntity: The local entity which should support the use case
 //   - eventCB: The callback to be called when an event is triggered (optional, can be nil)
-func NewCEVC(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventCallback) *CEVC {
+//   - energyGuard: The local entity is also the Energy Guard, e.g. with OPEV or OSCEV.
+//     Announces the actor CEM instead of EnergyBroker and the Energy Guard scenarios 5 and 7
+func NewCEVC(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventCallback, energyGuard bool) *CEVC {
 	validActorTypes := []model.UseCaseActorType{
 		model.UseCaseActorTypeEV,
 	}
@@ -49,19 +51,22 @@ func NewCEVC(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventC
 			Mandatory:      true,
 			ServerFeatures: []model.FeatureTypeType{model.FeatureTypeTypeTimeSeries},
 		},
-		{
-			Scenario:  model.UseCaseScenarioSupportType(6),
-			Mandatory: true,
-		},
-		{
-			Scenario:  model.UseCaseScenarioSupportType(8),
-			Mandatory: true,
-		},
+	}
+
+	// heartbeat and error state: 5 and 7 of the Energy Guard, 6 and 8 of the Energy Broker
+	actor := model.UseCaseActorTypeEnergyBroker
+	scenarios := []model.UseCaseScenarioSupportType{6, 8}
+	if energyGuard {
+		actor = model.UseCaseActorTypeCEM
+		scenarios = []model.UseCaseScenarioSupportType{5, 6, 7, 8}
+	}
+	for _, scenario := range scenarios {
+		useCaseScenarios = append(useCaseScenarios, api.UseCaseScenario{Scenario: scenario, Mandatory: true})
 	}
 
 	usecase := usecase.NewUseCaseBase(
 		localEntity,
-		model.UseCaseActorTypeEnergyBroker,
+		actor,
 		model.UseCaseNameTypeCoordinatedEVCharging,
 		"1.0.1",
 		"release",

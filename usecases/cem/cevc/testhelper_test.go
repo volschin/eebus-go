@@ -76,7 +76,7 @@ func (s *CemCEVCSuite) BeforeTest(suiteName, testName string) {
 	mockRemoteFeature.EXPECT().Operations().Return(nil).Maybe()
 
 	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeCEM)
-	s.sut = NewCEVC(localEntity, s.Event)
+	s.sut = NewCEVC(localEntity, s.Event, false)
 	_ = s.sut.AddFeatures()
 	s.sut.AddUseCase()
 
