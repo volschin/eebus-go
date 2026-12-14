@@ -362,6 +362,12 @@ func (s *RoomTemperatureSuite) Test_WriteSetpoint_Result() {
 		done := make(chan model.MsgCounterType, 1)
 		counter, err := s.sut.WriteSetpointForId(s.hvacRoomEntity, 1, 19, func(result model.ResultDataType, ref model.MsgCounterType) {
 			assert.Equal(s.T(), code, *result.ErrorNumber)
+			if code == model.ErrorNumberTypeCommandRejected {
+				setpoints, err := s.sut.Setpoints(s.hvacRoomEntity)
+				if assert.NoError(s.T(), err) && assert.Len(s.T(), setpoints, 2) {
+					assert.Equal(s.T(), 21.0, setpoints[0].Value)
+				}
+			}
 			done <- ref
 		})
 		require.NoError(s.T(), err)

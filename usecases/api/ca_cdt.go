@@ -39,6 +39,7 @@ type CaCDTInterface interface {
 	//   - entity: the entity of the DHW circuit
 	//   - mode: the DHW operation mode the setpoint is used for (on, off or eco)
 	//   - degC: the temperature setpoint in degree Celsius, converted to the unit announced by the DHW circuit
+	//   - resultCB: optional write result callback. When provided, a successful result also triggers a setpoint read request.
 	//
 	// possible errors:
 	//   - ErrNotSupported if the setpoint is not changeable or the mode is auto
@@ -58,6 +59,7 @@ type CaCDTInterface interface {
 	//   - entity: the entity of the DHW circuit
 	//   - id: the setpoint id as returned by Setpoints
 	//   - degC: the temperature setpoint in degree Celsius, converted to the unit announced by the DHW circuit
+	//   - resultCB: optional write result callback. When provided, a successful result also triggers a setpoint read request.
 	//
 	// possible errors:
 	//   - ErrNotSupported if the setpoint is not changeable

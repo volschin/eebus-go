@@ -39,6 +39,7 @@ type CaCRCTInterface interface {
 	//   - entity: the entity of the HVAC room
 	//   - mode: the cooling operation mode the setpoint is used for (on, off or eco)
 	//   - degC: the temperature setpoint in degree Celsius, converted to the unit announced by the HVAC room
+	//   - resultCB: optional write result callback. When provided, a successful result also triggers a setpoint read request.
 	//
 	// possible errors:
 	//   - ErrNotSupported if the setpoint is not changeable or the mode is auto
@@ -58,6 +59,7 @@ type CaCRCTInterface interface {
 	//   - entity: the entity of the HVAC room
 	//   - id: the setpoint id as returned by Setpoints
 	//   - degC: the temperature setpoint in degree Celsius, converted to the unit announced by the HVAC room
+	//   - resultCB: optional write result callback. When provided, a successful result also triggers a setpoint read request.
 	//
 	// possible errors:
 	//   - ErrNotSupported if the setpoint is not changeable

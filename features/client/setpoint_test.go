@@ -2,6 +2,7 @@ package client
 
 import (
 	"testing"
+	"time"
 
 	"github.com/evcc-io/eebus-go/api"
 	shipapi "github.com/evcc-io/ship-go/api"
@@ -12,6 +13,7 @@ import (
 	"github.com/evcc-io/spine-go/util"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -134,15 +136,39 @@ func (s *SetpointSuite) Test_WriteSetpointListData_PartialDelete() {
 			Value:      model.NewScaledNumberType(21),
 		},
 	}
-	counter, err := setpoint.WriteSetpointListData(
+	results := make(chan model.MsgCounterType, 1)
+	counter, err := setpoint.WriteSetpointListDataWithResult(
 		data,
 		&model.SetpointListDataSelectorsType{SetpointId: util.Ptr(model.SetpointIdType(1))},
 		&model.SetpointDataElementsType{TimePeriod: &model.TimePeriodElementsType{}},
+		func(result model.ResultDataType, counter model.MsgCounterType) {
+			assert.Equal(s.T(), util.Ptr(model.ErrorNumberTypeNoError), result.ErrorNumber)
+			results <- counter
+		},
 	)
-	assert.Nil(s.T(), err)
-	assert.NotNil(s.T(), counter)
+	require.NoError(s.T(), err)
+	require.NotNil(s.T(), counter)
 	assert.Contains(s.T(), string(s.sentMessage), `"delete"`)
 	assert.Contains(s.T(), string(s.sentMessage), `"partial"`)
+
+	require.Nil(s.T(), setpoint.featureLocal.HandleMessage(&spineapi.Message{
+		RequestHeader: &model.HeaderType{
+			MsgCounter: util.Ptr(model.MsgCounterType(100)), MsgCounterReference: counter,
+		},
+		CmdClassifier: model.CmdClassifierTypeResult,
+		Cmd: model.CmdType{ResultData: &model.ResultDataType{
+			ErrorNumber: util.Ptr(model.ErrorNumberTypeNoError),
+		}},
+		FeatureRemote: setpoint.featureRemote,
+		EntityRemote:  remoteEntity,
+		DeviceRemote:  remoteEntity.Device(),
+	}))
+	select {
+	case ref := <-results:
+		assert.Equal(s.T(), *counter, ref)
+	case <-time.After(time.Second):
+		s.T().Fatal("missing result callback")
+	}
 }
 
 func TestSetpointFullWriteAbortsOnMergeError(t *testing.T) {

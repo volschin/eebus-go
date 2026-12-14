@@ -127,6 +127,7 @@ func (e *RoomTemperature) SetpointConstraints(entity spineapi.EntityRemoteInterf
 //
 // The returned message counter and the resultCB let the caller observe the
 // device result: a non-zero ResultData.ErrorNumber signals a rejected write.
+// A non-nil resultCB also enables a setpoint read request on success to pick up any device rounding.
 func (e *RoomTemperature) WriteSetpoint(
 	entity spineapi.EntityRemoteInterface,
 	mode ucapi.HvacOperationModeType,
@@ -151,7 +152,9 @@ func (e *RoomTemperature) WriteSetpoint(
 }
 
 // write the room temperature setpoint in degree Celsius by setpoint id,
-// e.g. for a setpoint only used by the auto mode
+// e.g. for a setpoint only used by the auto mode.
+//
+// A non-nil resultCB also enables a setpoint read request on success to pick up any device rounding.
 func (e *RoomTemperature) WriteSetpointForId(
 	entity spineapi.EntityRemoteInterface,
 	id uint,
@@ -224,27 +227,25 @@ func (e *RoomTemperature) writeSetpoint(
 		},
 	}
 
-	msgCounter, err := sp.WriteSetpointListData(data, nil, nil)
+	var onResult func(model.ResultDataType, model.MsgCounterType)
+	if resultCB != nil {
+		onResult = func(result model.ResultDataType, counter model.MsgCounterType) {
+			// Read back the value the device accepted, which may have been rounded.
+			if result.ErrorNumber != nil && *result.ErrorNumber == model.ErrorNumberTypeNoError {
+				_, _ = sp.RequestSetpoints(nil, nil)
+			}
+			resultCB(result, counter)
+		}
+	}
+
+	msgCounter, err := sp.WriteSetpointListDataWithResult(data, nil, nil, onResult)
 	if err != nil {
 		return nil, err
 	}
 	if msgCounter == nil {
 		return nil, api.ErrDataInvalid
 	}
-	if resultCB == nil {
-		return msgCounter, nil
-	}
-
-	// Read back the value the device accepted, which may have been rounded.
-	err = sp.AddResponseCallback(*msgCounter, func(msg spineapi.ResponseMessage) {
-		if response, ok := msg.Data.(*model.ResultDataType); ok {
-			if response.ErrorNumber != nil && *response.ErrorNumber == model.ErrorNumberTypeNoError {
-				_, _ = sp.RequestSetpoints(nil, nil)
-			}
-			resultCB(*response, *msgCounter)
-		}
-	})
-	return msgCounter, err
+	return msgCounter, nil
 }
 
 // return the ids of the setpoints related to the system function

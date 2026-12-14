@@ -6,6 +6,7 @@ import (
 	"reflect"
 
 	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/ship-go/logging"
 	spineapi "github.com/evcc-io/spine-go/api"
 	"github.com/evcc-io/spine-go/model"
 )
@@ -141,6 +142,13 @@ func (f *Feature) mergeFullList(function model.FunctionType, data any, filterPar
 // writeFullList sends a write replacing the remote's complete list data and persists it
 // as the remote's state right away, restoring the previous state if the write is rejected.
 func (f *Feature) writeFullList(function model.FunctionType, data any, cmd model.CmdType) (*model.MsgCounterType, error) {
+	return f.writeFullListWithResponse(function, data, cmd, nil)
+}
+
+// writeFullListWithResponse invokes responseCB after any cache rollback.
+func (f *Feature) writeFullListWithResponse(
+	function model.FunctionType, data any, cmd model.CmdType, responseCB func(spineapi.ResponseMessage),
+) (*model.MsgCounterType, error) {
 	msgCounter, err := f.remoteDevice.Sender().Write(f.featureLocal.Address(), f.featureRemote.Address(), cmd)
 	if err != nil || msgCounter == nil {
 		return msgCounter, err
@@ -153,23 +161,31 @@ func (f *Feature) writeFullList(function model.FunctionType, data any, cmd model
 	persisted := f.featureRemote.DataCopy(function)
 
 	// nothing to restore if the remote's state was unknown before
-	if prev == nil {
+	if prev == nil && responseCB == nil {
 		return msgCounter, nil
 	}
 
-	_ = f.featureLocal.AddResponseCallback(*msgCounter, func(msg spineapi.ResponseMessage) {
-		res, ok := msg.Data.(*model.ResultDataType)
-		if !ok || model.NewErrorTypeFromResult(res) == nil {
-			return
+	f.addWriteResponseCallback(*msgCounter, func(msg spineapi.ResponseMessage) {
+		if res, ok := msg.Data.(*model.ResultDataType); ok && model.NewErrorTypeFromResult(res) != nil && prev != nil {
+			// a later write or notify replaced this write's state, keep it
+			if reflect.DeepEqual(f.featureRemote.DataCopy(function), persisted) {
+				_, _ = f.featureRemote.UpdateData(true, function, prev, nil, nil)
+			}
 		}
 
-		// a later write or notify replaced this write's state, keep it
-		if reflect.DeepEqual(f.featureRemote.DataCopy(function), persisted) {
-			_, _ = f.featureRemote.UpdateData(true, function, prev, nil, nil)
+		if responseCB != nil {
+			responseCB(msg)
 		}
 	})
 
 	return msgCounter, nil
+}
+
+// A registration error does not change the outcome of an already sent write.
+func (f *Feature) addWriteResponseCallback(counter model.MsgCounterType, responseCB func(spineapi.ResponseMessage)) {
+	if err := f.AddResponseCallback(counter, responseCB); err != nil {
+		logging.Log().Error(err)
+	}
 }
 
 // helper method which adds checking if the feature is available and the operation is allowed
