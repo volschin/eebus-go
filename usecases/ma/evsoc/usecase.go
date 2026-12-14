@@ -34,6 +34,18 @@ func NewEVSOC(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEvent
 			Mandatory:      true,
 			ServerFeatures: []model.FeatureTypeType{model.FeatureTypeTypeMeasurement},
 		},
+		{
+			Scenario:       model.UseCaseScenarioSupportType(2),
+			ServerFeatures: []model.FeatureTypeType{model.FeatureTypeTypeElectricalConnection},
+		},
+		{
+			Scenario:       model.UseCaseScenarioSupportType(3),
+			ServerFeatures: []model.FeatureTypeType{model.FeatureTypeTypeMeasurement},
+		},
+		{
+			Scenario:       model.UseCaseScenarioSupportType(4),
+			ServerFeatures: []model.FeatureTypeType{model.FeatureTypeTypeMeasurement},
+		},
 	}
 
 	usecase := usecase.NewUseCaseBase(

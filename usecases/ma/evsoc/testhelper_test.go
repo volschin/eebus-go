@@ -35,15 +35,15 @@ type MaEVSOCSuite struct {
 	mockRemoteEntity *spinemocks.EntityRemoteInterface
 	evEntity         spineapi.EntityRemoteInterface
 
-	eventCalled bool
+	events []api.EventType
 }
 
 func (s *MaEVSOCSuite) Event(ski string, device spineapi.DeviceRemoteInterface, entity spineapi.EntityRemoteInterface, event api.EventType) {
-	s.eventCalled = true
+	s.events = append(s.events, event)
 }
 
 func (s *MaEVSOCSuite) BeforeTest(suiteName, testName string) {
-	s.eventCalled = false
+	s.events = nil
 	cert, _ := cert.CreateCertificate("test", "test", "DE", "test")
 	configuration, _ := api.NewConfiguration(
 		"test", "test", "test", "test",
@@ -109,6 +109,7 @@ func setupDevices(
 		{model.FeatureTypeTypeElectricalConnection,
 			[]model.FunctionType{
 				model.FunctionTypeElectricalConnectionParameterDescriptionListData,
+				model.FunctionTypeElectricalConnectionCharacteristicListData,
 			},
 		},
 	}

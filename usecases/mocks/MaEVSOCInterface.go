@@ -275,6 +275,66 @@ func (_c *MaEVSOCInterface_IsScenarioAvailableAtEntity_Call) RunAndReturn(run fu
 	return _c
 }
 
+// NominalCapacity provides a mock function for the type MaEVSOCInterface
+func (_mock *MaEVSOCInterface) NominalCapacity(entity api.EntityRemoteInterface) (float64, error) {
+	ret := _mock.Called(entity)
+
+	if len(ret) == 0 {
+		panic("no return value specified for NominalCapacity")
+	}
+
+	var r0 float64
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) (float64, error)); ok {
+		return returnFunc(entity)
+	}
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) float64); ok {
+		r0 = returnFunc(entity)
+	} else {
+		r0 = ret.Get(0).(float64)
+	}
+	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface) error); ok {
+		r1 = returnFunc(entity)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MaEVSOCInterface_NominalCapacity_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'NominalCapacity'
+type MaEVSOCInterface_NominalCapacity_Call struct {
+	*mock.Call
+}
+
+// NominalCapacity is a helper method to define mock.On call
+//   - entity api.EntityRemoteInterface
+func (_e *MaEVSOCInterface_Expecter) NominalCapacity(entity interface{}) *MaEVSOCInterface_NominalCapacity_Call {
+	return &MaEVSOCInterface_NominalCapacity_Call{Call: _e.mock.On("NominalCapacity", entity)}
+}
+
+func (_c *MaEVSOCInterface_NominalCapacity_Call) Run(run func(entity api.EntityRemoteInterface)) *MaEVSOCInterface_NominalCapacity_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 api.EntityRemoteInterface
+		if args[0] != nil {
+			arg0 = args[0].(api.EntityRemoteInterface)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MaEVSOCInterface_NominalCapacity_Call) Return(f float64, err error) *MaEVSOCInterface_NominalCapacity_Call {
+	_c.Call.Return(f, err)
+	return _c
+}
+
+func (_c *MaEVSOCInterface_NominalCapacity_Call) RunAndReturn(run func(entity api.EntityRemoteInterface) (float64, error)) *MaEVSOCInterface_NominalCapacity_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // RemoteEntitiesScenarios provides a mock function for the type MaEVSOCInterface
 func (_mock *MaEVSOCInterface) RemoteEntitiesScenarios() []api0.RemoteEntityScenarios {
 	ret := _mock.Called()
@@ -410,6 +470,126 @@ func (_c *MaEVSOCInterface_StateOfCharge_Call) Return(f float64, err error) *MaE
 }
 
 func (_c *MaEVSOCInterface_StateOfCharge_Call) RunAndReturn(run func(entity api.EntityRemoteInterface) (float64, error)) *MaEVSOCInterface_StateOfCharge_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// StateOfHealth provides a mock function for the type MaEVSOCInterface
+func (_mock *MaEVSOCInterface) StateOfHealth(entity api.EntityRemoteInterface) (float64, error) {
+	ret := _mock.Called(entity)
+
+	if len(ret) == 0 {
+		panic("no return value specified for StateOfHealth")
+	}
+
+	var r0 float64
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) (float64, error)); ok {
+		return returnFunc(entity)
+	}
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) float64); ok {
+		r0 = returnFunc(entity)
+	} else {
+		r0 = ret.Get(0).(float64)
+	}
+	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface) error); ok {
+		r1 = returnFunc(entity)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MaEVSOCInterface_StateOfHealth_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'StateOfHealth'
+type MaEVSOCInterface_StateOfHealth_Call struct {
+	*mock.Call
+}
+
+// StateOfHealth is a helper method to define mock.On call
+//   - entity api.EntityRemoteInterface
+func (_e *MaEVSOCInterface_Expecter) StateOfHealth(entity interface{}) *MaEVSOCInterface_StateOfHealth_Call {
+	return &MaEVSOCInterface_StateOfHealth_Call{Call: _e.mock.On("StateOfHealth", entity)}
+}
+
+func (_c *MaEVSOCInterface_StateOfHealth_Call) Run(run func(entity api.EntityRemoteInterface)) *MaEVSOCInterface_StateOfHealth_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 api.EntityRemoteInterface
+		if args[0] != nil {
+			arg0 = args[0].(api.EntityRemoteInterface)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MaEVSOCInterface_StateOfHealth_Call) Return(f float64, err error) *MaEVSOCInterface_StateOfHealth_Call {
+	_c.Call.Return(f, err)
+	return _c
+}
+
+func (_c *MaEVSOCInterface_StateOfHealth_Call) RunAndReturn(run func(entity api.EntityRemoteInterface) (float64, error)) *MaEVSOCInterface_StateOfHealth_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// TravelRange provides a mock function for the type MaEVSOCInterface
+func (_mock *MaEVSOCInterface) TravelRange(entity api.EntityRemoteInterface) (float64, error) {
+	ret := _mock.Called(entity)
+
+	if len(ret) == 0 {
+		panic("no return value specified for TravelRange")
+	}
+
+	var r0 float64
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) (float64, error)); ok {
+		return returnFunc(entity)
+	}
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) float64); ok {
+		r0 = returnFunc(entity)
+	} else {
+		r0 = ret.Get(0).(float64)
+	}
+	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface) error); ok {
+		r1 = returnFunc(entity)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MaEVSOCInterface_TravelRange_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'TravelRange'
+type MaEVSOCInterface_TravelRange_Call struct {
+	*mock.Call
+}
+
+// TravelRange is a helper method to define mock.On call
+//   - entity api.EntityRemoteInterface
+func (_e *MaEVSOCInterface_Expecter) TravelRange(entity interface{}) *MaEVSOCInterface_TravelRange_Call {
+	return &MaEVSOCInterface_TravelRange_Call{Call: _e.mock.On("TravelRange", entity)}
+}
+
+func (_c *MaEVSOCInterface_TravelRange_Call) Run(run func(entity api.EntityRemoteInterface)) *MaEVSOCInterface_TravelRange_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 api.EntityRemoteInterface
+		if args[0] != nil {
+			arg0 = args[0].(api.EntityRemoteInterface)
+		}
+		run(
+			arg0,
+		)
+	})
+	return _c
+}
+
+func (_c *MaEVSOCInterface_TravelRange_Call) Return(f float64, err error) *MaEVSOCInterface_TravelRange_Call {
+	_c.Call.Return(f, err)
+	return _c
+}
+
+func (_c *MaEVSOCInterface_TravelRange_Call) RunAndReturn(run func(entity api.EntityRemoteInterface) (float64, error)) *MaEVSOCInterface_TravelRange_Call {
 	_c.Call.Return(run)
 	return _c
 }
