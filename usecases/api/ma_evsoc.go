@@ -5,9 +5,9 @@ import (
 	spineapi "github.com/evcc-io/spine-go/api"
 )
 
-// Actor: Customer Energy Management
+// Actor: Monitoring Appliance
 // UseCase: EV State Of Charge
-type CemEVSOCInterface interface {
+type MaEVSOCInterface interface {
 	api.UseCaseInterface
 
 	// Scenario 1

@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func (s *CemEVSOCSuite) Test_Events() {
+func (s *MaEVSOCSuite) Test_Events() {
 	payload := spineapi.EventPayload{
 		Entity: s.mockRemoteEntity,
 	}
@@ -36,11 +36,11 @@ func (s *CemEVSOCSuite) Test_Events() {
 	s.sut.HandleEvent(payload)
 }
 
-func (s *CemEVSOCSuite) Test_Failures() {
+func (s *MaEVSOCSuite) Test_Failures() {
 	s.sut.evConnected(s.mockRemoteEntity)
 }
 
-func (s *CemEVSOCSuite) Test_evMeasurementDataUpdate() {
+func (s *MaEVSOCSuite) Test_evMeasurementDataUpdate() {
 	payload := spineapi.EventPayload{
 		Ski:    remoteSki,
 		Device: s.remoteDevice,

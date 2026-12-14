@@ -13,10 +13,10 @@ type EVSOC struct {
 	*usecase.UseCaseBase
 }
 
-var _ ucapi.CemEVSOCInterface = (*EVSOC)(nil)
+var _ ucapi.MaEVSOCInterface = (*EVSOC)(nil)
 
 // Add support for the EV State of Charge (EVSOC) use case
-// as a CEM actor
+// as a Monitoring Appliance actor
 //
 // Parameters:
 //   - localEntity: The local entity which should support the use case
@@ -38,7 +38,8 @@ func NewEVSOC(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEvent
 
 	usecase := usecase.NewUseCaseBase(
 		localEntity,
-		model.UseCaseActorTypeCEM,
+		// EVSOC 1.0.0 RC1, 3.2.2.1: this actor SHALL be denoted as "MonitoringAppliance"
+		model.UseCaseActorTypeMonitoringAppliance,
 		model.UseCaseNameTypeEVStateOfCharge,
 		"1.0.0",
 		"RC1",
@@ -71,11 +72,4 @@ func (e *EVSOC) AddFeatures() error {
 	}
 
 	return nil
-}
-
-func (e *EVSOC) UpdateUseCaseAvailability(available bool) {
-	e.LocalEntity.SetUseCaseAvailability(model.UseCaseFilterType{
-		Actor:       model.UseCaseActorTypeCEM,
-		UseCaseName: e.UseCaseName,
-	}, available)
 }
