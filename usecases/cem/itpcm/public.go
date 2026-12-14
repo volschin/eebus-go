@@ -168,23 +168,28 @@ func (e *ITPCM) writeIncentiveTable(
 
 	// the remote notifies updateRequired until both writes are processed
 	key := pendingKey{entity: entity, scope: scope}
-	e.pending.Store(key, struct{}{})
+	ttl := incentiveWriteTTL
+	if feature := entity.FeatureOfTypeAndRole(model.FeatureTypeTypeIncentiveTable, model.RoleTypeServer); feature != nil {
+		ttl = feature.MaxResponseDelayDuration()
+	}
+	deadline := time.Now().Add(ttl)
+	e.pending.Store(key, deadline)
 
 	if _, err := incentiveTable.WriteTariffDescription(descData); err != nil {
-		e.pending.Delete(key)
+		e.clearWrite(key, deadline)
 		return err
 	}
 
 	msgCounter, err := incentiveTable.WriteTariffValues(valueData)
 	if err != nil || msgCounter == nil {
-		e.pending.Delete(key)
+		e.clearWrite(key, deadline)
 		return err
 	}
 
 	if err := incentiveTable.AddResponseCallback(*msgCounter, func(spineapi.ResponseMessage) {
-		e.pending.Delete(key)
+		e.clearWrite(key, deadline)
 	}); err != nil {
-		e.pending.Delete(key)
+		e.clearWrite(key, deadline)
 	}
 
 	return nil
@@ -196,9 +201,54 @@ type pendingKey struct {
 	scope  model.ScopeTypeType
 }
 
+// incentiveWriteTTL bounds a write that no answer arrives for. The use case spec
+// sets no timeout for updateRequired, so the bound is the maximum response delay
+// spine-go knows for the remote feature, which defaults to ten seconds. This
+// value only covers a table whose feature cannot be found. Expiry is checked
+// when the next description update arrives, so a stale key is dropped by the
+// following notify, not at its deadline.
+const incentiveWriteTTL = 10 * time.Second
+
 func (e *ITPCM) isPending(entity spineapi.EntityRemoteInterface, scope model.ScopeTypeType) bool {
-	_, ok := e.pending.Load(pendingKey{entity: entity, scope: scope})
-	return ok
+	key := pendingKey{entity: entity, scope: scope}
+	value, ok := e.pending.Load(key)
+	if !ok {
+		return false
+	}
+	deadline := value.(time.Time)
+	if time.Now().After(deadline) {
+		e.clearWrite(key, deadline)
+		return false
+	}
+	return true
+}
+
+// clearWrite drops a pending key only while it still holds this write's
+// deadline, so the late result of an older write keeps the key of a newer one.
+func (e *ITPCM) clearWrite(key pendingKey, deadline time.Time) {
+	e.pending.CompareAndDelete(key, deadline)
+}
+
+// clearPending drops every write still awaiting a result for entity, and
+// clearPendingDevice those of a disconnected device. A removed entity or device
+// never answers, so its keys would otherwise stay for the life of the use case
+// and suppress the request events of the entity that connects in its place.
+func (e *ITPCM) clearPending(entity spineapi.EntityRemoteInterface) {
+	e.pending.Range(func(key, _ any) bool {
+		if pending, ok := key.(pendingKey); ok && pending.entity == entity {
+			e.pending.Delete(key)
+		}
+		return true
+	})
+}
+
+func (e *ITPCM) clearPendingDevice(device spineapi.DeviceRemoteInterface) {
+	e.pending.Range(func(key, _ any) bool {
+		if pending, ok := key.(pendingKey); ok && pending.entity != nil && pending.entity.Device() == device {
+			e.pending.Delete(key)
+		}
+		return true
+	})
 }
 
 // convert the incentive table into the SPINE description and data of the tariff
