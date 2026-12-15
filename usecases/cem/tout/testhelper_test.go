@@ -57,7 +57,10 @@ func (s *CemTOUTSuite) receivedEvents() []api.EventType {
 }
 
 func (s *CemTOUTSuite) BeforeTest(suiteName, testName string) {
+	// an event of the previous test may still be delivered
+	s.eventsMux.Lock()
 	s.events = nil
+	s.eventsMux.Unlock()
 	cert, _ := cert.CreateCertificate("test", "test", "DE", "test")
 	configuration, _ := api.NewConfiguration(
 		"test", "test", "test", "test",
